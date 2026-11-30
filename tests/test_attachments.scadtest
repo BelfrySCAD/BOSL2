@@ -210,7 +210,7 @@ script = '''
 include <../std.scad>
 
 module _single_child_attachable(anchor=CENTER, spin=0, orient=UP) {
-    attachable(anchor, spin, orient, size=[10, 10, 10]) {
+    attachable(anchor, spin, orient, size=[10, 10, 10], no_children=true) {
         cube([10, 10, 10], center=true);
     }
 }
@@ -239,4 +239,33 @@ module test_attachable() {
     }
 }
 test_attachable();
+'''
+
+[[test]]
+name = "test_attachable_missing_child_error"
+expect_success = false
+script = '''
+include <../std.scad>
+
+module test_attachable_missing_child_error() {
+    attachable(size=[10, 10, 10]) {
+        cube([10, 10, 10], center=true);
+    }
+}
+test_attachable_missing_child_error();
+'''
+
+[[test]]
+name = "test_attachable_no_children_two_children_error"
+expect_success = false
+script = '''
+include <../std.scad>
+
+module test_attachable_no_children_two_children_error() {
+    attachable(size=[10, 10, 10], no_children=true) {
+        cube([10, 10, 10], center=true);
+        children();
+    }
+}
+test_attachable_no_children_two_children_error();
 '''

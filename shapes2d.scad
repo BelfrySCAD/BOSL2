@@ -3066,7 +3066,7 @@ module shell2d(thickness, or=0, ir=0)
 
 
 module polygon(points, paths, convexity)
-  attachable(two_d=true){
+  attachable(two_d=true, no_children=true){
     if ($children>0)
       _polygon(points=points, paths=paths, convexity=convexity) children();
     else 
@@ -3076,7 +3076,7 @@ module polygon(points, paths, convexity)
 
 
 module projection(cut,convexity)
-  attachable(){
+  attachable(no_children=true){
     _projection(cut=cut,convexity=convexity) children();
   }
 

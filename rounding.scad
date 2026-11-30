@@ -2197,7 +2197,7 @@ module convex_offset_extrude(
           delta[i] == 1 ? above :
           /* delta[i] == -1 ? */ below];
         dochamfer = offset=="chamfer";
-        attachable(){
+        attachable(no_children=true){
           for(i=[0:len(r)-2])
             for(j=[0:$children-1])
              hull(){

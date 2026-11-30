@@ -1673,7 +1673,7 @@ module vnf_wireframe(vnf, width=1)
   edges = unique([for (face=vnf[1], i=idx(face))
                     sort([face[i], select(face,i+1)])
                  ]);
-  attachable()
+  attachable(no_children=true)
   {
     union(){
       for (e=edges) extrude_from_to(vertex[e[0]],vertex[e[1]]) circle(d=width);

@@ -46,7 +46,7 @@ module extrude_from_to(pt1, pt2, convexity, twist, scale, slices) {
     pt1 = point3d(pt1);
     pt2 = point3d(pt2);
     rtp = xyz_to_spherical(pt2-pt1);
-    attachable()
+    attachable(no_children=true)
     {
       translate(pt1) {
           rotate([0, rtp[2], rtp[1]]) {
@@ -122,7 +122,7 @@ module path_extrude2d(path, caps=false, closed=false, s, convexity=10) {
         norm(b[1]-b[0]);
     check2 = assert(is_finite(s));
     L = len(path);
-    attachable(){
+    attachable(no_children=true){
       union(){
         for (i = [0:1:L-(closed?1:2)]) {
             seg = select(path, i, i+1);
@@ -210,7 +210,7 @@ module path_extrude(path, convexity=10, clipsize=100) {
     interp = len(rotmats)==1 ? rotmats : rot_resample(rotmats,n=2,method="count");
     epsilon = 0.0001;  // Make segments ever so slightly too long so they overlap.
     ptcount = len(path);
-    attachable(){
+    attachable(no_children=true){
        for (i = [0:1:ptcount-2]) {
            pt1 = path[i];
            pt2 = path[i+1];
@@ -304,7 +304,7 @@ module cylindrical_extrude(ir, or, od, id, size, convexity=10, spin=0, orient=UP
     last_strip = ceil(size.x/2/step-phase-0.5);
     // A tiny strip overlap survives rounding of 2D coordinates at the extrusion seams.
     scalefactor = sides/PI*sin(180/sides) + pow(2,-14)/step;
-    attachable() {
+    attachable(no_children=true) {
       rot(from=UP, to=orient) rot(spin) {
           for (i=[first_strip:1:last_strip]) {
               x = (i+phase) * step;
@@ -411,7 +411,7 @@ module bounding_box(excess=0, planar=false) {
     }
 
     req_children($children);
-    attachable(){
+    attachable(no_children=true){
       if(planar) {
           offset(excess-1/2) _oversize_bbox() children();
       } else {
@@ -467,7 +467,7 @@ module bounding_box(excess=0, planar=false) {
 module chain_hull()
 {
     req_children($children);
-    attachable(){
+    attachable(no_children=true){
         if ($children == 1) {
             let($idx=0,$primary=true) children();
         }
@@ -513,7 +513,7 @@ module chain_hull()
 //   }
 module minkowski_difference(planar=false) {
     req_children($children);
-    attachable(){
+    attachable(no_children=true){
          difference() {
              bounding_box(excess=0, planar=planar) children(0);
              render(convexity=20) {
@@ -551,7 +551,7 @@ module minkowski_difference(planar=false) {
 module offset3d(r, size=1000, convexity=10) {
     req_children($children);
     n = quant(max(8,segs(abs(r))),4);
-    attachable(){
+    attachable(no_children=true){
       if (r==0) {
           children();
       } else if (r>0) {
@@ -607,7 +607,7 @@ module round3d(r, or, ir, size=1000)
     req_children($children);
     or = get_radius(r1=or, r=r, dflt=0);
     ir = get_radius(r1=ir, r=r, dflt=0);
-    attachable(){
+    attachable(no_children=true){
        offset3d(or, size=size)
            offset3d(-ir-or, size=size)
                offset3d(ir, size=size)

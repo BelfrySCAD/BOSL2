@@ -369,7 +369,8 @@ module knuckle_hinge(length, segs, offset, inner=false, arm_height=0, arm_angle=
                        offset+knuckle_diam/2],
                  offset=[0,
                          -arm_height/2-offset/tan(arm_angle)/2-knuckle_diam/sin(arm_angle)/4+knuckle_diam/4,
-                         -offset/2+knuckle_diam/4]
+                         -offset/2+knuckle_diam/4],
+                 no_children=true
       )
       {
         multmatrix(transform) down(segs%2==1? 0 : (seglen1+seglen2)/2){

@@ -2203,6 +2203,7 @@ module show_int(tags)
 //   parts = List of named attachable parts created with {{define_part()}}. Select a part with {{attach_part()}}. Default: `[]`
 //   expose_tags = If true then delay the decision to display or not display this object to the children, which it possible for tags to respond to operations like {{diff()}} used outside the attachble object. This works correctly only if everything in the attachable is also attachable.  Default: false
 //   keep_color = If true then delay application of color to the children, which means that externally applied color is overridden by color specified within the attachable. This works properly only if everything in the attachable is also attacahble.  Default: false
+//   no_children = If true then `attachable()` expects only one child (the shape to manage) and does not accept attached children.  Default: false
 //
 // Side Effects:
 //   `$parent_anchor` is set to the parent object's `anchor` value.
@@ -2481,10 +2482,13 @@ module attachable(
     axis=UP,override,
     geom,
     parts=[],
-    expose_tags=false, keep_color=false
+    expose_tags=false, keep_color=false, no_children=false
 ) {
     dummy1 =
-        assert($children>=1 && $children<=2, "\nattachable() expects one or two children: the shape to manage, and optionally the union of all attachments.")
+        assert(is_bool(no_children))
+        assert(!no_children && $children==2 || no_children && $children==1,
+               no_children ? "\nattachable() with no_children=true expects only one child (the shape to manage)."
+                           : "\nattachable() expects exactly two children: the shape to manage, and the union of all attachments.")
         assert(is_undef(anchor) || is_vector(anchor) || is_string(anchor), str("Invalid anchor: ",anchor))
         assert(is_undef(spin) || is_finite(spin), str("\nInvalid spin: ",spin))
         assert(is_undef(orient) || is_vector(orient,3), str("\nInvalid orient: ",orient));
@@ -2527,7 +2531,7 @@ module attachable(
                 _show_ghost() children(0);
             }
         }
-        if ($children==2)
+        if (!no_children)
             let(
                 $hide_this=false,
                 $ghost_this=false,

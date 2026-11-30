@@ -1781,7 +1781,7 @@ module corner_profile(corners=CORNERS_ALL, except=[], r, d, axis="Z", convexity=
         $attach_to = undef;
         $attach_anchor = anch;
         $profile_type = "corner";
-        default_tag("remove") attachable() {
+        default_tag("remove") attachable(no_children=true) {
             translate(anch[1]) {
                 mirror_to_corner(vec) {
                     rot_to_axis(axis) {

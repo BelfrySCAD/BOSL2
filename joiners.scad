@@ -231,7 +231,7 @@ module half_joiner(l=20, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=0
     vnf = half_joiner(l=l, w=w, base=base, ang=ang, screwsize=screwsize);
     if (is_list($tags_shown) && in_list(str($tag_prefix,"remove"),$tags_shown)) {
         tag("remove")
-        attachable(anchor,spin,orient, size=[w,l,base*2]) {
+        attachable(anchor,spin,orient, size=[w,l,base*2], no_children=true) {
             half_joiner_clear(l=l, w=w, ang=ang, clearance=1);
         }
     } else {
@@ -445,7 +445,7 @@ module half_joiner2(l=20, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=
     vnf = half_joiner2(l=l, w=w, base=base, ang=ang, screwsize=screwsize);
     if (is_list($tags_shown) && in_list(str($tag_prefix,"remove"),$tags_shown)) {
         tag("remove")
-        attachable(anchor,spin,orient, size=[w,l,base*2]) {
+        attachable(anchor,spin,orient, size=[w,l,base*2], no_children=true) {
             half_joiner_clear(l=l, w=w, ang=ang, clearance=1);
         }
     } else {
@@ -535,7 +535,7 @@ module joiner(l=40, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=0, ori
 {
     if (is_list($tags_shown) && in_list(str($tag_prefix,"remove"),$tags_shown)) {
         tag("remove")
-        attachable(anchor,spin,orient, size=[w,l,base*2]) {
+        attachable(anchor,spin,orient, size=[w,l,base*2], no_children=true) {
             joiner_clear(w=w, l=l, ang=ang, clearance=1);
         }
     } else {
