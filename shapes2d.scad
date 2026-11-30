@@ -376,9 +376,9 @@ module circle(r, d, points, corner, anchor=CENTER, spin=0) {
 // Example(2D): By Diameter
 //   ellipse(d=[50,40]);
 // Example(2D): Anchoring
-//   ellipse(d=[50,60] anchor=FRONT);
+//   ellipse(d=[50,60], anchor=FRONT);
 // Example(2D): Spin
-//   ellipse(d=50, anchor=FRONT, spin=45);
+//   ellipse(d=[50,60], anchor=FRONT, spin=45);
 // Example(2D): Called as Function
 //   path = ellipse(d=50, anchor=FRONT, spin=45);
 //   stroke(path,closed=true);
