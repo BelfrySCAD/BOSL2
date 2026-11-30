@@ -94,7 +94,6 @@ module wire_bundle(path, wires, wirediam=2, rounding=10, wirenum=0, corner_steps
               path_sweep(extpath, rounded_path);
           }
       }
-      union();
     }
 }
 

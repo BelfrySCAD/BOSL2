@@ -698,7 +698,6 @@ module stroke(
               }
           }
       }
-      union();
     }
 }
 

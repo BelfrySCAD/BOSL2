@@ -5133,7 +5133,6 @@ module path_text(path, text, size, thickness, font, lettersize, offset=0, revers
         }
       }
     }
-    union();
   }
 }
 
@@ -5897,7 +5896,6 @@ module polyhedron(points, faces, convexity)
         _polyhedron(points=points, faces=faces, convexity=convexity) children();
      else
         _polyhedron(points=points, faces=faces, convexity=convexity);       
-     union(){}
   }
 
 module surface(file,center,convexity,invert)
@@ -5906,7 +5904,6 @@ module surface(file,center,convexity,invert)
        _surface(file=file,center=center,convexity=convexity,invert=invert) children();
     else
        _surface(file=file,center=center,convexity=convexity,invert=invert);
-    union(){}
   }
 
 

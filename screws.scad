@@ -1555,7 +1555,6 @@ module screw_head(screw_info,details=false, counterbore=0,flat_height,teardrop=f
              up(head_height/2)_nutshape(head_size,head_height,"hex",false,true);
          }
      }    
-     union(){};
    }
 }
 

@@ -2518,7 +2518,6 @@ module hull_points(points, fast=false) {
           else polyhedron(points=points, faces=faces);
         }
       }
-      union();
     }
 }
 

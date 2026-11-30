@@ -1681,7 +1681,6 @@ module vnf_wireframe(vnf, width=1)
       vertused = search(count(len(vertex)), flatten(edges), 1);
       for(i=idx(vertex)) if(vertused[i]!=[]) move(vertex[i]) sphere(d=width);
     }
-    union();
   }
 }
 

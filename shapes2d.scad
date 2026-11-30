@@ -143,7 +143,7 @@ module rect(size=1, rounding=0, atype="box", chamfer=0, anchor=CENTER, spin=0, c
     size = [for (c = force_list(size,2)) max(0,c)];
     if (!all_positive(size)) {
         attachable(anchor,spin, two_d=true, size=size) {
-            union();
+            if (false) _square(size);
             children();
         }
     } else if (rounding==0 && chamfer==0) {
@@ -3071,7 +3071,6 @@ module polygon(points, paths, convexity)
       _polygon(points=points, paths=paths, convexity=convexity) children();
     else 
       _polygon(points=points, paths=paths, convexity=convexity);
-    union(){};
   }
 
 
@@ -3079,7 +3078,6 @@ module polygon(points, paths, convexity)
 module projection(cut,convexity)
   attachable(){
     _projection(cut=cut,convexity=convexity) children();
-    union(){}
   }
 
 

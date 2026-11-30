@@ -384,7 +384,6 @@ module knuckle_hinge(length, segs, offset, inner=false, arm_height=0, arm_angle=
               //cyl(h=length+2*gap, d=knuckle_clearance_diam, circum=true, $fn=knuckle_segs, realign=true);
             }
         }
-        union(){}
     }
   }
   default_tag("keep", do_tag=in_place != false && knuckle_clearance)

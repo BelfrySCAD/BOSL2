@@ -2218,7 +2218,6 @@ module convex_offset_extrude(
                      offset(delta=r[i+1][0],chamfer=dochamfer)
                        children(j);
              }
-          union();
         }
 }
 

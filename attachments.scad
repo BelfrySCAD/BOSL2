@@ -2484,7 +2484,7 @@ module attachable(
     expose_tags=false, keep_color=false
 ) {
     dummy1 =
-        assert($children==2, "\nattachable() expects exactly two children: the shape to manage, and the union of all attachments.")
+        assert($children>=1 && $children<=2, "\nattachable() expects one or two children: the shape to manage, and optionally the union of all attachments.")
         assert(is_undef(anchor) || is_vector(anchor) || is_string(anchor), str("Invalid anchor: ",anchor))
         assert(is_undef(spin) || is_finite(spin), str("\nInvalid spin: ",spin))
         assert(is_undef(orient) || is_vector(orient,3), str("\nInvalid orient: ",orient));
@@ -2527,16 +2527,17 @@ module attachable(
                 _show_ghost() children(0);
             }
         }
-        let(
-            $hide_this=false,
-            $ghost_this=false,
-            $highlight_this=false,
-            $tag=default($save_tag,$tag),
-            $save_tag=undef,
-            $color=default($save_color,$color),
-            $save_color=undef
-        )
-        children(1);
+        if ($children==2)
+            let(
+                $hide_this=false,
+                $ghost_this=false,
+                $highlight_this=false,
+                $tag=default($save_tag,$tag),
+                $save_tag=undef,
+                $color=default($save_color,$color),
+                $save_color=undef
+            )
+            children(1);
    }
 }
 

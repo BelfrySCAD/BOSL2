@@ -1800,7 +1800,6 @@ module corner_profile(corners=CORNERS_ALL, except=[], r, d, axis="Z", convexity=
                     }
                 }
             }
-            union();
         }
     }
 }

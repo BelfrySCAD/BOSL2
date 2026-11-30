@@ -57,7 +57,6 @@ module extrude_from_to(pt1, pt2, convexity, twist, scale, slices) {
               }
           }
       }
-      union();
     }
 }
 
@@ -179,7 +178,6 @@ module path_extrude2d(path, caps=false, closed=false, s, convexity=10) {
                         right_half(planar=true,s=s) children();
         }
       }
-      union();
     }
 }
 
@@ -240,7 +238,6 @@ module path_extrude(path, convexity=10, clipsize=100) {
                }
            }
        }
-       union();
     }
 }
 
@@ -330,7 +327,6 @@ module cylindrical_extrude(ir, or, od, id, size, convexity=10, spin=0, orient=UP
               }
           }
       }
-      union();
     }
 }
 
@@ -426,7 +422,6 @@ module bounding_box(excess=0, planar=false) {
               _shrink_cube() _oversize_bbox() children();
           }
       }
-      union();
     }
 }
 
@@ -485,7 +480,6 @@ module chain_hull()
                 }
             }
         }
-        union();
     }
 }
 
@@ -532,7 +526,6 @@ module minkowski_difference(planar=false) {
                  }
              }
          }
-         union();
     }
 }
 
@@ -582,7 +575,6 @@ module offset3d(r, size=1000, convexity=10) {
               }
           }
       }
-      union();
     }
 }
 
@@ -620,7 +612,6 @@ module round3d(r, or, ir, size=1000)
            offset3d(-ir-or, size=size)
                offset3d(ir, size=size)
                    children();
-       union();
     }
 }
 

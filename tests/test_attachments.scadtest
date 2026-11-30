@@ -203,3 +203,40 @@ module test_transform_desc() {
 }
 test_transform_desc();
 '''
+
+[[test]]
+name = "test_attachable"
+script = '''
+include <../std.scad>
+
+module _single_child_attachable(anchor=CENTER, spin=0, orient=UP) {
+    attachable(anchor, spin, orient, size=[10, 10, 10]) {
+        cube([10, 10, 10], center=true);
+    }
+}
+
+module _two_child_attachable(anchor=CENTER, spin=0, orient=UP) {
+    attachable(anchor, spin, orient, size=[10, 10, 10]) {
+        cube([10, 10, 10], center=true);
+        children();
+    }
+}
+
+module test_attachable() {
+    _single_child_attachable();
+    _two_child_attachable()
+        let(desc = parent()) {
+            assert(is_list(desc));
+            assert(len(desc) == 4);
+        }
+    recolor("red") {
+        polygon([[0, 0], [10, 0], [5, 10]]);
+        linear_extrude(height=5) rect([10, 20], rounding=2);
+        rotate_extrude(angle=90) right(10) square([2, 4]);
+        polyhedron(points=[[0,0,0],[10,0,0],[0,10,0],[0,0,10]], faces=[[0,2,1],[0,1,3],[1,2,3],[0,3,2]]);
+        projection(cut=false) cube(5);
+        rect([0, 10]);
+    }
+}
+test_attachable();
+'''

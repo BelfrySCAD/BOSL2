@@ -233,7 +233,6 @@ module half_joiner(l=20, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=0
         tag("remove")
         attachable(anchor,spin,orient, size=[w,l,base*2]) {
             half_joiner_clear(l=l, w=w, ang=ang, clearance=1);
-            union();
         }
     } else {
         tag("keep")
@@ -448,7 +447,6 @@ module half_joiner2(l=20, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=
         tag("remove")
         attachable(anchor,spin,orient, size=[w,l,base*2]) {
             half_joiner_clear(l=l, w=w, ang=ang, clearance=1);
-            union();
         }
     } else {
         tag("keep")
@@ -539,7 +537,6 @@ module joiner(l=40, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=0, ori
         tag("remove")
         attachable(anchor,spin,orient, size=[w,l,base*2]) {
             joiner_clear(w=w, l=l, ang=ang, clearance=1);
-            union();
         }
     } else {
         tag("keep")
