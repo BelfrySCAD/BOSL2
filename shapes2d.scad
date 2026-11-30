@@ -329,7 +329,7 @@ module circle(r, d, points, corner, anchor=CENTER, spin=0) {
 
 
 // Function&Module: ellipse()
-// Synopsis: Creates the approximation of an ellipse or a circle.
+// Synopsis: Creates the approximation of an ellipse.
 // SynTags: Geom, Path
 // Topics: Shapes (2D), Paths (2D), Path Generators, Attachable
 // See Also: circle(), circle_2tangents(), circle_3points()
@@ -338,42 +338,53 @@ module circle(r, d, points, corner, anchor=CENTER, spin=0) {
 // Usage: As a Function
 //   path = ellipse(r|d=, [realign=], [circum=], [uniform=], ...);
 // Description:
-//   When called as a module, creates a 2D polygon that approximates a circle or ellipse of the given size.
-//   When called as a function, returns a 2D list of points (path) for a polygon that approximates a circle or ellipse of the given size.
+//   When called as a module, creates a 2D polygon that approximates an ellipse of the given size.
+//   When called as a function, returns a 2D list of points (path) for a polygon approximating the specified ellipse. 
 //   By default the point list or shape is the same as the one you would get by scaling the output of {{circle()}}, but with this module your
-//   attachments to the ellipse will retain their dimensions, whereas scaling a circle with attachments will also scale the attachments.
-//   If you set `uniform` to true then you will get a polygon with congruent sides whose vertices lie on the ellipse.  The `circum` option
-//   requests a polygon that circumscribes the requested ellipse (so the specified ellipse will fit into the resulting polygon).  You cannot
-//   combine `circum=true` and `uniform=true`.
+//   attachments to the ellipse retain their dimensions, whereas scaling a circle with attachments also scales the attachments.
+//   The `circum` option requests a polygon that circumscribes the requested ellipse (so the specified ellipse fit into the resulting polygon). 
+//   With `uniform=true` to you get a polygon with congruent sides.
 //   .
-//   When the `realign` parameter is false the shape appears with its first vertex on the X+ axis and points moving clockwise from there.
-//   If `realign` is true then the midpoint of an edge is on the X+ axis and the first point of the polygon is below the X+ axis.  By default,
-//   `realign` is false when `circum` is false and true if `circum` is true.  This means that when `$fn` is a multiple of four the ellipse always
-//   has exactly correct dimensions on the X and Y axes regardless of the setting for circum, and it also means that circles match "octa"
-//   style spheroids on any of the coordinate planes.  For circles, `realign` just rotates the circle.  But for noncircular ellipses with `uniform=true`
-//   setting `realign=true` completely changes the shape compared to `realign=false`.  
+//   When `realign=false` the shape appears with its first vertex on the X+ axis and points moving clockwise from there.
+//   If `realign=true` then the midpoint of an edge is on the X+ axis and the first point of the polygon is below the X+ axis.
+//   If `$fn` is a multiple of four and `circum=true` then the only possible result in the non-circular case is a polygon with
+//   vertices on each axis, so `realign` cannot be set to `true` in this case.  (The realigned case results in an overdetermined set of constraints.)
+//   This means that when `$fn` is a multiple of four and `circum=true` the points on the axes are always larger than the true shape.  
+//   .
+//   In the remaining cases, `realign` is false when `circum` is false, true if `circum` is true.  This means that in these cases, when
+//   `$fn` is a multiple of four the ellipse has exactly correct dimensions on the X and Y axes with the default `realign`,
+//   and it also means that circles match "octa" style spheroids on any of the coordinate planes
+//   .
+//   For circles, `realign` just rotates the circle.  But for noncircular ellipses with `uniform=true` 
+//   setting `realign=true` completely changes the shape compared to `realign=false`.
+//   .
+//   When both `circum` and `uniform` are true:
+//   * When the number of sides is a multiple of 4 the desired circumscribing polygon always exists, but the solution has a vertex on each axis so `realign` does not apply.  
+//   * When the number of sides is of the form $4k+2$ the desired polygon does not exist for extreme ellipses, and you will get an error in this situation.
+//   * If `$fn` is not given, the number of sides is forced to a multiple of 4 when realign is not given (which ensures that you always get a result), or the form 4k+2 if `realign=true` (since otherwise you cannot realign).  
 // Arguments:
 //   r = Radius of the circle or pair of semiaxes of ellipse. Default: 1
 //   ---
 //   d = Diameter of the circle or a pair giving the width and height of the ellipse.
-//   realign = If false a vertex is on the X+ axis.  If true the midpoint of an edge is on the X+ axis.  Default: false if `circum=false` and true if `circum=true`
-//   uniform = If true, the polygon that approximates the ellipse will have segments of equal length.  Only supported when `circum=false`.  Default: false
-//   circum = If true, the polygon that approximates the ellipse will circumscribe the ideal ellipse.  If false, it inscribes the ideal ellipse.  If this is true then `uniform` must be false.  Default: false
+//   realign = If false a vertex is on the X+ axis.  If true the midpoint of an edge is on the X+ axis.  Default: true if `circum=true` and `uniform=false`, otherwise false +++
+//   uniform = If true, the polygon that approximates the ellipse will have segments of equal length.  Default: false +++
+//   circum = If true, the polygon that approximates the ellipse will circumscribe the ideal ellipse.  If false, it inscribes the ideal ellipse.  Default: false +++
 //   anchor = Translate so anchor point is at origin (0,0,0).  See [anchor](attachments.scad#subsection-anchor).  Default: `CENTER`
 //   spin = Rotate this many degrees around the Z axis after anchor.  See [spin](attachments.scad#subsection-spin).  Default: `0`
 // Example(2D): By Radius
 //   ellipse(r=25);
 // Example(2D): By Diameter
-//   ellipse(d=50);
+//   ellipse(d=[50,40]);
 // Example(2D): Anchoring
-//   ellipse(d=50, anchor=FRONT);
+//   ellipse(d=[50,60], anchor=FRONT);
 // Example(2D): Spin
-//   ellipse(d=50, anchor=FRONT, spin=45);
-// Example(NORENDER): Called as Function
+//   ellipse(d=[50,60], anchor=FRONT, spin=45);
+// Example(2D): Called as Function
 //   path = ellipse(d=50, anchor=FRONT, spin=45);
-// Example(2D,NoAxes): Uniformly sampled hexagon at the top, regular non-uniform one at the bottom
+//   stroke(path,closed=true);
+// Example(2D,NoAxes,Med): Uniformly sampled hexagon at the top, regular non-uniform one at the bottom
 //   r=[10,3];
-//   ydistribute(7){
+//   ydistribute(9){
 //     union(){
 //       stroke([ellipse(r=r, $fn=100)],width=0.1,color="blue");
 //       stroke([ellipse(r=r, $fn=6)],width=0.2,color="red");
@@ -383,9 +394,9 @@ module circle(r, d, points, corner, anchor=CENTER, spin=0) {
 //       stroke([ellipse(r=r, $fn=6,uniform=true)],width=0.2,color="red");
 //     }
 //   }
-// Example(2D,NoAxes): The realigned hexagons are even more different
+// Example(2D,NoAxes,Med): The realigned hexagons are even more different
 //   r=[10,3];
-//   ydistribute(7){
+//   ydistribute(9){
 //     union(){
 //       stroke([ellipse(r=r, $fn=100)],width=0.1,color="blue");
 //       stroke([ellipse(r=r, $fn=6,realign=true)],width=0.2,color="red");
@@ -395,9 +406,9 @@ module circle(r, d, points, corner, anchor=CENTER, spin=0) {
 //       stroke([ellipse(r=r, $fn=6,realign=true,uniform=true)],width=0.2,color="red");
 //     }
 //   }
-// Example(2D,NoAxes): For odd $fn the result may not look very elliptical:
+// Example(2D,NoAxes,Med): For odd $fn the result may not look very elliptical:
 //    r=[10,3];
-//    ydistribute(7){
+//    ydistribute(9){
 //      union(){
 //        stroke([ellipse(r=r, $fn=100)],width=0.1,color="blue");
 //        stroke([ellipse(r=r, $fn=5,realign=false)],width=0.2,color="red");
@@ -407,9 +418,9 @@ module circle(r, d, points, corner, anchor=CENTER, spin=0) {
 //        stroke([ellipse(r=r, $fn=5,realign=false,uniform=true)],width=0.2,color="red");
 //      }
 //    }
-// Example(2D,NoAxes): The same ellipse, turned 90 deg, gives a very different result:
+// Example(2D,NoAxes,Med): The same ellipse, turned 90 deg, gives a very different result:
 //   r=[3,10];
-//   xdistribute(9){
+//   xdistribute(13){
 //     union(){
 //       stroke([ellipse(r=r, $fn=100)],width=0.1,color="blue");
 //       stroke([ellipse(r=r, $fn=5,realign=false)],width=0.2,color="red");
@@ -419,21 +430,71 @@ module circle(r, d, points, corner, anchor=CENTER, spin=0) {
 //       stroke([ellipse(r=r, $fn=5,realign=false,uniform=true)],width=0.2,color="red");
 //     }
 //   }
+// Example(2D,NoScales,Med): A circumscribed ellipse with equal sides.  When `$fn` is a multiple of 4 there are vertices on all four axes.
+//   r=[10,3];
+//   ellipse(r=r, $fn=100);
+//   stroke([ellipse(r=r, $fn=12,circum=true,uniform=true)],width=0.15,color="blue",dots=true);
+// Example(2D,NoAxes,Med): Uniform (top) and non-uniform (bottom) circumscribed polygons.  (We set `realign=false` for the non-uniform case to get matching pointy polygons.)
+//   r=[10,4];
+//   ydistribute(10){
+//     union(){
+//       ellipse(r=r, $fn=100);
+//       stroke([ellipse(r=r, $fn=8,circum=true,realign=false)],width=0.15,color="red");
+//     }
+//     union(){
+//       ellipse(r=r, $fn=100);
+//       stroke([ellipse(r=r, $fn=8,circum=true,uniform=true)],width=0.15,color="red");
+//     }
+//   }
+// Example(2D,NoScales,Med): With 4k+2 sides, `realign` selects between two different shapes
+//   r=[10,7];
+//   xdistribute(25){
+//     union(){
+//       stroke([ellipse(r=r, $fn=100)],width=0.15,color="blue");
+//       stroke([ellipse(r=r, $fn=6,circum=true,uniform=true)],width=0.15,color="red");
+//     }
+//     union(){
+//       stroke([ellipse(r=r, $fn=100)],width=0.15,color="blue");
+//       stroke([ellipse(r=r, $fn=6,realign=true,circum=true,uniform=true)],width=0.15,color="red");
+//     }
+//   }
+// Example(2D,NoAxes,Med): An odd number of sides, with `realign` false (left) and true (right)
+//   r=[8,10];
+//   xdistribute(20){
+//     union(){
+//       stroke([ellipse(r=r, $fn=100)],width=0.1,color="blue");
+//       stroke([ellipse(r=r, $fn=5,circum=true,uniform=true)],width=0.15,color="red");
+//     }
+//     union(){
+//       stroke([ellipse(r=r, $fn=100)],width=0.1,color="blue");
+//       stroke([ellipse(r=r, $fn=5,realign=true,circum=true,uniform=true)],width=0.15,color="red");
+//     }
+//   }
+// Example(2D,NoAxes,Med): When `$fn` is not given, but `circum=true`, the number of sides is chosen to be a multiple of 4, which works even for this elongated ellipse
+//   r=[20,8];
+//   stroke([ellipse(r=r, $fn=100)],width=0.1,color="blue");
+//   stroke([ellipse(r=r, $fa=50, $fs=1,circum=true,uniform=true)],width=0.25,color="red",dots=true);
+// Example(2D,NoAxes,Med): If you give `realign=true` without giving `$fn` then the side count is of the form 4k+2 and the above example has no solution.  Choosing a slightly less elongated ellipse gives a result.  The sides are nearly coplanar, which is why the solution fails for skinnier ellipses.  
+//   r=[20,10];
+//   stroke([ellipse(r=r, $fn=100)],width=0.1,color="blue");
+//   stroke([ellipse(r=r, $fa=50, $fs=1,circum=true,uniform=true,realign=true)],width=0.25,color="red",dots=true);
+
 module ellipse(r, d, realign, circum=false, uniform=false, anchor=CENTER, spin=0)
 {
     realign = assert(is_bool(circum))
-              default(realign,circum);
+              default(realign,circum && !uniform);
     r = force_list(get_radius(r=r, d=d, dflt=1),2);
     dummy = assert(is_bool(realign))
             assert(is_vector(r,2) && all_positive(r), "Invalid radius or diameter for ellipse");
-    sides = segs(max(r));
+    path = uniform? ellipse(r, realign=realign, circum=circum, uniform=true) : undef;
+    // circum+uniform may use more sides than segs() gives
+    sides = uniform? len(path) : segs(max(r));
     sc = circum? (1 / cos(180/sides)) : 1;
     rx = r.x * sc;
     ry = r.y * sc;
     attachable(anchor,spin, two_d=true, r=[rx,ry]) {
         if (uniform) {
-            check = assert(!circum, "Circum option not allowed when \"uniform\" is true");
-            polygon(ellipse(r, realign=realign, circum=circum, uniform=true));
+            polygon(path);
         }
         else if (rx < ry) {
             xscale(rx/ry) {
@@ -501,23 +562,131 @@ function _ellipse_refine_realign(a,b,N, _theta=[],i=0) =
    _ellipse_refine_realign(a,b,N,adjusted, i+1);
 
                              
+// Circumscribed polygon with congruent sides.  The path is clockwise.
+// If realign is false the first point is on X+, and if true it is just
+// below X+ with the midpoint of an edge on X+.
+function _ellipse_circum_uniform(r, realign) =
+    assert(is_bool(realign))
+    let(
+        circle = approx(r.x, r.y),
+        sides  = segs(max(r)),
+        N      = $fn>0 ? sides
+               : realign && !circle ? quantup(sides-2, 4) + 2
+               : quantup(sides, 4)
+    )
+    circle ?
+        let(
+            R      = r.x / cos(180/N),
+            offset = realign? 180/N : 0
+        )
+        [for(i=[0:1:N-1]) let(a=360-offset-i*360/N) R*[cos(a), sin(a)]]
+  : N%4==0 ?
+        assert(!realign, str("realign=true is not supported for a noncircular ellipse with circum=true, uniform=true and a multiple of 4 sides (", N, ")"))
+        let( path = _ellipse_circum_uniform_4k(r.x, r.y, N) )
+        assert(is_def(path), str("No equal-sided circumscribed polygon found with ", N, " sides for r=", r))
+        path
+  : let(
+        odd  = N%2==1,
+        // for 4k+2 the realigned shape is the rotation of the solution with the axes swapped
+        swap = realign && !odd,
+        path = swap ? _ellipse_circum_uniform_vertex(r.y, r.x, N)
+                    : _ellipse_circum_uniform_vertex(r.x, r.y, N)
+    )
+    assert(is_def(path), str("No equal-sided circumscribed polygon found with ", N, " sides, realign=", realign, " for r=", r,
+                             odd ? ".  Try a different number of sides, such as a multiple of 4 with realign=false."
+                                 : ".  Try changing realign, or use a multiple of 4 sides with realign=false."))
+    !realign ? path
+  : odd ? list_rotate(reverse(xflip(path)), -(N+1)/2)
+  : list_rotate(zrot(90, path), (N+2)/4);
+
+
+// N odd or N=4k+2, with a vertex on X+.  Returns undef if there is no solution.
+// Tangent points are [a cos(t), b sin(t)] and delta is half the step in t to
+// the next one.  March from the side centered on an axis, solving for length L.
+function _ellipse_circum_uniform_vertex(a, b, N) =
+    let(
+        odd    = N%2==1,
+        m      = odd ? (N+1)/2 : (N+2)/4,  // number of tangent points solved for
+        start  = odd ? 180 : 90,           // parameter of the centered side
+        finish = odd ? 360 : 180,          // parameter of the end vertex
+        w0     = odd ? b : a,              // w(start)
+        // [t_i, delta_i] pairs; continues through negative deltas
+        tangents_pts = function(L)
+            [ for( i=0, t=start, d=atan(L/(2*w0));
+                   i<m;
+                   i=i+1, t=t+2*d,
+                   d=atan(L/norm([a*sin(t), b*cos(t)]) - tan(d)) )
+                [t,d] ],
+        err    = function(L) sum(last(tangents_pts(L))) - finish,
+        circ   = PI*(3*(a+b) - sqrt((3*a+b)*(a+3*b))),
+        L      = root_find(err, circ/N, (N==3 ? 6 : 3)*circ/N, 1e-12),
+        tpts   = tangents_pts(L)
+    )
+    min(column(tpts,1)) <= 1e-7 ? undef :
+    let(
+        // vertex i follows tangent point i
+        V = [for(p=tpts) let(t=sum(p)) [a*cos(t), b*sin(t)] / cos(p[1])],
+        Q = [each list_head(V), [last(V).x, 0]],   // end vertex is on the X axis
+        // reflect across the X axis: whole polygon (odd N) or half (4k+2)
+        H = concat(Q, yflip(reverse(list_head(Q)))),
+        P = odd ? H : concat(H, -H)                // counterclockwise
+    )
+    // reverse to clockwise and rotate the X+ vertex to the front
+    list_rotate(reverse(P), odd ? m-1 : N/2-m);
+
+
+// N=4k, with vertices on all four axes.  Returns undef if there is no solution.
+// The one parameter family is fixed by setting the half-gap h at the minor axis
+// vertex equal to its neighbor, which gives L, and then marching to the major axis.
+function _ellipse_circum_uniform_4k(a, b, N) =
+    let(
+        k      = N/4,
+        major  = max(a,b),                 // solve with the major axis on X
+        minor  = min(a,b),
+        w      = function(t) norm([major*sin(t), minor*cos(t)]),
+        // [t_i, delta_(i-1)] for i=k down to 1
+        tangents_pts = function(h)
+            let( L = 2*tan(h)*w(90-h) )
+            [ for( i=0, t=90-h, d=h;
+                   i<k;
+                   i=i+1, t=t-2*d, d=atan(L/w(t) - tan(d)) )
+                [t,d] ],
+        // the march must end with the first tangent point at delta_0
+        err    = function(h) let( p = last(tangents_pts(h)) ) p[0] - p[1],
+        h      = root_find(err, 0.5*180/N, 1.01*180/N, 1e-12),
+        tpts   = tangents_pts(h)
+    )
+    min(column(tpts,1)) <= 1e-7 ? undef :
+    let(
+        // vertices 0..k-1, from the X axis toward the Y axis
+        V = reverse([for(p=tpts) let(t=p[0]-p[1])
+                        [major*cos(t), minor*sin(t)] / cos(p[1])]),
+        Q = [[V[0].x, 0], each list_tail(V), [0, minor/cos(h)]],
+        // swap the axes back if the major axis is Y
+        R = a>=b ? Q : reverse([for(p=Q) [p.y, p.x]]),
+        H = concat(R, xflip(reverse(list_head(R)))),   // upper half
+        P = concat(list_head(H), -list_head(H))        // counterclockwise
+    )
+    list_rotate(reverse(P), -1);                       // clockwise from X+
+
+
 function ellipse(r, d, realign, circum=false, uniform=false, anchor=CENTER, spin=0) =
     assert(is_bool(circum))
     let(
         r = force_list(get_radius(r=r, d=d, dflt=1),2),
         sides = segs(max(r)),
-        realign = default(realign,circum)
+        realign = default(realign, circum && !uniform)
     )
     assert(is_bool(realign))  
     assert(all_positive(r), "All components of the radius must be positive.")
     uniform
-      ? assert(!circum, "Circum option not allowed when \"uniform\" is true")
-        reorient(anchor,spin,
-            two_d=true, r=[r.x,r.y],
-            p=realign
-              ? reverse(_ellipse_refine_realign(r.x,r.y,sides))
-              : reverse_polygon(_ellipse_refine(r.x,r.y,sides))
+      ? let(
+            path = circum? _ellipse_circum_uniform(r, realign)
+                 : realign? reverse(_ellipse_refine_realign(r.x,r.y,sides))
+                 : reverse_polygon(_ellipse_refine(r.x,r.y,sides)),
+            sc = circum? (1 / cos(180/len(path))) : 1
         )
+        reorient(anchor,spin, two_d=true, r=[r.x,r.y]*sc, p=path)
       : let(
             offset = realign? 180/sides : 0,
             sc = circum? (1 / cos(180/sides)) : 1,
@@ -529,6 +698,8 @@ function ellipse(r, d, realign, circum=false, uniform=false, anchor=CENTER, spin
                 [rx*cos(a), ry*sin(a)]
             ]
         ) reorient(anchor,spin, two_d=true, r=[rx,ry], p=pts);
+
+
 
 
 // Section: Polygons
