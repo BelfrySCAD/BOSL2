@@ -1,4 +1,4 @@
-nnnnn//////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////
 // LibFile: partitions.scad
 //   Cut objects with planes or jigsaw-style patterned cuts.  Construct a cutting mask, or pattern cut paths built from
 //   pattern elements including jigsaw, dovetail, and hammerhead. 
