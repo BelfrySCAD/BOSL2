@@ -12,7 +12,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Basic Modeling
-// FileSummary: HSL, HSV, and LCh conversion; mutable colors and object modifiers.
+// FileTitle: Color
+// FileSummary: Mutable color and object modifiers.  Colorspace conversion.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

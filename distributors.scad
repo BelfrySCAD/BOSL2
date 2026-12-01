@@ -6,7 +6,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Basic Modeling
-// FileSummary: Copy or distribute objects onto a line, grid, or path.  Mirror shortcuts. 
+// FileTitle: Distributors
+// FileSummary: Copy or distribute objects onto a line, grid, or path.  Mirror shortcuts.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

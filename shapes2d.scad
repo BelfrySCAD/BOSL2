@@ -11,6 +11,7 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Basic Modeling
+// FileTitle: 2D Shapes
 // FileSummary: Attachable circles, squares, polygons, teardrop.  Can make geometry or paths.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////

@@ -8,6 +8,7 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Advanced Modeling
+// FileTitle: Rounding
 // FileSummary: Round path corners, rounded prisms, rounded cutouts in tubes, filleted prism joints
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////

@@ -8,7 +8,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Basic Modeling
-// FileSummary: Attachable cubes, cylinders, spheres, ruler, and text.  Many can produce a VNF.
+// FileTitle: 3D Shapes
+// FileSummary: Attachable cubes, cylinders, spheres, and ruler, with support for rounding.  Many can produce a VNF.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

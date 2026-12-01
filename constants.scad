@@ -5,6 +5,7 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Basic Modeling
+// FileTitle: Constants
 // FileSummary: Constants provided by the library
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////

@@ -5,7 +5,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Math
-// FileSummary: Trigonometry shortcuts for when you can't recall the mnemonic SOHCAHTOA.
+// FileTitle: Trigonometry
+// FileSummary: Calculate triangle sides and angles.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

@@ -9,7 +9,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Advanced Modeling
-// FileSummary: Offsets and Boolean geometry of 2D paths and regions.
+// FileTitle: Regions
+// FileSummary: Offset and Boolean geometry of 2D shapes given as point lists.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

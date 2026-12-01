@@ -6,7 +6,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Math
-// FileSummary: Math on lists, special functions, quantization, random numbers, calculus, root finding
+// FileTitle: Math
+// FileSummary: List arithmetic, special functions, quantization, random numbers, calculus, and root finding.
 //  
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////

@@ -7,7 +7,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Math
-// FileSummary: Geometrical calculations including intersections of lines, circles and planes, circle from 3 points
+// FileTitle: Geometry
+// FileSummary: Intersections, distances, tangents, and measurements for lines, circles, polygons, and planes.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

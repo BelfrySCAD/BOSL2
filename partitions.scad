@@ -1,11 +1,12 @@
-//////////////////////////////////////////////////////////////////////
+nnnnn//////////////////////////////////////////////////////////////////////
 // LibFile: partitions.scad
 //   Cut objects with planes or jigsaw-style patterned cuts.  Construct a cutting mask, or pattern cut paths built from
 //   pattern elements including jigsaw, dovetail, and hammerhead. 
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Basic Modeling
-// FileSummary: Plane cuts, mating patterned cuts, and partition paths and masks.
+// FileTitle: Partitions
+// FileSummary: Planar cuts, mating jigsaw cuts, and partition paths and masks.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

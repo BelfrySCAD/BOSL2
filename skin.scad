@@ -10,7 +10,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Advanced Modeling
-// FileSummary: Construct 3D shapes from 2D cross sections of the desired shape.
+// FileTitle: Skinning and Texture
+// FileSummary: Join cross sections, sweep profiles, and create surface textures.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

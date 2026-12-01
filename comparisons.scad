@@ -4,7 +4,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Data Management
-// FileSummary: Comparisons and sorting.
+// FileTitle: Comparisons
+// FileSummary: Equality tests, ordering, sorting, and duplicate removal.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

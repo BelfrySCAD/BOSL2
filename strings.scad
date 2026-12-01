@@ -4,7 +4,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Data Management
-// FileSummary: String manipulation functions.
+// FileTitle: Strings
+// FileSummary: Search, split, and join; parse and format numbers.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 
