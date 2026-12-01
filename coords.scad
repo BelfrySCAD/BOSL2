@@ -4,6 +4,7 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Math
+// FileTitle: Coordinates
 // FileSummary: Conversions between coordinate systems.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////

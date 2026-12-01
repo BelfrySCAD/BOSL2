@@ -9,7 +9,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Basic Modeling
-// FileSummary: Create and draw 2D and 3D paths: arc, helix, turtle graphics
+// FileTitle: Drawing
+// FileSummary: Draw paths and regions as lines of specified width. Compute paths: arc, helix, turtle graphics
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

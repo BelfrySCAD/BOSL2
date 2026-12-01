@@ -5,6 +5,7 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Data Management
+// FileTitle: Utilities
 // FileSummary: Type checking, dealing with undefs, processing function args
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////

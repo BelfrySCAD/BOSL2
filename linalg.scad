@@ -6,7 +6,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Math
-// FileSummary: Linear Algebra: solve linear systems, construct and modify matrices.
+// FileTitle: Linear Algebra
+// FileSummary: Solve linear systems; construct, factor, and invert matrices.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

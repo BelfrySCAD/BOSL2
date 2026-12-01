@@ -3,6 +3,8 @@
 //   Matrix math and affine transformation matrices.
 // Includes:
 //   include <BOSL2/std.scad>
+// FileTitle: Affine Matrices
+// FileSummary: Translation, rotation, scaling, reflection, and skew in 2D and 3D.
 //////////////////////////////////////////////////////////////////////
 
 _BOSL2_AFFINE = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) || !BOSL2_NO_STD_WARNING) ?

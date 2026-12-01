@@ -7,7 +7,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Math
-// FileSummary: Vector arithmetic, angle, and searching.
+// FileTitle: Vectors
+// FileSummary: Arithmetic, normalization, angles, and search.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

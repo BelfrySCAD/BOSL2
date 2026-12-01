@@ -9,7 +9,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Advanced Modeling
-// FileSummary: Vertices 'n' Faces structure.  Makes polyhedron() easier to use.
+// FileTitle: VNF
+// FileSummary: Vertices 'n' Faces structure.  Construct, modify and check polyhedra.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

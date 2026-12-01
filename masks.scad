@@ -8,7 +8,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Basic Modeling
-// FileSummary: Masking shapes for edge profiling including roundover, cove, teardrop, ogee.
+// FileTitle: Masks
+// FileSummary: Edge and corner profiles and mask attachment.  Roundovers, chamfers, coves, ogees.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

@@ -11,6 +11,7 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Basic Modeling
+// FileTitle: 2D Shapes
 // FileSummary: Attachable circles, squares, polygons, teardrop.  Can make geometry or paths.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
@@ -359,7 +360,7 @@ module circle(r, d, points, corner, anchor=CENTER, spin=0) {
 //   setting `realign=true` completely changes the shape compared to `realign=false`.
 //   .
 //   When both `circum` and `uniform` are true:
-//   * When the number of sides is a multiple of 4 the desired circumscribing polygon always exists, but the solution has a vertex on each axis so `realign` does not apply.  
+//   * When the number of sides is a multiple of 4 circumscribing polygons always exists, but the solutions have a vertex on each axis so `realign` does not apply.  The returne polygone is chosen to limit collinearity of the polygon's edges.  
 //   * When the number of sides is of the form $4k+2$ the desired polygon does not exist for extreme ellipses, and you will get an error in this situation.
 //   * If `$fn` is not given, the number of sides is forced to a multiple of 4 when realign is not given (which ensures that you always get a result), or the form 4k+2 if `realign=true` (since otherwise you cannot realign).  
 // Arguments:
@@ -446,28 +447,28 @@ module circle(r, d, points, corner, anchor=CENTER, spin=0) {
 //       stroke([ellipse(r=r, $fn=8,circum=true,uniform=true)],width=0.15,color="red");
 //     }
 //   }
-// Example(2D,NoScales,Med): With 4k+2 sides, `realign` selects between two different shapes
+// Example(2D,NoScales,Med): With $4k+2$ sides, `realign` selects between two different shapes
 //   r=[10,7];
-//   xdistribute(25){
+//   ydistribute(18){
 //     union(){
-//       stroke([ellipse(r=r, $fn=100)],width=0.15,color="blue");
-//       stroke([ellipse(r=r, $fn=6,circum=true,uniform=true)],width=0.15,color="red");
+//       stroke([ellipse(r=r, $fn=100)],width=0.2,color="blue");
+//       stroke([ellipse(r=r, $fn=6,circum=true,uniform=true)],width=0.2,color="red");
 //     }
 //     union(){
-//       stroke([ellipse(r=r, $fn=100)],width=0.15,color="blue");
-//       stroke([ellipse(r=r, $fn=6,realign=true,circum=true,uniform=true)],width=0.15,color="red");
+//       stroke([ellipse(r=r, $fn=100)],width=0.2,color="blue");
+//       stroke([ellipse(r=r, $fn=6,realign=true,circum=true,uniform=true)],width=0.2,color="red");
 //     }
 //   }
 // Example(2D,NoAxes,Med): An odd number of sides, with `realign` false (left) and true (right)
 //   r=[8,10];
 //   xdistribute(20){
 //     union(){
-//       stroke([ellipse(r=r, $fn=100)],width=0.1,color="blue");
-//       stroke([ellipse(r=r, $fn=5,circum=true,uniform=true)],width=0.15,color="red");
+//       stroke([ellipse(r=r, $fn=100)],width=0.2,color="blue");
+//       stroke([ellipse(r=r, $fn=5,circum=true,uniform=true)],width=0.25,color="red");
 //     }
 //     union(){
-//       stroke([ellipse(r=r, $fn=100)],width=0.1,color="blue");
-//       stroke([ellipse(r=r, $fn=5,realign=true,circum=true,uniform=true)],width=0.15,color="red");
+//       stroke([ellipse(r=r, $fn=100)],width=0.2,color="blue");
+//       stroke([ellipse(r=r, $fn=5,realign=true,circum=true,uniform=true)],width=0.25,color="red");
 //     }
 //   }
 // Example(2D,NoAxes,Med): When `$fn` is not given, but `circum=true`, the number of sides is chosen to be a multiple of 4, which works even for this elongated ellipse

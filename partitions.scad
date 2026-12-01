@@ -5,7 +5,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Basic Modeling
-// FileSummary: Plane cuts, mating patterned cuts, and partition paths and masks.
+// FileTitle: Partitions
+// FileSummary: Planar cuts, mating jigsaw cuts, and partition paths and masks.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

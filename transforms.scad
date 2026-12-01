@@ -16,7 +16,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Basic Modeling
-// FileSummary: Shortcuts for translation, rotation, etc.  Can act on geometry, paths, or can return a matrix.
+// FileTitle: Transforms
+// FileSummary: Shortcuts for translation, rotation, scale, mirror and skew; can act on geometry or data, or can return a matrix
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

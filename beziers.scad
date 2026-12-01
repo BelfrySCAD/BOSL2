@@ -9,6 +9,7 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Advanced Modeling
+// FileTitle: Beziers
 // FileSummary: Bezier curves and surfaces.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////

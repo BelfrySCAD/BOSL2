@@ -6,6 +6,7 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Basic Modeling
+// FileTitle: Miscellaneous
 // FileSummary: Extrusion, bounding box, chain hull and minkowski-based transforms.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////

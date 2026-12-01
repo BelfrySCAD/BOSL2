@@ -6,7 +6,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Data Management
-// FileSummary: Structure/Dictionary Manipulation
+// FileTitle: Structs
+// FileSummary: Store, retrieve, and update values by key.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 

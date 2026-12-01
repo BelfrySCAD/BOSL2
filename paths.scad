@@ -11,7 +11,8 @@
 // Includes:
 //   include <BOSL2/std.scad>
 // FileGroup: Advanced Modeling
-// FileSummary: Operations on paths: length, resampling, tangents, splitting into subpaths
+// FileTitle: Paths
+// FileSummary: Length, resampling, tangents, and splitting into subpaths.
 // FileFootnotes: STD=Included in std.scad
 //////////////////////////////////////////////////////////////////////
 
