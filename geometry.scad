@@ -2496,7 +2496,7 @@ module hull_points(points, fast=false) {
     no_children($children);
     check = assert(is_path(points))
             assert(len(points)>=3, "\nPoint list must contain 3 points");
-    attachable(){
+    attachable(no_children=true){
       if (len(points[0])==2)
          hull() polygon(points=points);
       else if (len(points)==3)
@@ -2518,7 +2518,6 @@ module hull_points(points, fast=false) {
           else polyhedron(points=points, faces=faces);
         }
       }
-      union();
     }
 }
 

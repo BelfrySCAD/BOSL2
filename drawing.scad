@@ -349,7 +349,7 @@ module stroke(
                    assert(is_num(width) || len(width)==len(path),
                           "width must be a number or a vector the same length as the path (or all components of a region)")];
 
-    attachable(two_d=paths!=[] && len(paths[0][0])==2)
+    attachable(two_d=paths!=[] && len(paths[0][0])==2, no_children=true)
     {
       for (input_path = paths) {
           wrapped_path = closed ? list_wrap(input_path) : input_path;
@@ -698,7 +698,6 @@ module stroke(
               }
           }
       }
-      union();
     }
 }
 

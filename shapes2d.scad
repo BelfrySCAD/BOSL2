@@ -143,7 +143,7 @@ module rect(size=1, rounding=0, atype="box", chamfer=0, anchor=CENTER, spin=0, c
     size = [for (c = force_list(size,2)) max(0,c)];
     if (!all_positive(size)) {
         attachable(anchor,spin, two_d=true, size=size) {
-            union();
+            if (false) _square(size);
             children();
         }
     } else if (rounding==0 && chamfer==0) {
@@ -3237,20 +3237,18 @@ module shell2d(thickness, or=0, ir=0)
 
 
 module polygon(points, paths, convexity)
-  attachable(two_d=true){
+  attachable(two_d=true, no_children=true){
     if ($children>0)
       _polygon(points=points, paths=paths, convexity=convexity) children();
     else 
       _polygon(points=points, paths=paths, convexity=convexity);
-    union(){};
   }
 
 
 
 module projection(cut,convexity)
-  attachable(){
+  attachable(no_children=true){
     _projection(cut=cut,convexity=convexity) children();
-    union(){}
   }
 
 
