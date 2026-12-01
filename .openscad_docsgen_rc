@@ -32,10 +32,10 @@ PrioritizeFiles:
   paths.scad
   regions.scad
   skin.scad
+  rounding.scad
   vnf.scad
   beziers.scad
   nurbs.scad
-  rounding.scad
   turtle3d.scad
   isosurface.scad
   math.scad

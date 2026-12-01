@@ -99,19 +99,176 @@ function cube(size=1, center, anchor, spin=0, orient=UP) =
 
 
 
+// Face order is private: X-, X+, Y-, Y+, Z-, Z+.
+function _cuboid_extra_face(i) = [for (a=[0:2]) a==floor(i/2) ? 2*(i%2)-1 : 0];
+
+function _cuboid_end_pair(value, name) =
+    assert(!is_list(value) || len(value)==2,
+           str("\n", name, " must be a scalar or a two-element [bottom, top] list."))
+    is_list(value) ? value : [value, undef];
+
+function _cuboid_end_settings(teardrop, clip_angle) =
+    let(
+        tp = _cuboid_end_pair(teardrop, "teardrop"),
+        cp = _cuboid_end_pair(clip_angle, "clip_angle"),
+        td = [for (i=[0:1])
+            let(v=tp[i])
+            assert(is_undef(v) || is_bool(v) || (is_finite(v) && v>0 && v<=90),
+                   str("\nteardrop at the ", i==0 ? "bottom" : "top",
+                       " must be false, true, undef, or an angle greater than 0 and at most 90."))
+            is_undef(v) || v==false ? false : v==true ? 45 : v
+        ],
+        ca = [for (i=[0:1])
+            let(v=cp[i])
+            assert(is_undef(v) || (is_finite(v) && v>0 && v<=90),
+                   str("\nclip_angle at the ", i==0 ? "bottom" : "top",
+                       " must be undef or an angle greater than 0 and at most 90."))
+            v
+        ]
+    )
+    assert(!td[0] || is_undef(ca[0]), "\nteardrop and clip_angle cannot both be enabled at the bottom.")
+    assert(!td[1] || is_undef(ca[1]), "\nteardrop and clip_angle cannot both be enabled at the top.")
+    [td, ca];
+
+function _cuboid_extra_key(face) =
+    is_string(face) && downcase(face)=="all" ? 6 :
+    let(matches=[for (i=[0:5]) if(face==_cuboid_extra_face(i)) i])
+    assert(len(matches)==1,
+           "\nEach extra selector must be LEFT, RIGHT, FRONT, BACK, BOT, TOP, or \"all\".")
+    matches[0];
+
+function _cuboid_extra_blocked(size, edges, treatment) =
+    treatment>=0 ? [false,false,false,false,false,false] :
+    [for (i=[0:5])
+        let(axis=floor(i/2), s=2*(i%2)-1)
+        axis<2 ?
+            any([for (a=[0:1], j=[0:3])
+                edges[a][j]>0 && EDGE_OFFSETS[a][j][axis]==s]) :
+            -treatment>size.z &&
+            any([for (a=[0:1], j=[0:3])
+                edges[a][j]>0 && EDGE_OFFSETS[a][j].z==-s])
+    ];
+
+function _cuboid_extra_values(extra, blocked) =
+    let(value=default(extra,0))
+    is_num(value) ?
+        assert(is_finite(value) && value>=0, "\nextra must be finite and nonnegative.")
+        [for (i=[0:5]) blocked[i] ? 0 : value] :
+    assert(is_list(value), "\nextra must be a nonnegative number or a list of [face, amount] pairs.")
+    let(
+        keys=[for (entry=value)
+            assert(is_list(entry) && len(entry)==2,
+                   "\nEach extra entry must be a [face, amount] pair.")
+            assert(is_finite(entry[1]) && entry[1]>=0,
+                   "\nEach extra amount must be finite and nonnegative.")
+            _cuboid_extra_key(entry[0])
+        ],
+        matches=[for (f=[0:6])
+            let(m=[for (i=[0:1:len(keys)-1]) if(keys[i]==f) i])
+            assert(len(m)<=1,
+                   f==6 ? "\nextra may specify \"all\" only once (ignoring case)." :
+                          str("\nextra repeats the ", ["LEFT","RIGHT","FRONT","BACK","BOT","TOP"][f], " face."))
+            m
+        ],
+        common=len(matches[6]) ? value[matches[6][0]][1] : 0
+    )
+    [for (i=[0:5])
+        let(explicit=len(matches[i])>0,
+            amount=explicit ? value[matches[i][0]][1] : common)
+        assert(!explicit || amount==0 || !blocked[i],
+               str("\nCannot extend ", ["LEFT","RIGHT","FRONT","BACK","BOT","TOP"][i],
+                   ": an external fillet or chamfer protrudes beyond its nominal plane."))
+        blocked[i] ? 0 : amount
+    ];
+
+// Extend selected boundaries of a positive box BEFORE subtracting flare cutters.
+// Each added slab overlaps this box internally.  Separate slabs do not fill the
+// region beyond two original face planes.
+module _cuboid_extra_box(center, dims, nominal, extra, eligible=[0,1,2,3,4,5]) {
+    translate(center) cube(dims, center=true);
+    for (i=eligible) {
+        a = floor(i/2);
+        s = 2*(i%2)-1;
+        onface = approx(center[a]+s*dims[a]/2, s*nominal[a]/2);
+        if (extra[i]>0 && onface) {
+            overlap = min(0.001, dims[a]/4);
+            depth = extra[i]+overlap;
+            pos = [for (j=[0:2])
+                j==a ? center[j]+s*(dims[j]+extra[i]-overlap)/2 : center[j]];
+            extdims = [for (j=[0:2]) j==a ? depth : dims[j]];
+            translate(pos) cube(extdims, center=true);
+        }
+    }
+}
+
+// A single closed polyhedron, including the straight continuation of the flare.
+module _cuboid_extra_chamfer_end(size, r, extra, side) {
+    sizes = [[size.x,size.y], [size.x+2*r,size.y+2*r],
+             if(extra>0) [size.x+2*r,size.y+2*r]];
+    zs = [size.z/2-r, size.z/2, if(extra>0) size.z/2+extra];
+    points = [for (k=[0:len(zs)-1], p=[[-1,-1],[1,-1],[1,1],[-1,1]])
+        [p.x*sizes[k].x/2, p.y*sizes[k].y/2, zs[k]]];
+    n = len(zs)-1;
+    faces = [[0,1,2,3], [4*n+3,4*n+2,4*n+1,4*n],
+        for (k=[0:n-1], j=[0:3])
+            [4*k+j,4*(k+1)+j,4*(k+1)+(j+1)%4,4*k+(j+1)%4]];
+    scale([1,1,side]) polyhedron(points,faces,convexity=4);
+}
+
+// Convex planar faces may collapse to a segment or point.  Keep those cases
+// until the final face hull, rather than introducing a geometric epsilon.
+function _cuboid_face_cross(a,b) = a.x*b.y-a.y*b.x;
+function _cuboid_face_hull(points) =
+    len(points)<3 ? points : [for(i=hull2d_path(points)) points[i]];
+function _cuboid_face_clip(poly,n,b,eps) =
+    len(poly)==0 ? [] :
+    let(d=[for(p=poly)p*n-b])
+    _cuboid_face_hull([for(i=[0:len(poly)-1])
+        let(j=(i+1)%len(poly))
+        each concat(d[i]<=eps ? [poly[i]] : [],
+            (d[i]< -eps && d[j]>eps) || (d[i]>eps && d[j]< -eps) ?
+                [poly[i]+(poly[j]-poly[i])*d[i]/(d[i]-d[j])] : [])]);
+function _cuboid_face_intersection(a,b,eps) =
+    len(a)==0 || len(b)==0 ? [] :
+    len(b)==1 ? (_cuboid_face_contains(a,b[0],eps) ? b : []) :
+    len(b)==2 ?
+        let(v=b[1]-b[0], n=[-v.y,v.x])
+        _cuboid_face_clip(
+            _cuboid_face_clip(
+                _cuboid_face_clip(_cuboid_face_clip(a,n,n*b[0],eps),-n,-n*b[0],eps),
+                v,v*b[1],eps),-v,-v*b[0],eps) :
+    _cuboid_face_clip_polygon(a,b,eps);
+function _cuboid_face_clip_polygon(a,b,eps,i=0) =
+    i==len(b) || len(a)==0 ? a :
+    let(v=b[(i+1)%len(b)]-b[i],
+        area=sum([for(j=[0:len(b)-1])_cuboid_face_cross(b[j],b[(j+1)%len(b)])]),
+        n=(area>0 ? 1 : -1)*[v.y,-v.x])
+    _cuboid_face_clip_polygon(_cuboid_face_clip(a,n,n*b[i],eps),b,eps,i+1);
+function _cuboid_face_contains(a,p,eps) =
+    len(a)==0 ? false : len(a)==1 ? norm(a[0]-p)<=eps :
+    len(a)==2 ? abs(_cuboid_face_cross(a[1]-a[0],p-a[0]))<=eps &&
+        (p-a[0])*(a[1]-a[0])>=-eps && (p-a[1])*(a[0]-a[1])>=-eps :
+    let(d=[for(i=[0:len(a)-1])_cuboid_face_cross(a[(i+1)%len(a)]-a[i],p-a[i])])
+    all([for(v=d)v>=-eps]) || all([for(v=d)v<=eps]);
+function _cuboid_face_intersections(faces,eps,i=1,out) =
+    i==len(faces) ? (is_undef(out)?faces[0]:out) :
+    _cuboid_face_intersections(faces,eps,i+1,
+        _cuboid_face_intersection(is_undef(out)?faces[0]:out,faces[i],eps));
+
+
 // Module: cuboid()
 // Synopsis: Creates a cube with chamfering and roundovers.
 // SynTags: Geom
 // Topics: Shapes (3D), Attachable
 // See Also: prismoid(), rounded_prism()
 // Usage: Standard Cubes
-//   cuboid(size, [anchor=], [spin=], [orient=]);
+//   cuboid(size, [anchor=], [spin=], [orient=], [extra=]);
 //   cuboid(size, p1=, ...);
 //   cuboid(p1=, p2=, ...);
 // Usage: Chamfered Cubes
-//   cuboid(size, [chamfer=], [edges=], [except=], [trimcorners=], ...);
+//   cuboid(size, [chamfer=], [edges=], [except=], [trimcorners=], [extra=], ...);
 // Usage: Rounded Cubes
-//   cuboid(size, [rounding=], [clip_angle=], [teardrop=], [edges=], [except=], [trimcorners=], ...);
+//   cuboid(size, [rounding=], [clip_angle=], [teardrop=], [edges=], [except=], [trimcorners=], [extra=], ...);
 // Usage: Attaching children
 //   cuboid(...) ATTACHMENTS;
 //
@@ -119,9 +276,23 @@ function cube(size=1, center, anchor, spin=0, orient=UP) =
 //   Creates a cube or cuboid object, with optional chamfering or rounding of edges and corners.
 //   You cannot mix chamfering and rounding: just one edge treatment with the same size applies to all selected edges.
 //   Negative chamfers and roundings can be applied to create external fillets, but they
-//   apply only to edges around the top or bottom faces.  If you specify an edge set other than "ALL"
-//   with negative roundings or chamfers then you will get an error.  See [Specifying Edges](attachments.scad#section-specifying-edges)
-//   for information on how to specify edge sets.
+//   apply only to edges around the top or bottom faces.  If you specify an edge set other than "ALL" that
+//   selects any Z-aligned edges than you will get an error.  See [Specifying Edges](attachments.scad#section-specifying-edges)
+//   for information on how to specify edge sets.  (If you need Z aligned fillets use {{edge_profile_asym()}}.  
+//   .
+//   The top and/or bottom edges can be rounded using teardrop rounding or clipped circle rounding, which prevents
+//   angles that are difficult for 3D printing.  If teardrop is set to a number then any bottom edges roundings
+//   are teardrops, rounded so the bottom edge does not exceed the specified number of degrees from the vertical.
+//   If you seat teardrop to true then the limit angle is 45 degrees.  If you give a pair `teardrop=[bot,top]` then it
+//   sets teardrop rounding for top and bottom edges.  You can set bot to zero or false if you only want teardrop rounding at the top.
+//   The clip_angle parameter operates similarly, but simply cuts off the circular rounding once it reaches the limiting angle.
+//   You can apply a teardrop at one end and clip_angle at the other.  Neither of these options affect negative roundings.  
+//   .
+//   To facilitate unions and intersections and avoid z-fighting you can use the `extra=` parameter, which extends
+//   specified faces without changing the anchoring of the shape.  A face cannot be extended if a negative fillet or chamfer
+//   extends beyond the plane of the face.  When `extra=k` that extends all eligible faces by `k`.
+//   You can also set extra to a list of `[face, amount]` pairs to select a specific set of faces, and you can
+//   set `["ALL", amount]` and the override some to zero, so `[["ALL",1], [TOP,0]]` would add extra to all the faces except the top.
 // Arguments:
 //   size = The size of the cube, a number or length 3 vector.
 //   ---
@@ -130,8 +301,9 @@ function cube(size=1, center, anchor, spin=0, orient=UP) =
 //   edges = Edges to mask.  See [Specifying Edges](attachments.scad#section-specifying-edges).  Default: all edges.
 //   except = Edges to explicitly NOT mask.  See [Specifying Edges](attachments.scad#section-specifying-edges).  Default: No edges.
 //   trimcorners = If true, rounds or chamfers corners where three chamfered/rounded edges meet.  Default: `true`
-//   teardrop = If given as a number, rounding around the bottom edge of the cuboid won't exceed this many degrees from vertical, altering to a chamfer at that angle.  If true, the limit angle is 45 degrees.  Default: `false`
-//   clip_angle = If given as a number, rounding around the bottom edge of the cuboid won't exceed this many degrees from vertical, with the rounding stopping at the bottom of the cuboid.  Default: (no clipping)
+//   teardrop = Limit positive rounding to this angle from vertical, continuing as a chamfer.  A scalar affects the bottom only; `[bottom, top]` sets both ends.  Each entry may be an angle in (0,90] or true for 45 degrees.  Default: `false`
+//   clip_angle = Limit positive rounding to this angle from vertical, ending the roundover when that angle is reached.  A scalar affects the bottom only; `[bottom, top]` sets both ends.  Each entry may be an angle in (0,90] or undef to disable.  Default: no clipping
+//   extra = Add extra distance to faces, invisible to anchoring, or differences and unions.  A scalar or list of `[face, amount]` pairs, optionally including `["all", amount]`.  Default: 0
 //   p1 = Align the cuboid's corner at `p1`, if given.  Forces `anchor=FRONT+LEFT+BOTTOM`.
 //   p2 = If given with `p1`, defines the top back right corner point of the cuboid, so `p1` and `p2` together specify the cuboid by its bounds.
 //   anchor = Translate so anchor point is at origin (0,0,0).  See [anchor](attachments.scad#subsection-anchor).  Default: `CENTER`
@@ -159,6 +331,10 @@ function cube(size=1, center, anchor, spin=0, orient=UP) =
 //   cuboid([30,40,50], rounding=10, teardrop=true);
 // Example(VPR=[100,0,25],VPD=180): Rounded Edges and Corners with Clipped Bottoms
 //   cuboid([30,40,50], rounding=10, clip_angle=40);
+// Example: Teardrop rounding at both ends.
+//   cuboid([30,40,20], rounding=3, teardrop=[true,true]);
+// Example: Clip only the top roundover.
+//   cuboid([30,40,20], rounding=3, clip_angle=[undef,40]);
 // Example: Rounded Edges, Untrimmed Corners
 //   cuboid([30,40,50], rounding=10, trimcorners=false);
 // Example: Chamferring Selected Edges
@@ -201,7 +377,12 @@ function cube(size=1, center, anchor, spin=0, orient=UP) =
 //   cuboid([40,20,10], rounding=20, edges=[FWD+RIGHT,BACK+LEFT]);
 // Example: Standard anchors
 //   cuboid(40) show_anchors();
-
+// Example: Add extra to all faces
+//   cuboid([30,40,20], rounding=3);
+// Example: Add different extra amounts to just two faces
+//   cuboid([30,40,20], chamfer=2, extra=[[LEFT,3],[RIGHT,7]]);
+// Example: Using extra with a negative rounding
+//   cuboid([30,40,20], rounding=-3, edges=BOT, extra=4);
 module cuboid(
     size,
     p1, p2,
@@ -215,7 +396,8 @@ module cuboid(
     clip_angle,
     anchor=CENTER,
     spin=0,
-    orient=UP
+    orient=UP,
+    extra=0
 ) {
     module trunc_cube(s,corner) {
         multmatrix(
@@ -229,7 +411,7 @@ module cuboid(
             [[0,1,2],[2,5,0],[0,5,6],[0,6,3],[0,3,4],[0,4,1],[1,4,2],[3,6,4],[5,2,6],[2,4,6]]
         );
     }
-    module xtcyl(l,r) {
+    module xtcyl_end(l,r,teardrop,clip_angle) {
         if (teardrop) {
             teardrop(r=r, l=l, cap_h=r, ang=teardrop, spin=90, orient=DOWN);
         } else if (is_finite(clip_angle)) {
@@ -242,7 +424,7 @@ module cuboid(
             yrot(90) cyl(l=l, r=r);
         }
     }
-    module ytcyl(l,r) {
+    module ytcyl_end(l,r,teardrop,clip_angle) {
         if (teardrop) {
             teardrop(r=r, l=l, cap_h=r, ang=teardrop, spin=0, orient=DOWN);
         } else if (is_finite(clip_angle)) {
@@ -255,7 +437,7 @@ module cuboid(
             zrot(90) yrot(90) cyl(l=l, r=r);
         }
     }
-    module tsphere(r) {
+    module tsphere_end(r,teardrop,clip_angle) {
         if (teardrop) {
             onion(r=r, cap_h=r, ang=teardrop, orient=DOWN);
         } else if (is_finite(clip_angle)) {
@@ -266,6 +448,42 @@ module cuboid(
             }
         } else {
             spheroid(r=r, style="octa", orient=DOWN);
+        }
+    }
+    module xtcyl(l,r) {
+        if (!end_settings[0][1] && is_undef(end_settings[1][1])) {
+            xtcyl_end(l,r,end_settings[0][0],end_settings[1][0]);
+        } else if (!end_settings[0][0] && is_undef(end_settings[1][0])) {
+            zflip() xtcyl_end(l,r,end_settings[0][1],end_settings[1][1]);
+        } else {
+            hull() {
+                xtcyl_end(l,r,end_settings[0][0],end_settings[1][0]);
+                zflip() xtcyl_end(l,r,end_settings[0][1],end_settings[1][1]);
+            }
+        }
+    }
+    module ytcyl(l,r) {
+        if (!end_settings[0][1] && is_undef(end_settings[1][1])) {
+            ytcyl_end(l,r,end_settings[0][0],end_settings[1][0]);
+        } else if (!end_settings[0][0] && is_undef(end_settings[1][0])) {
+            zflip() ytcyl_end(l,r,end_settings[0][1],end_settings[1][1]);
+        } else {
+            hull() {
+                ytcyl_end(l,r,end_settings[0][0],end_settings[1][0]);
+                zflip() ytcyl_end(l,r,end_settings[0][1],end_settings[1][1]);
+            }
+        }
+    }
+    module tsphere(r) {
+        if (!end_settings[0][1] && is_undef(end_settings[1][1])) {
+            tsphere_end(r,end_settings[0][0],end_settings[1][0]);
+        } else if (!end_settings[0][0] && is_undef(end_settings[1][0])) {
+            zflip() tsphere_end(r,end_settings[0][1],end_settings[1][1]);
+        } else {
+            hull() {
+                tsphere_end(r,end_settings[0][0],end_settings[1][0]);
+                zflip() tsphere_end(r,end_settings[0][1],end_settings[1][1]);
+            }
         }
     }
     module corner_shape(corner) {
@@ -361,11 +579,318 @@ module cuboid(
             }
         }
     }
+    // Extract the flat boundary from the same discretized primitives used by
+    // base_shape().  This avoids CSG projection at coincident face planes.
+    function kernel_end_points(kind, r, td, ca) =
+        kind==3 ? (
+            td ? onion(r=r,cap_h=r,ang=td,orient=DOWN)[0] :
+            is_finite(ca) ?
+                let(h=r*sin(ca), p=onion(r=r,cap_h=h,ang=ca,orient=DOWN)[0])
+                concat(p,[for(v=p) v-[0,0,r-h]]) :
+            spheroid(r=r,style="octa",orient=DOWN)[0]
+        ) : kind==2 ? cyl(l=2*r,r=r)[0] : (
+            td ? teardrop(r=r,l=2*r,cap_h=r,ang=td,spin=kind==0?90:0,orient=DOWN)[0] :
+            is_finite(ca) ?
+                let(h=r*sin(ca), p=teardrop(r=r,l=2*r,cap_h=h,ang=ca,spin=kind==0?90:0,orient=DOWN)[0])
+                concat(p,[for(v=p) v-[0,0,r-h]]) :
+            [for(v=cyl(l=2*r,r=r)[0]) kind==0 ? [v.z,v.y,-v.x] : [-v.y,v.z,-v.x]]
+        );
+    function kernel_points(kind,r) =
+        !end_settings[0][1] && is_undef(end_settings[1][1]) ?
+            kernel_end_points(kind,r,end_settings[0][0],end_settings[1][0]) :
+        !end_settings[0][0] && is_undef(end_settings[1][0]) ?
+            [for(p=kernel_end_points(kind,r,end_settings[0][1],end_settings[1][1])) [p.x,p.y,-p.z]] :
+        concat(kernel_end_points(kind,r,end_settings[0][0],end_settings[1][0]),
+            [for(p=kernel_end_points(kind,r,end_settings[0][1],end_settings[1][1])) [p.x,p.y,-p.z]]);
+    function kernel_face(points,axis,side,r) =
+        let(axes=[for(a=[0:2])if(a!=axis)a], eps=1e-9*max(1,r))
+        _cuboid_face_hull([for(p=points) if(abs(p[axis]-side*r)<eps) [p[axes[0]],p[axes[1]]]]);
+    function corner_face(corner,axis,kfaces,r) =
+        let(
+            e=_corner_edges(edges,corner), cnt=sum(e),
+            axes=[for(a=[0:2])if(a!=axis)a],
+            eps=1e-9*max(1,r), m=0.01,
+            octant=[for(p=[[0,0],[r,0],[r,r],[0,r]])
+                [p.x*corner[axes[0]],p.y*corner[axes[1]]]],
+            raw=cnt==0 ?
+                [for(p=[[r-m,r-m],[r,r-m],[r,r],[r-m,r]])
+                    [p.x*corner[axes[0]],p.y*corner[axes[1]]]] :
+                cnt==3 && trimcorners ? kfaces[3] :
+                _cuboid_face_intersections([for(a=[0:2])if(e[a])kfaces[a]],eps),
+            clipped=cnt==0 ? raw : _cuboid_face_intersection(raw,octant,eps),
+            // A one-edge seed is a short cylinder at the outer end of that
+            // edge, intersected with the original thin quarter-arc mask.
+            along=cnt==1 ? [for(a=[0:2])if(e[a])a][0] : undef,
+            limited=cnt!=1 ? clipped : along==axis ?
+                _cuboid_face_clip(clipped,[-corner[axes[0]],-corner[axes[1]]],-0.999*r,eps) :
+                _cuboid_face_clip(clipped,
+                    [for(a=axes)a==along ? -corner[a] : 0],-(r-m),eps),
+            center=v_mul(corner,size/2-[r,r,r])
+        ) [for(p=limited) p+[center[axes[0]],center[axes[1]]]];
+    function flat_face(axis,side,r) =
+        let(
+            axes=[for(a=[0:2])if(a!=axis)a],
+            rect=[[-1,-1],[1,-1],[1,1],[-1,1]],
+            inner=[for(v=size)max(0.001,v-2*r)]
+        )
+        r==0 ? [for(p=rect)[p.x*size[axes[0]]/2,p.y*size[axes[1]]/2]] :
+        is_finite(chamfer) && edges==EDGES_ALL && trimcorners ?
+            [for(p=rect)[p.x*inner[axes[0]]/2,p.y*inner[axes[1]]/2]] :
+        let(
+            $fn=is_finite(chamfer)?4:quantup(segs(r),4),
+            kfaces=[for(k=[0:3])kernel_face(kernel_points(k,r),axis,side,r)],
+            eps=1e-9*max(1,r)
+        )
+        edges==EDGES_ALL ?
+            let(kface=trimcorners ? kfaces[3] : _cuboid_face_intersections([kfaces[0],kfaces[1],kfaces[2]],eps))
+            _cuboid_face_hull([for(p=rect,q=kface) q+[p.x*inner[axes[0]]/2,p.y*inner[axes[1]]/2]]) :
+            _cuboid_face_hull([for(x=[-1,1],y=[-1,1],z=[-1,1])
+                let(c=[x,y,z]) if(c[axis]==side) each corner_face(c,axis,kfaces,r)]);
+    module base_shape() {
+        if (is_finite(chamfer) && !approx(chamfer,0)) {
+            if (edges == EDGES_ALL && trimcorners) {
+                if (chamfer<0) {
+                    cube(size, center=true) {
+                        attach(TOP,overlap=0) prismoid([size.x,size.y], [size.x-2*chamfer,size.y-2*chamfer], h=-chamfer, anchor=TOP);
+                        attach(BOT,overlap=0) prismoid([size.x,size.y], [size.x-2*chamfer,size.y-2*chamfer], h=-chamfer, anchor=TOP);
+                    }
+                } else {
+                    isize = [for (v = size) max(0.001, v-2*chamfer)];
+                    hull() {
+                        cube([ size.x, isize.y, isize.z], center=true);
+                        cube([isize.x,  size.y, isize.z], center=true);
+                        cube([isize.x, isize.y,  size.z], center=true);
+                    }
+                }
+            } else if (chamfer<0) {
+                checks = assert(edges == EDGES_ALL || edges[2] == [0,0,0,0], "\nCannot use negative chamfer with Z aligned edges.");
+                ach = abs(chamfer);
+                cube(size, center=true);
+                // External-Chamfer mask edges
+                difference() {
+                    union() {
+                        for (i = [0:3], axis=[0:1]) {
+                            if (edges[axis][i]>0) {
+                                vec = EDGE_OFFSETS[axis][i];
+                                translate(v_mul(vec/2, size+[ach,ach,-ach])) {
+                                    rotate(majrots[axis]) {
+                                        cube([ach, ach, size[axis]], center=true);
+                                    }
+                                }
+                            }
+                        }
+                        // Add multi-edge corners.
+                        if (trimcorners) {
+                            for (za=[-1,1], ya=[-1,1], xa=[-1,1]) {
+                                ce = _corner_edges(edges, [xa,ya,za]);
+                                if (ce.x + ce.y > 1) {
+                                    translate(v_mul([xa,ya,za]/2, size+[ach-0.01,ach-0.01,-ach])) {
+                                        cube([ach+0.01,ach+0.01,ach], center=true);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    // Remove bevels from overhangs.
+                    for (i = [0:3], axis=[0:1]) {
+                        if (edges[axis][i]>0) {
+                            vec = EDGE_OFFSETS[axis][i];
+                            translate(v_mul(vec/2, size+[2*ach,2*ach,-2*ach])) {
+                                rotate(majrots[axis]) {
+                                    zrot(45) cube([ach*sqrt(2), ach*sqrt(2), size[axis]+2.1*ach], center=true);
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                hull() {
+                    corner_shape([-1,-1,-1]);
+                    corner_shape([ 1,-1,-1]);
+                    corner_shape([-1, 1,-1]);
+                    corner_shape([ 1, 1,-1]);
+                    corner_shape([-1,-1, 1]);
+                    corner_shape([ 1,-1, 1]);
+                    corner_shape([-1, 1, 1]);
+                    corner_shape([ 1, 1, 1]);
+                }
+            }
+        } else if (is_finite(rounding) && !approx(rounding,0)) {
+            sides = quantup(segs(rounding),4);
+            if (edges == EDGES_ALL) {
+                if(rounding<0) {
+                    cube(size, center=true);
+                    zflip_copy() {
+                        up(size.z/2) {
+                            difference() {
+                                down(-rounding/2) cube([size.x-2*rounding, size.y-2*rounding, -rounding], center=true);
+                                down(-rounding) {
+                                    ycopies(size.y-2*rounding) xcyl(l=size.x-3*rounding, r=-rounding);
+                                    xcopies(size.x-2*rounding) ycyl(l=size.y-3*rounding, r=-rounding);
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    isize = [for (v = size) max(0.001, v-2*rounding)];
+                    minkowski() {
+                        cube(isize, center=true);
+                        if (trimcorners) {
+                            tsphere(r=rounding, $fn=sides);
+                        } else {
+                            intersection() {
+                                xtcyl(r=rounding, l=rounding*2, $fn=sides);
+                                ytcyl(r=rounding, l=rounding*2, $fn=sides);
+                                cyl(r=rounding, h=rounding*2, $fn=sides);
+                            }
+                        }
+                    }
+                }
+            } else if (rounding<0) {
+                checks = assert(edges == EDGES_ALL || edges[2] == [0,0,0,0], "\nCannot use negative rounding with Z aligned edges.");
+                ard = abs(rounding);
+                cube(size, center=true);
+                $fn = quantup(segs(rounding),4);
+                // External-Rounding mask edges
+                difference() {
+                    union() {
+                        for (i = [0:3], axis=[0:1]) {
+                            if (edges[axis][i]>0) {
+                                vec = EDGE_OFFSETS[axis][i];
+                                translate(v_mul(vec/2, size+[ard,ard,-ard]-[0.01,0.01,0])) {
+                                    rotate(majrots[axis]) {
+                                        cube([ard, ard, size[axis]], center=true);
+                                    }
+                                }
+                            }
+                        }
+                        // Add multi-edge corners.
+                        if (trimcorners) {
+                            for (za=[-1,1], ya=[-1,1], xa=[-1,1]) {
+                                ce = _corner_edges(edges, [xa,ya,za]);
+                                if (ce.x + ce.y > 1) {
+                                    translate(v_mul([xa,ya,za]/2, size+[ard-0.01,ard-0.01,-ard])) {
+                                        cube([ard+0.01,ard+0.01,ard], center=true);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    // Remove roundings from overhangs.
+                    for (i = [0:3], axis=[0:1]) {
+                        if (edges[axis][i]>0) {
+                            vec = EDGE_OFFSETS[axis][i];
+                            translate(v_mul(vec/2, size+[2*ard,2*ard,-2*ard])) {
+                                rotate(majrots[axis]) {
+                                    cyl(l=size[axis]+2.1*ard, r=ard);
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                hull() {
+                    corner_shape([-1,-1,-1]);
+                    corner_shape([ 1,-1,-1]);
+                    corner_shape([-1, 1,-1]);
+                    corner_shape([ 1, 1,-1]);
+                    corner_shape([-1,-1, 1]);
+                    corner_shape([ 1,-1, 1]);
+                    corner_shape([-1, 1, 1]);
+                    corner_shape([ 1, 1, 1]);
+                }
+            }
+        } else {
+            cube(size=size, center=true);
+        }
+    }
+    module face_extensions(extensions,rr) {
+        // The all-edge Minkowski branch retains the existing 0.001 core
+        // at a limiting radius.  Cut at its actual supporting plane.
+        halfsize = is_finite(rounding) && rounding>0 && edges==EDGES_ALL ?
+            [for (v=size) (max(0.001,v-2*rounding)+2*rounding)/2] : size/2;
+        for (i=[0:5]) if (extensions[i]>0) {
+            a = floor(i/2);
+            side = 2*(i%2)-1;
+            profile = flat_face(a,side,rr);
+            overlap = min(0.001, size[a]/1000,
+                          rr>0 ? rr/1000 : size[a]/1000);
+            // The face profile uses the remaining axes in ascending order.
+            matrix = a==0 ? [[0,0,1,0],[1,0,0,0],[0,1,0,0],[0,0,0,1]] :
+                     a==1 ? [[1,0,0,0],[0,0,1,0],[0,1,0,0],[0,0,0,1]] : ident(4);
+            if (len(profile)>=3)
+                multmatrix(matrix) translate([0,0,side*halfsize[a]])
+                    scale([1,1,side]) down(overlap)
+                        linear_extrude(height=extensions[i]+overlap,convexity=8)
+                            polygon(profile);
+        }
+    }
+    module extended_flares(extensions) {
+        r = -first_defined([chamfer,rounding]);
+        isround = is_finite(rounding);
+        checks = assert(edges==EDGES_ALL || edges[2]==[0,0,0,0],
+                        "\nCannot use negative rounding or chamfer with Z aligned edges.");
+        _cuboid_extra_box([0,0,0], size, size, extensions);
+        if (!isround && edges==EDGES_ALL && trimcorners) {
+            for (s=[-1,1])
+                _cuboid_extra_chamfer_end(size,r,extensions[s<0 ? 4 : 5],s);
+        } else if (isround && edges==EDGES_ALL) {
+            // Preserve the all-edge branch's original footprint and facets.
+            for (s=[-1,1]) difference() {
+                _cuboid_extra_box([0,0,s*(size.z-r)/2],
+                                  [size.x+2*r,size.y+2*r,r], size,
+                                  extensions, [s<0 ? 4 : 5]);
+                translate([0,0,s*(size.z/2-r)]) {
+                    ycopies(size.y+2*r) xcyl(l=size.x+3*r, r=r);
+                    xcopies(size.x+2*r) ycyl(l=size.y+3*r, r=r);
+                }
+            }
+        } else {
+            $fn = isround ? quantup(segs(rounding),4) : $fn;
+            difference() {
+                union() {
+                    for (axis=[0:1], i=[0:3]) if (edges[axis][i]>0) {
+                        vec = EDGE_OFFSETS[axis][i];
+                        // The rounding branch's small inward displacement
+                        // is retained.  Chamfer strips also overlap the core,
+                        // but only inside material already present there.
+                        inset = isround ? 0.01 : min(0.002,r/2);
+                        c = v_mul(vec/2,size+[r,r,-r]-[inset,inset,0]);
+                        d = [for (j=[0:2]) j==axis ? size[axis] :
+                                  j==2 || isround ? r : r+inset];
+                        _cuboid_extra_box(c,d,size,extensions,
+                            [2*axis,2*axis+1,vec.z<0 ? 4 : 5]);
+                    }
+                    if (trimcorners) for (z=[-1,1], y=[-1,1], x=[-1,1]) {
+                        ce = _corner_edges(edges,[x,y,z]);
+                        if (ce.x+ce.y>1)
+                            _cuboid_extra_box(
+                                v_mul([x,y,z]/2,size+[r-0.01,r-0.01,-r]),
+                                [r+0.01,r+0.01,r],size,extensions,[z<0 ? 4 : 5]);
+                    }
+                }
+                // Side-face continuations need the same cylindrical/bevel
+                // cut along their entire new length.  End-plane cutters
+                // retain their original transverse position and radius.
+                for (axis=[0:1], i=[0:3]) if (edges[axis][i]>0) {
+                    vec = EDGE_OFFSETS[axis][i];
+                    shift = [for (j=[0:2]) j==axis ?
+                        (extensions[2*axis+1]-extensions[2*axis])/2 : 0];
+                    len = size[axis]+2.1*r+extensions[2*axis]+extensions[2*axis+1];
+                    translate(v_mul(vec/2,size+[2*r,2*r,-2*r])+shift)
+                        rotate(majrots[axis])
+                            if (isround) cyl(l=len,r=r);
+                            else zrot(45) cube([r*sqrt(2),r*sqrt(2),len],center=true);
+                }
+            }
+        }
+    }
+    majrots = [[0,90,0], [90,0,0], [0,0,0]];
     sizecheck = assert(num_defined([size,p1,p2])!=3, "\nCannot give size if p2 is given (did you forget brackets on the size argument?)")
                 assert(is_def(p1) || is_undef(p2), "\nIf p2 is given you must also give p1.");
     size = force_list(default(size,1),3);
     edges = _edges(edges, except=first_defined([except_edges,except]));
-    teardrop = is_bool(teardrop)&&teardrop? 45 : teardrop;
+    end_settings = _cuboid_end_settings(teardrop,clip_angle);
     chamfer = approx(chamfer,0) ? undef : chamfer;
     rounding = approx(rounding,0) ? undef : rounding;
     checks =
@@ -374,22 +899,20 @@ module cuboid(
         assert(is_undef(chamfer) || is_finite(chamfer),"\n'chamfer' must be a finite value.")
         assert(is_undef(rounding) || is_finite(rounding),"\n'rounding' must be a finite value.")
         assert(is_undef(rounding) || is_undef(chamfer), "\nCannot specify nonzero value for both chamfer and rounding.")
-        assert(teardrop==false || (is_finite(teardrop) && teardrop>0 && teardrop<=90), "\n'teardrop' must be either false or an angle number between 0 and 90.")
-        assert(clip_angle==undef || (is_finite(clip_angle) && clip_angle>0 && clip_angle<=90), "\nclip_angle must be either false or an angle number between 0 and 90.")
-        assert(!teardrop || clip_angle==undef, "\nteardrop= and clip_angle= are mutually exclusive features.")
         assert(is_undef(p1) || is_vector(p1,3), "\np1 must be a 3-vector.")
         assert(is_undef(p2) || is_vector(p2,3), "\np2 must be a 3-vector.")
-        assert(is_bool(trimcorners));
+        assert(is_bool(trimcorners), "\ntrimcorners must be boolean.")
+        assert(is_list(end_settings), "\nInvalid cuboid end settings.");
     if (!is_undef(p1)) {
         if (!is_undef(p2)) {
             translate(pointlist_bounds([p1,p2])[0]) {
                 cuboid(size=v_abs(p2-p1), chamfer=chamfer, rounding=rounding, edges=edges, trimcorners=trimcorners,
-                       teardrop=teardrop, clip_angle=clip_angle, anchor=-[1,1,1], spin=spin, orient=orient) children();
+                       teardrop=teardrop, clip_angle=clip_angle, anchor=-[1,1,1], spin=spin, orient=orient, extra=extra) children();
             }
         } else {
             translate(p1) {
                 cuboid(size=size, chamfer=chamfer, rounding=rounding, edges=edges, trimcorners=trimcorners,
-                       teardrop=teardrop, clip_angle=clip_angle, anchor=-[1,1,1], spin=spin, orient=orient) children();
+                       teardrop=teardrop, clip_angle=clip_angle, anchor=-[1,1,1], spin=spin, orient=orient, extra=extra) children();
             }
         }
     } else {
@@ -425,168 +948,17 @@ module cuboid(
                 assert(minz <= size.z, "\nRounding or chamfering too large for cuboid size in the Z axis.")
             ;
         }
-        majrots = [[0,90,0], [90,0,0], [0,0,0]];
+        blocked = _cuboid_extra_blocked(size,edges,first_defined([chamfer,rounding,0]));
+        extensions = _cuboid_extra_values(extra,blocked);
+        extension_check = assert(is_vector(extensions,6), "\nInvalid cuboid extra specification.");
         attachable(anchor,spin,orient, size=size) {
-            if (is_finite(chamfer) && !approx(chamfer,0)) {
-                if (edges == EDGES_ALL && trimcorners) {
-                    if (chamfer<0) {
-                        cube(size, center=true) {
-                            attach(TOP,overlap=0) prismoid([size.x,size.y], [size.x-2*chamfer,size.y-2*chamfer], h=-chamfer, anchor=TOP);
-                            attach(BOT,overlap=0) prismoid([size.x,size.y], [size.x-2*chamfer,size.y-2*chamfer], h=-chamfer, anchor=TOP);
-                        }
-                    } else {
-                        isize = [for (v = size) max(0.001, v-2*chamfer)];
-                        hull() {
-                            cube([ size.x, isize.y, isize.z], center=true);
-                            cube([isize.x,  size.y, isize.z], center=true);
-                            cube([isize.x, isize.y,  size.z], center=true);
-                        }
-                    }
-                } else if (chamfer<0) {
-                    checks = assert(edges == EDGES_ALL || edges[2] == [0,0,0,0], "\nCannot use negative chamfer with Z aligned edges.");
-                    ach = abs(chamfer);
-                    cube(size, center=true);
-
-                    // External-Chamfer mask edges
-                    difference() {
-                        union() {
-                            for (i = [0:3], axis=[0:1]) {
-                                if (edges[axis][i]>0) {
-                                    vec = EDGE_OFFSETS[axis][i];
-                                    translate(v_mul(vec/2, size+[ach,ach,-ach])) {
-                                        rotate(majrots[axis]) {
-                                            cube([ach, ach, size[axis]], center=true);
-                                        }
-                                    }
-                                }
-                            }
-
-                            // Add multi-edge corners.
-                            if (trimcorners) {
-                                for (za=[-1,1], ya=[-1,1], xa=[-1,1]) {
-                                    ce = _corner_edges(edges, [xa,ya,za]);
-                                    if (ce.x + ce.y > 1) {
-                                        translate(v_mul([xa,ya,za]/2, size+[ach-0.01,ach-0.01,-ach])) {
-                                            cube([ach+0.01,ach+0.01,ach], center=true);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Remove bevels from overhangs.
-                        for (i = [0:3], axis=[0:1]) {
-                            if (edges[axis][i]>0) {
-                                vec = EDGE_OFFSETS[axis][i];
-                                translate(v_mul(vec/2, size+[2*ach,2*ach,-2*ach])) {
-                                    rotate(majrots[axis]) {
-                                        zrot(45) cube([ach*sqrt(2), ach*sqrt(2), size[axis]+2.1*ach], center=true);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    hull() {
-                        corner_shape([-1,-1,-1]);
-                        corner_shape([ 1,-1,-1]);
-                        corner_shape([-1, 1,-1]);
-                        corner_shape([ 1, 1,-1]);
-                        corner_shape([-1,-1, 1]);
-                        corner_shape([ 1,-1, 1]);
-                        corner_shape([-1, 1, 1]);
-                        corner_shape([ 1, 1, 1]);
-                    }
+            union() {
+                if (max(extensions)==0) base_shape();
+                else if (first_defined([chamfer,rounding,0])<0) extended_flares(extensions);
+                else {
+                    base_shape();
+                    face_extensions(extensions,rr);
                 }
-            } else if (is_finite(rounding) && !approx(rounding,0)) {
-                sides = quantup(segs(rounding),4);
-                if (edges == EDGES_ALL) {
-                    if(rounding<0) {
-                        cube(size, center=true);
-                        zflip_copy() {
-                            up(size.z/2) {
-                                difference() {
-                                    down(-rounding/2) cube([size.x-2*rounding, size.y-2*rounding, -rounding], center=true);
-                                    down(-rounding) {
-                                        ycopies(size.y-2*rounding) xcyl(l=size.x-3*rounding, r=-rounding);
-                                        xcopies(size.x-2*rounding) ycyl(l=size.y-3*rounding, r=-rounding);
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        isize = [for (v = size) max(0.001, v-2*rounding)];
-                        minkowski() {
-                            cube(isize, center=true);
-                            if (trimcorners) {
-                                tsphere(r=rounding, $fn=sides);
-                            } else {
-                                intersection() {
-                                    xtcyl(r=rounding, l=rounding*2, $fn=sides);
-                                    ytcyl(r=rounding, l=rounding*2, $fn=sides);
-                                    cyl(r=rounding, h=rounding*2, $fn=sides);
-                                }
-                            }
-                        }
-                    }
-                } else if (rounding<0) {
-                    checks = assert(edges == EDGES_ALL || edges[2] == [0,0,0,0], "\nCannot use negative rounding with Z aligned edges.");
-                    ard = abs(rounding);
-                    cube(size, center=true);
-                    $fn = quantup(segs(rounding),4);
-                    // External-Rounding mask edges
-                    difference() {
-                        union() {
-                            for (i = [0:3], axis=[0:1]) {
-                                if (edges[axis][i]>0) {
-                                    vec = EDGE_OFFSETS[axis][i];
-                                    translate(v_mul(vec/2, size+[ard,ard,-ard]-[0.01,0.01,0])) {
-                                        rotate(majrots[axis]) {
-                                            cube([ard, ard, size[axis]], center=true);
-                                        }
-                                    }
-                                }
-                            }
-
-                            // Add multi-edge corners.
-                            if (trimcorners) {
-                                for (za=[-1,1], ya=[-1,1], xa=[-1,1]) {
-                                    ce = _corner_edges(edges, [xa,ya,za]);
-                                    if (ce.x + ce.y > 1) {
-                                        translate(v_mul([xa,ya,za]/2, size+[ard-0.01,ard-0.01,-ard])) {
-                                            cube([ard+0.01,ard+0.01,ard], center=true);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Remove roundings from overhangs.
-                        for (i = [0:3], axis=[0:1]) {
-                            if (edges[axis][i]>0) {
-                                vec = EDGE_OFFSETS[axis][i];
-                                translate(v_mul(vec/2, size+[2*ard,2*ard,-2*ard])) {
-                                    rotate(majrots[axis]) {
-                                        cyl(l=size[axis]+2.1*ard, r=ard);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    hull() {
-                        corner_shape([-1,-1,-1]);
-                        corner_shape([ 1,-1,-1]);
-                        corner_shape([-1, 1,-1]);
-                        corner_shape([ 1, 1,-1]);
-                        corner_shape([-1,-1, 1]);
-                        corner_shape([ 1,-1, 1]);
-                        corner_shape([-1, 1, 1]);
-                        corner_shape([ 1, 1, 1]);
-                    }
-                }
-            } else {
-                cube(size=size, center=true);
             }
             children();
         }
