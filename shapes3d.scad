@@ -332,9 +332,9 @@ function _cuboid_face_intersections(faces,eps,i=1,out) =
 // Example(VPR=[100,0,25],VPD=180): Rounded Edges and Corners with Clipped Bottoms
 //   cuboid([30,40,50], rounding=10, clip_angle=40);
 // Example: Teardrop rounding at both ends.
-//   cuboid([30,40,20], rounding=3, teardrop=[true,true]);
+//   cuboid([30,40,20], rounding=3, teardrop=[true,true],$fn=32);
 // Example: Clip only the top roundover.
-//   cuboid([30,40,20], rounding=3, clip_angle=[undef,40]);
+//   cuboid([30,40,20], rounding=3, clip_angle=[undef,40],$fn=32);
 // Example: Rounded Edges, Untrimmed Corners
 //   cuboid([30,40,50], rounding=10, trimcorners=false);
 // Example: Chamferring Selected Edges
@@ -378,11 +378,11 @@ function _cuboid_face_intersections(faces,eps,i=1,out) =
 // Example: Standard anchors
 //   cuboid(40) show_anchors();
 // Example: Add extra to all faces
-//   cuboid([30,40,20], rounding=3);
+//   cuboid([30,40,20], rounding=3, $fn=32, extra=4);
 // Example: Add different extra amounts to just two faces
 //   cuboid([30,40,20], chamfer=2, extra=[[LEFT,3],[RIGHT,7]]);
 // Example: Using extra with a negative rounding
-//   cuboid([30,40,20], rounding=-3, edges=BOT, extra=4);
+//   cuboid([30,40,20], rounding=-3, $fn=32, edges=BOT, extra=4);
 module cuboid(
     size,
     p1, p2,
