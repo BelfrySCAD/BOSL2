@@ -1076,9 +1076,11 @@ function zscale(z=1, p=_NO_ARG, cp=0) =
 //   stroke(mirror(n, path),closed=true);
 //
 function mirror(v, p=_NO_ARG) =
-    assert(is_vector(v))
+    assert(is_vector(v) && (len(v)==2 || len(v)==3), "Vector v must be a 2-vector or 3-vector")
     assert(p==_NO_ARG || is_list(p),"Invalid pointlist")
-    let(m = affine3d_mirror(v))
+    let(
+        m = norm(v)==0 ? IDENT : affine3d_mirror(v)
+    )
     p==_NO_ARG? m : apply(m,p);
 
 
