@@ -1492,7 +1492,7 @@ module screw_head(screw_info,details=false, counterbore=0,flat_height,teardrop=f
 
    counterbore = counterbore_temp==0 && head!="flat" ? counterbore_temp : counterbore_temp + 0.01;
    adj_diam = struct_val(screw_info, "diameter") + head_oversize;   // Used for determining chamfers and ribbing
-   attachable(){
+   attachable(no_children=true){
      union(){
          if (head!="flat" && counterbore>0){
            d = head=="hex"? 2*head_size/sqrt(3) : head_size;
@@ -1555,7 +1555,6 @@ module screw_head(screw_info,details=false, counterbore=0,flat_height,teardrop=f
              up(head_height/2)_nutshape(head_size,head_height,"hex",false,true);
          }
      }    
-     union(){};
    }
 }
 

@@ -5482,7 +5482,7 @@ module path_text(path, text, size, thickness, font, lettersize, offset=0, revers
   usetop = is_def(top);
   normpts = is_undef(normal) ? (reverse?1:-1)*column(pts,3) : _cut_interp(pts,path, normal);
   toppts = is_undef(top) ? undef : _cut_interp(pts,path,top);
-  attachable(){
+  attachable(no_children=true){
     for (i = idx(text)) {
       tangent = pts[i][2];
       checks =
@@ -5517,7 +5517,6 @@ module path_text(path, text, size, thickness, font, lettersize, offset=0, revers
         }
       }
     }
-    union();
   }
 }
 
@@ -6276,21 +6275,19 @@ module ruler(length=100, width, thickness=1, depth=3, labels=false, pipscale=1/3
 }
 
 module polyhedron(points, faces, convexity)
-  attachable(){
+  attachable(no_children=true){
      if ($children>0)
         _polyhedron(points=points, faces=faces, convexity=convexity) children();
      else
         _polyhedron(points=points, faces=faces, convexity=convexity);       
-     union(){}
   }
 
 module surface(file,center,convexity,invert)
-  attachable(){
+  attachable(no_children=true){
     if ($children>0)
        _surface(file=file,center=center,convexity=convexity,invert=invert) children();
     else
        _surface(file=file,center=center,convexity=convexity,invert=invert);
-    union(){}
   }
 
 
