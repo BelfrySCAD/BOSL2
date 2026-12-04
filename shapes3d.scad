@@ -5389,6 +5389,17 @@ function _cut_interp(pathcut, path, data) =
 //     cyl(r=25, h=20, $fn=120);
 //     path_text(path, "A sine wave wiggles", font="Liberation Mono", lettersize=5/1.2, size=5, normal=normal);
 //   }
+// Example(3D,NoScales): Here we compute a circular path on a cone and also the normal vectors in order to deboss text on the cone.  This example uses textmetrics, which requires a development version
+//   pts = 100;
+//   r1=30;  r2=20;  h=10;
+//   rmean = (r1+r2)/2;
+//   normal = unit([h,0,r1-r2]);
+//   path = [for(ang=lerpn(-140,50,pts,endpoint=false)) zrot(ang,[rmean,0,0])];
+//   normals = [for(ang=lerpn(-140,50,pts,endpoint=false)) zrot(ang,normal)];
+//   difference(){
+//     cyl(r1=r1,r2=r2,h=h,$fn=pts);
+//     path_text(path,font="Times","This is some text on a cone", size=4,normal=normals, textmetrics=true);
+//   }
 // Example(3D,Med,NoScales): The path center of curvature changes, and the text flips.
 //   path =  zrot(-120,p=path3d( concat(arc(100, r=25, angle=[0,90]), back(50,p=arc(100, r=25, angle=[268, 180])))));
 //   color("red")stroke(path,width=.2);
