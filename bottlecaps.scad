@@ -3380,7 +3380,7 @@ function _bc_lead_backing_plan(r) =
         available=min(outer-inner,internal?outer-root:root-inner))
     assert(available>0, "\nThe thread root must leave room for backing within the wall.")
     let(margin=min(.005,available/100),preferred=min(.1,available/4),
-        requested=segs(_bc_get(r,"_facets_d")/2))
+        requested=quantup(segs(_bc_get(r,"_facets_d")/2),2))
     internal && _bc_raw_cap_aligned(r,requested) ? [requested,min(.015,available/4)] :
     let(bounds0=_bc_lead_backing_bounds(inner,outer,reference,requested,margin),
         target0=_bc_lead_backing_target(root,bounds0,preferred,internal),
@@ -3388,7 +3388,7 @@ function _bc_lead_backing_plan(r) =
         // compared with the available wall. Only used if requested is too low.
         safe=max(.5,1-available/(8*max(outer,2*inner+reference))),
         n=target0>=bounds0[0] && target0<=bounds0[1]?requested:
-            max(requested,ceil(180/acos(safe))),
+            quantup(max(requested,ceil(180/acos(safe))),2),
         bounds=_bc_lead_backing_bounds(inner,outer,reference,n,margin),
         target=_bc_lead_backing_target(root,bounds,preferred,internal))
     assert(target>=bounds[0] && target<=bounds[1], "\nCannot fit thread backing within the wall.")
@@ -3484,7 +3484,7 @@ function _bc_round_plan(r) =
         margin=min(.005,wall/100),capacity=.4*wall,
         safe=cap?max((root+wall/2)/outer,root/(root+capacity-margin)):
                  max(1-wall/(4*root),(root-capacity+margin)/outer),
-        n=max(segs(_bc_get(r,"_facets_d")/2),ceil(180/acos(_bc_clamp(safe,0,.99999999)))),
+        n=quantup(max(segs(_bc_get(r,"_facets_d")/2),ceil(180/acos(_bc_clamp(safe,0,.99999999)))),2),
         c=cos(180/n),needed=cap?root*(1/c-1)+margin:root-min(root,outer)*c+margin,
         eps=min(capacity,max(.08,needed)))
     assert(wall>0 && eps>=needed-1e-9,"\nCannot fit circular thread backing within the wall.")

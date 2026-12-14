@@ -78,6 +78,7 @@ test_generic_bottle_cap();
 
 [[test]]
 name = "test_bottle_adapter_neck_to_cap"
+assert_echoes = ["WARNING: bottle_adapter_neck_to_cap() is deprecated and will be removed in July 2027. Use bottle_adapter(). See the BOSL2 wiki for migration help."]
 script = '''
 include <../std.scad>
 include <../bottlecaps.scad>
@@ -91,6 +92,7 @@ test_bottle_adapter_neck_to_cap();
 
 [[test]]
 name = "test_bottle_adapter_cap_to_cap"
+assert_echoes = ["WARNING: bottle_adapter_cap_to_cap() is deprecated and will be removed in July 2027. Use bottle_adapter(). See the BOSL2 wiki for migration help."]
 script = '''
 include <../std.scad>
 include <../bottlecaps.scad>
@@ -104,6 +106,7 @@ test_bottle_adapter_cap_to_cap();
 
 [[test]]
 name = "test_bottle_adapter_neck_to_neck"
+assert_echoes = ["WARNING: bottle_adapter_neck_to_neck() is deprecated and will be removed in July 2027. Use bottle_adapter(). See the BOSL2 wiki for migration help."]
 script = '''
 include <../std.scad>
 include <../bottlecaps.scad>
@@ -163,7 +166,7 @@ include <../bottlecaps.scad>
 
 module test_mason_neck() {
     $fn = 8;
-    mason_neck(70, 400, 2);
+    mason_neck(70, 450, 2);
 }
 test_mason_neck();
 '''
@@ -181,80 +184,231 @@ module test_mason_cap() {
 test_mason_cap();
 '''
 
+# Named families below replace retired measured-finish constructor tests.
+# They test the current API, not geometric equivalence to the retired models.
+
 [[test]]
-name = "test_bericap38hf_neck"
+name = "test_bottle_neck"
+timeout = 120
 script = '''
 include <../std.scad>
 include <../bottlecaps.scad>
 
-module test_bericap38hf_neck() {
-    $fn = 8;
-    bericap38hf_neck();
-}
-test_bericap38hf_neck();
+$fn = 8;
+types = [
+    "pco1810", "pco1881",
+    "25/22-3", "26/22-3", "26/22-1", "29/25-3", "29/25-3-light",
+    "32/26-2", "32/27-2", "37/32-2", "38/33-3", "47/41-3",
+    "pcf-33p-1", "pcf-38p-1", "pcf-38p-2", "pcf-38p-4", "pcf-43p-1",
+    "sp28-400", "sp28-410", "sp28-415",
+    "gp70-450", "mason", "mason-wide", "gf316-70"
+];
+for (type = types) bottle_neck(type);
 '''
 
 [[test]]
-name = "test_bericap38hf_cap"
+name = "test_bottle_cap"
+timeout = 120
 script = '''
 include <../std.scad>
 include <../bottlecaps.scad>
 
-module test_bericap38hf_cap() {
-    $fn = 8;
-    bericap38hf_cap();
-}
-test_bericap38hf_cap();
+$fn = 8;
+types = [
+    "pco1810", "pco1881",
+    "25/22-3", "26/22-3", "26/22-1", "29/25-3", "29/25-3-light",
+    "32/26-2", "32/27-2", "37/32-2", "38/33-3", "47/41-3",
+    "pcf-33p-1", "pcf-38p-1", "pcf-38p-2", "pcf-38p-4", "pcf-43p-1",
+    "sp28-400", "sp28-410", "sp28-415",
+    "gp70-450", "mason", "mason-wide", "gf316-70"
+];
+for (type = types) bottle_cap(type);
 '''
 
 [[test]]
-name = "test_bericap38cf_neck"
+name = "test_bottle_neck_spec"
 script = '''
 include <../std.scad>
 include <../bottlecaps.scad>
 
-module test_bericap38cf_neck() {
-    $fn = 8;
-    bericap38cf_neck();
-}
-test_bericap38cf_neck();
+$fn = 8;
+s = bottle_neck_spec("38/33-3", id=28, base=12,
+    support=false, tamper=false, vents=false);
+assert(struct_val(s,"id")==28, "\nNeck ID override was not retained.");
+assert(struct_val(s,"base")==12, "\nNeck base override was not retained.");
+assert(struct_val(s,"support")==false && struct_val(s,"tamper")==false,
+       "\nNeck feature overrides were not retained.");
+t = bottle_neck_spec(spec=s, base=5);
+assert(struct_val(t,"id")==28 && struct_val(t,"base")==5,
+       "\nNeck spec inheritance or override failed.");
+generic_bottle_neck(spec=t);
 '''
 
 [[test]]
-name = "test_bericap38cf_cap"
+name = "test_bottle_cap_spec"
 script = '''
 include <../std.scad>
 include <../bottlecaps.scad>
 
-module test_bericap38cf_cap() {
-    $fn = 8;
-    bericap38cf_cap();
-}
-test_bericap38cf_cap();
+$fn = 8;
+s = bottle_cap_spec("38/33-3", wall=3, top_wall=0, clearance=.25);
+assert(struct_val(s,"wall")==3 && struct_val(s,"top_wall")==0,
+       "\nCap wall overrides were not retained.");
+t = bottle_cap_spec(spec=s, wall=2.4, clearance=0);
+assert(struct_val(t,"wall")==2.4 && struct_val(t,"top_wall")==0,
+       "\nCap spec inheritance or override failed.");
+assert(struct_val(t,"clearance")==0, "\nExplicit zero clearance did not override the spec.");
+generic_bottle_cap(spec=t);
 '''
 
 [[test]]
-name = "test_bottle4841_neck"
+name = "test_bottle_thread_profile"
 script = '''
 include <../std.scad>
 include <../bottlecaps.scad>
 
-module test_bottle4841_neck() {
-    $fn = 8;
-    bottle4841_neck();
-}
-test_bottle4841_neck();
+p = bottle_thread_profile([[0,-1],[1,0],[0,1]], 4);
+assert(p==[[.25,0],[0,.25],[-.25,0]],
+       "\nExternal measured profile was not normalized correctly.");
+q = bottle_thread_profile([[0,-1],[-1,0],[0,1]], 4, internal=true);
+assert(q==[[-.25,.25],[0,0],[.25,.25]],
+       "\nInternal measured profile was not normalized correctly.");
 '''
 
 [[test]]
-name = "test_bottle4841_cap"
+name = "test_bottle_type_aliases"
 script = '''
 include <../std.scad>
 include <../bottlecaps.scad>
 
-module test_bottle4841_cap() {
-    $fn = 8;
-    bottle4841_cap();
+for (names = [["38/33-3","gme30.25"], ["37/32-2","gme30.29"],
+              ["26/22-3","en16594"], ["29/25-3","en16592"],
+              ["mason","gp70-460"], ["mason-wide","gp86-460"],
+              ["SP48-400m","sp48-400M"]]) {
+    assert(bottle_neck_spec(names[0])==bottle_neck_spec(names[1]),
+           str("\nNeck alias mismatch: ",names));
+    assert(bottle_cap_spec(names[0])==bottle_cap_spec(names[1]),
+           str("\nCap alias mismatch: ",names));
 }
-test_bottle4841_cap();
+'''
+
+[[test]]
+name = "test_mason_neck_460"
+script = '''
+include <../std.scad>
+include <../bottlecaps.scad>
+
+$fn = 8;
+mason_neck(70,460,2);
+mason_neck(86,460,2);
+'''
+
+[[test]]
+name = "test_mason_cap_460"
+script = '''
+include <../std.scad>
+include <../bottlecaps.scad>
+
+$fn = 8;
+mason_cap(70,460,2);
+mason_cap(86,460,2);
+'''
+
+[[test]]
+name = "test_bottle_neck_feature_switches"
+script = '''
+include <../std.scad>
+include <../bottlecaps.scad>
+
+$fn = 8;
+for (support = [false,true], tamper = [false,true])
+    bottle_neck("38/33-3", wall=2, support=support, tamper=tamper);
+bottle_neck("38/33-3", vents=[0,90,180,270], vent_width=2);
+'''
+
+[[test]]
+name = "test_sp_neck_beads_and_forms"
+script = '''
+include <../std.scad>
+include <../bottlecaps.scad>
+
+$fn = 8;
+for (series = [400,410,415], form = ["L","M"]) {
+    sp_neck(28,series,2,style=form,bead=true);
+    bottle_neck(str("sp28-",series,form),wall=2,support=true);
+}
+'''
+
+[[test]]
+name = "test_bottle_cap_open_top"
+script = '''
+include <../std.scad>
+include <../bottlecaps.scad>
+
+$fn = 8;
+bottle_cap("mason", top_wall=0);
+bottle_cap("pco1881", wall=3, top_wall=1);
+bottle_cap("38/33-3", height=25);
+'''
+
+[[test]]
+name = "test_bottle_adapter"
+script = '''
+include <../std.scad>
+include <../bottlecaps.scad>
+
+$fn = 8;
+bottle_adapter(cap1="pco1881",neck2="38/33-3",transition=8);
+bottle_adapter(neck1="38/33-3",cap2="pco1881",transition=8);
+bottle_adapter(cap1="pco1881",cap2="38/33-3",transition=8,max_wall=2);
+bottle_adapter(neck1="sp28-400",neck2="38/33-3",transition=8);
+'''
+
+[[test]]
+name = "test_bottle_adapter_direct_join"
+script = '''
+include <../std.scad>
+include <../bottlecaps.scad>
+
+$fn = 8;
+bottle_adapter(cap1="pco1881",cap2="pco1881",transition=0,extension=0);
+bottle_adapter(neck1="pco1881",neck2="pco1881",transition=0,extension=0);
+bottle_adapter(cap1="pco1881",neck2="pco1881",transition=0,extension=0);
+'''
+
+[[test]]
+name = "test_bottle_adapter_straight_connector"
+script = '''
+include <../std.scad>
+include <../bottlecaps.scad>
+
+$fn = 8;
+bottle_adapter(cap1="pco1881",cap2="pco1881",transition=0,extension=6);
+bottle_adapter(neck1="pco1881",neck2="pco1881",transition=0,extension=[3,5]);
+'''
+
+[[test]]
+name = "test_bottle_adapter_extensions"
+script = '''
+include <../std.scad>
+include <../bottlecaps.scad>
+
+$fn = 8;
+bottle_adapter(cap1="pco1881",neck2="38/33-3",transition=8,extension=[2,5]);
+bottle_adapter(cap1="pco1881",neck2="38/33-3",transition=8,extension=[0,3]);
+bottle_adapter(cap1="pco1881",cap2="pco1881",transition=undef,extension=undef);
+'''
+
+[[test]]
+name = "test_bottle_adapter_spec_passages"
+script = '''
+include <../std.scad>
+include <../bottlecaps.scad>
+
+$fn = 8;
+first = bottle_neck_spec("sp28-400",wall=2,support=true);
+second = bottle_neck_spec("38/33-3",id=24,support=false,tamper=false);
+bottle_adapter(neck1=first,neck2=second,transition=8,passage_d1=18,passage_d2=18);
+cap = bottle_cap_spec("pco1881",wall=3,top_wall=0);
+bottle_adapter(cap1=cap,neck2=second,transition=8,passage_d1=18,passage_d2=18);
 '''
