@@ -1504,6 +1504,9 @@ module rotate_sweep(
 // Usage: As Function
 //   vnf = spiral_sweep(poly, h, r|d=, [turns], ...);
 //   vnf = spiral_sweep(poly, h, r1=|d1=, r2=|d2=, [turns=], ...);
+// Usage: With profile remapping
+//   spiral_sweep(poly, h, r|d=, [turns=], profile_map=, [phase=], ...) [ATTACHMENTS];
+//   vnf = spiral_sweep(poly, h, r|d=, [turns=], profile_map=, [phase=], ...);
 // Description:
 //   Takes a closed 2D polygon path, centered on the XY plane, and sweeps/extrudes it along a 3D spiral path
 //   of a given radius, height, and degrees of rotation.  The origin in the profile traces out the helix of the specified radius.
@@ -1520,6 +1523,23 @@ module rotate_sweep(
 //   The inside argument changes how the extrusion lead-in sections are formed.  If it is true then they scale
 //   toward the outside, like would be needed for internal threading.  If internal is fale then the lead-in sections scale
 //   toward the inside, like would be appropriate for external threads.  
+//   .
+//   A `profile_map` function changes the cross section at each sample. It receives the original profile
+//   in clockwise order, the axial position `z` from the nominal bottom, and the actual faceted reference
+//   radius `ref_r`. Added end extensions can have `z` below zero or above `h`. The returned points use
+//   the same radial/axial coordinates as `poly`, before sweep placement and conical skew.
+//   .
+//   Every returned section must have the same number of finite 2D points, clockwise winding, and
+//   consistent point correspondence. Consecutive coincident points are allowed. Avoid self-intersections;
+//   fully collinear end sections can fail during cap triangulation.
+//   .
+//   Remapping replaces lead-in scaling. The lead-in lengths or angles still specify extensions and
+//   the regions refined by `lead_in_sample`. Do not combine a remapper with any `lead_in_shape` option.
+//   The `internal` switch does not change the remapper. Increase angular resolution for rapidly changing
+//   profiles elsewhere along the sweep. The attachment envelope is not recalculated from mapped sections.
+//   .
+//   Unlike `spin`, `phase` changes the starting angle while preserving alignment with the unrotated
+//   reference cylinder's facet grid. It does not rotate ordinary children.
 // Arguments:
 //   poly = Array of points of a polygon path, to be extruded.
 //   h / height / l / length = height of the spiral extrusion path
@@ -1540,12 +1560,19 @@ module rotate_sweep(
 //   lead_in_shape2 = Specify the shape of the thread lead-in at the top by giving a text string or function.
 //   lead_in_sample = Factor to increase sample rate in the lead-in section.  Default: 10
 //   internal = if true make internal threads.  The only effect this has is to change how the extrusion lead-in section are formed. When true, the extrusion scales toward the outside; when false, it scales toward the inside.  Default: false
+//   profile_map = Function `f(profile, z, ref_r)` returning the section at axial position `z`. Replaces lead-in scaling. Default: no remapping
+//   phase = Starting angle in degrees without rotating the facet grid. Default: `0`
 //   anchor = Translate so anchor point is at origin (0,0,0).  See [anchor](attachments.scad#subsection-anchor).  Default: `CENTER`
 //   spin = Rotate this many degrees around the Z axis after anchor.  See [spin](attachments.scad#subsection-spin).  Default: `0`
 //   orient = Vector to rotate top toward, after spin.  See [orient](attachments.scad#subsection-orient).  Default: `UP`
 // Example:
 //   poly = [[-10,0], [-3,-5], [3,-5], [10,0], [0,-30]];
 //   spiral_sweep(poly, h=200, r=50, turns=3, $fn=36);
+// Example(3D,NoAxes,NoScales): Change cross-section width along a helix.
+//   p = [[0,-1],[0,1],[2,1],[2,-1]];
+//   spiral_sweep(p, h=20, r=12, turns=1.2, phase=17,
+//       profile_map=function(profile,z,ref_r)
+//           [for(q=profile) [q.x, q.y*(1+.3*sin(18*z))]], $fn=72);
 _leadin_ogive=function (x,L) 
      let( minscale = .05,
           r=(L^2+(1-minscale^2))/2/(1-minscale),
@@ -1591,8 +1618,12 @@ function spiral_sweep(poly, h, r, turns=1, taper, r1, r2, d, d1, d2, internal=fa
                       lead_in_ang, lead_in_ang1, lead_in_ang2,
                       height,l,length,
                       lead_in_sample = 10,
-                      anchor=CENTER, spin=0, orient=UP) =
-    let(h=one_defined([h,height,l,length],"h,height,l,length"))
+                      anchor=CENTER, spin=0, orient=UP, profile_map, phase) =
+    let(h=one_defined([h,height,l,length],"h,height,l,length"), phase=default(phase,0))
+    assert(is_finite(phase), "\nphase must be a finite angle.")
+    assert(is_undef(profile_map) || is_func(profile_map), "\nprofile_map must be a function.")
+    assert(is_undef(profile_map) || num_defined([lead_in_shape,lead_in_shape1,lead_in_shape2])==0,
+           "\nCannot combine profile_map with lead_in_shape, lead_in_shape1 or lead_in_shape2.")
     assert(is_num(turns) && turns != 0, "\nturns must be a nonzero number.")
     assert(all_positive([h]), "\nSpiral height must be a positive number.")
     let(
@@ -1603,7 +1634,8 @@ function spiral_sweep(poly, h, r, turns=1, taper, r1, r2, d, d1, d2, internal=fa
         yctr = (bounds[0].y+bounds[1].y)/2,
         xmin = bounds[0].x,
         xmax = bounds[1].x,
-        poly = path3d(clockwise_polygon(poly)),
+        profile = clockwise_polygon(poly),
+        poly = path3d(profile),
         sides = segs(max(r1,r2)),
         ang_step = 360/sides,
         turns = abs(turns),
@@ -1645,10 +1677,17 @@ function spiral_sweep(poly, h, r, turns=1, taper, r1, r2, d, d1, d2, internal=fa
         // This complicated sampling scheme is designed to ensure that faceting always starts at angle zero
         // for alignment with cylinders, and there is always a facet boundary at the $fn specified locations, 
         // regardless of what kind of subsampling occurs for tapers.
-        orig_anglist = [
+        grid_offset = posmod(-dir*phase,ang_step),
+        orig_anglist = phase==0 ? [
             if (minang<0) minang,
             each reverse([for(ang = [-ang_step:-ang_step:minang+_EPSILON]) ang]),
             for(ang = [0:ang_step:maxang-_EPSILON]) ang,
+            maxang
+        ] : [
+            minang,
+            for(k=[ceil((minang-grid_offset+_EPSILON)/ang_step):1:
+                   floor((maxang-grid_offset-_EPSILON)/ang_step)])
+                grid_offset+k*ang_step,
             maxang
         ],
         anglist = [
@@ -1670,17 +1709,26 @@ function spiral_sweep(poly, h, r, turns=1, taper, r1, r2, d, d1, d2, internal=fa
         skewmat = affine3d_skew_xz(xa=atan2(r2-r1,h)),
         points = [
             for (a = interp_ang) let (
-                hsc = a<cut_ang1 ? lead_in_func1((a-minang)/abs(lead_in_ang1),abs(lead_in_ang1)*2*PI*r1/360)
+                hsc = is_def(profile_map) ? [1,1]
+                    : a<cut_ang1 ? lead_in_func1((a-minang)/abs(lead_in_ang1),abs(lead_in_ang1)*2*PI*r1/360)
                     : a>cut_ang2 ? lead_in_func2((maxang-a)/abs(lead_in_ang2),abs(lead_in_ang2)*2*PI*r2/360)
                     : [1,1],
                 u = a/(360*turns), 
                 r = lerp(r1,r2,u),
-                mat = affine3d_zrot(dir*a)
-                    * affine3d_translate([_ss_polygon_r(sides,dir*a)*r, 0, h * (u-0.5)])
+                theta = phase+dir*a,
+                ref_r = _ss_polygon_r(sides,theta)*r,
+                mapped = is_undef(profile_map) ? poly :
+                    let(section = profile_map(profile, h*u, ref_r))
+                    assert(is_path(section,2) && len(section)==len(profile),
+                           str("\nprofile_map must return ",len(profile)," finite 2D points at axial position ",h*u,"."))
+                    path3d(section),
+                placement = affine3d_zrot(theta)
+                    * affine3d_translate([ref_r, 0, h * (u-0.5)])
                     * affine3d_xrot(90)
-                    * skewmat
-                    * scale([hsc.y,hsc.x,1], cp=[internal ? xmax : xmin, yctr, 0]),
-                pts = apply(mat, poly)
+                    * skewmat,
+                mat = is_def(profile_map) ? placement :
+                    placement * scale([hsc.y,hsc.x,1], cp=[internal ? xmax : xmin, yctr, 0]),
+                pts = apply(mat, mapped)
             ) pts
         ],
         vnf = vnf_vertex_array(
@@ -1700,14 +1748,14 @@ module spiral_sweep(poly, h, r, turns=1, taper, r1, r2, d, d1, d2, internal=fals
                     lead_in_ang, lead_in_ang1, lead_in_ang2,
                     height,l,length,
                     lead_in_sample=10,
-                    anchor=CENTER, spin=0, orient=UP)
+                    anchor=CENTER, spin=0, orient=UP, profile_map, phase)
 {
     vnf = spiral_sweep(poly=poly, h=h, r=r, turns=turns, r1=r1, r2=r2, d=d, d1=d1, d2=d2, internal=internal,
                        lead_in_shape=lead_in_shape,lead_in_shape1=lead_in_shape1, lead_in_shape2=lead_in_shape2,
                        lead_in=lead_in, lead_in1=lead_in1, lead_in2=lead_in2,
                        lead_in_ang=lead_in_ang, lead_in_ang1=lead_in_ang1, lead_in_ang2=lead_in_ang2,
                        height=height,l=l,length=length,
-                       lead_in_sample=lead_in_sample);
+                       lead_in_sample=lead_in_sample, profile_map=profile_map, phase=phase);
     h = one_defined([h,height,length,l],"h,height,length,l");
     r1 = get_radius(r1=r1, r=r, d1=d1, d=d);
     r2 = get_radius(r1=r2, r=r, d1=d2, d=d);
