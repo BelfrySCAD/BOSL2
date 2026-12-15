@@ -194,6 +194,79 @@ test_pie_slice();
 '''
 
 [[test]]
+name = "test_pie_slice_anchors"
+script = '''
+include <../std.scad>
+
+module test_pie_slice_anchors() {
+    $fn = 24;
+    // Compare the complete frame (including any info), excluding the requested name/vector.
+    function frame(a,g) = let(data=_find_anchor(a,g)) select(data,1,len(data)-1);
+    quarter = _pie_slice_geom(90,10,10,6);
+    for (pair=[[FWD+RIGHT,"start_edge"],[FWD,"start_face"],[FWD+LEFT,"center_edge"],
+               [LEFT,"end_face"],[BACK+LEFT,"end_edge"]])
+        assert(frame(pair[0],quarter)==frame(pair[1],quarter));
+    assert_approx(frame(RIGHT,quarter)[0], [10,0,0]);
+    assert_approx(frame(RIGHT,quarter)[1], RIGHT);
+    assert_approx(frame(FWD+RIGHT,quarter)[1], unit(FWD+RIGHT));
+    assert_approx(frame(FWD,quarter)[0], [5,0,0]);
+    assert_approx(frame(17*zrot(29,p=RIGHT),quarter)[0],10*zrot(29,p=RIGHT));
+    assert(frame(zrot(157.5,p=RIGHT),quarter)==frame("end_face",quarter));
+    assert(frame(zrot(202.5,p=RIGHT),quarter)==frame("end_face",quarter));
+    assert_approx(frame(BOT,quarter)[0],[0,0,-3]);
+    assert(frame(FWD+TOP,quarter)[3]==[["edge_angle",90],["edge_length",10]]);
+    assert(len(frame(FWD+RIGHT+TOP,quarter))==3);
+    pie_slice(r=10,h=6,ang=90) {
+        attach(FWD+LEFT) assert($edge_angle==90 && $edge_length==6);
+        position("start_edge_top") assert($edge_angle==90 && $edge_length==6);
+        align(FWD,RIGHT) assert_approx($attach_anchor[1],[10,0,0]);
+    }
+    half = _pie_slice_geom(180,10,10,6);
+    assert(frame(FWD,half)==frame("center_edge",half));
+    assert(len(frame(FWD,half))==3);
+    assert(frame(FWD+RIGHT,half)==frame("start_edge",half));
+    assert(frame(FWD+LEFT,half)==frame("end_edge",half));
+    reflex = _pie_slice_geom(300,10,10,6);
+    for (pair=[[305,"end_edge"],[310,"end_face"],[320,"end_face"],[330,"center_edge"],
+               [340,"start_face"],[350,"start_face"],[355,"start_edge"]])
+        assert(frame(zrot(pair[0],p=RIGHT),reflex)==frame(pair[1],reflex));
+    assert(frame("center_edge",reflex)[3]==[["edge_angle",300],["edge_length",6]]);
+    for (radii=[[8,2],[0,6],[6,0]]) {
+        r1=radii[0]; r2=radii[1]; h=8;
+        g = _pie_slice_geom(90,r1,r2,h);
+        for (start=[true,false]) {
+            name = start ? "start_edge" : "end_edge";
+            radial = start ? RIGHT : BACK;
+            axis = unit((r2-r1)*radial+h*UP);
+            normal = unit(h*radial+(r1-r2)*UP);
+            dir = unit(normal+(start ? FWD : LEFT));
+            for (level=[-1,0,1]) {
+                f = frame(str(name,level<0 ? "_bot" : level>0 ? "_top" : ""),g);
+                assert_approx(f[0],lerp(r1,r2,(level+1)/2)*radial+level*h/2*UP);
+                assert_approx(f[1],dir);
+                assert_approx(f[1]*axis,0);
+                assert_approx(rot(f[2],from=UP,to=f[1],p=BACK),axis);
+                assert(f[3]==[["edge_angle",90],["edge_length",10]]);
+            }
+        }
+        if (min(radii)==0) {
+            cap = r1==0 ? BOT : TOP;
+            assert_approx(frame(FWD+RIGHT+cap,g)[1],cap);
+        }
+        v = pie_slice(h=h,r1=r1,r2=r2,ang=90,anchor=CENTER);
+        anchored = pie_slice(h=h,r1=r1,r2=r2,ang=90,anchor="start_edge_top",spin=37,orient=RIGHT);
+        assert_approx(anchored[0],reorient("start_edge_top",37,RIGHT,geom=g,p=v[0]));
+        assert(vnf_volume(v)>0);
+    }
+    full = _pie_slice_geom(360,5,3,6);
+    assert(full[0]=="conoid" && last(full)==[]);
+    assert(frame(FWD,full)==frame(FWD,attach_geom(r1=5,r2=3,l=6)));
+    assert(pie_slice(h=6,r1=5,r2=3,ang=360)==cyl(h=6,r1=5,r2=3,anchor=BOT));
+}
+test_pie_slice_anchors();
+'''
+
+[[test]]
 name = "test_torus"
 script = '''
 include <../std.scad>

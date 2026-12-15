@@ -21,6 +21,9 @@ include <structs.scad>
 //   but do not specify the mating cap geometry, which is often proprietary to individual manufacturers.
 //   The BOSL2 library provides bottle neck models based on the published standards
 //   and mating caps designed for BOSL2 to fit with the bottle necks.
+//   The including threading designs feature continuous single and multi-start threads that
+//   mate to continuous threaded caps.  Bottles whose metal lids have lugs instead of threads
+///  use different standards and are not supported.  
 //   .
 //   You can use the standard designs as provided, or you can start with a standard
 //   and make modifications.  The basic interface is through {{bottle_neck()}}, {{bottle_cap()}}
@@ -375,7 +378,7 @@ include <structs.scad>
 //       starts = struct_val(spec,"starts");
 //       translate([p.x,p.y*cos(72),p.y*sin(72)])
 //           recolor([0.86,0.40,0.12])recolor("LightSteelBlue")
-//               bottle_neck(types[i],support=undef,anchor=BOTTOM);
+//               zrot(-90)bottle_neck(types[i],support=undef,anchor=BOTTOM);
 //       rotate([72,0,0]) translate([name_positions[i].x,name_positions[i].y,80])
 //           color("black") linear_extrude(.02)
 //               text(types[i],size=4.7,font="Arial:style=Bold",halign="center",valign="top");
@@ -408,7 +411,7 @@ include <structs.scad>
 //       starts = struct_val(spec,"starts");
 //       translate([p.x,p.y*cos(72),p.y*sin(72)])
 //           recolor([0.86,0.40,0.12])recolor("LightSteelBlue")
-//               bottle_neck(types[i],support=true,anchor=BOTTOM);
+//               zrot(-90)bottle_neck(types[i],support=true,anchor=BOTTOM);
 //       rotate([72,0,0]) translate([name_positions[i].x,name_positions[i].y,80])
 //           color("black") linear_extrude(.02)
 //               text(types[i],size=4.7,font="Arial:style=Bold",halign="center",valign="top");
@@ -441,7 +444,7 @@ include <structs.scad>
 //       starts = struct_val(spec,"starts");
 //       translate([p.x,p.y*cos(72),p.y*sin(72)])
 //           recolor([0.86,0.40,0.12])recolor("LightSteelBlue")
-//               bottle_neck(types[i],support=undef,anchor=BOTTOM);
+//               zrot(-90)bottle_neck(types[i],support=undef,anchor=BOTTOM);
 //       rotate([72,0,0]) translate([name_positions[i].x,name_positions[i].y,80])
 //           color("black") linear_extrude(.02)
 //               text(types[i],size=4.7,font="Arial:style=Bold",halign="center",valign="top");
@@ -495,7 +498,7 @@ include <structs.scad>
 // Example(3D,NoAxes,NoScales): An open threaded sleeve for a regular-mouth Mason jar.
 //   $fn = 72;
 //   bottle_cap("mason", top_wall=0);
-// Example(3D,Med,NoAxes,NoScales,VPR=[76, 0, 25],VPT=[22.5, 0, 12],VPD=210): Default and taller caps, cut away to show that increasing height extends the skirt without moving the threads.
+// Example(3D,Med,NoAxes,NoScales,VPR=[84,0,22],VPD=170.06,VPT=[19.62,9.27,10.52]): Default cap on the left and taller cap on the right.  Increasing height extends the skirt without moving the threads.
 //   $fn = 72;
 //   for (i=[0:1])
 //       translate([45*i,0,0])
@@ -653,7 +656,7 @@ function bottle_neck(type, wall, _, id, tamper=true, support, vents, vent_width,
 //   flank_angle = Flank angle in degrees from the radial direction for a generated trapezoid. Ignored when a `profile` is supplied or inherited.
 //   lead_in = Circumferential length in mm of a scaled-profile taper, or `[top, bottom]` lengths. Negative lengths taper within the run; positive lengths extend it.
 //   thread_taper_radius = Radius in mm of the off-center circular arc tapering the thread ends, or `[top, bottom]` radii. Alternative to `lead_in`.
-// Example:
+// Example(3D):
 //   s = bottle_cap_spec("38/33-3", wall=3, top_wall=0);
 //   generic_bottle_cap(spec=s);
 function bottle_cap_spec(
@@ -833,7 +836,7 @@ function bottle_cap_spec(
 //   flank_angle = Flank angle in degrees from the radial direction for a generated trapezoid. Ignored when a `profile` is supplied or inherited.
 //   lead_in = Circumferential length in mm of a scaled-profile taper, or `[top, bottom]` lengths. Negative lengths taper within the run; positive lengths extend it.
 //   thread_taper_radius = Radius in mm of the off-center circular arc tapering the thread ends, or `[top, bottom]` radii. Alternative to `lead_in`.
-// Example:
+// Example(3D):
 //   s = bottle_neck_spec("pcf-33p-1", wall=2, tamper=false);
 //   generic_bottle_neck(spec=s);
 function bottle_neck_spec(
@@ -4096,12 +4099,12 @@ module _bc_legacy_bottle_cap(
 
 
 // Section: Legacy Adapters
-//   These adapters retain their original dimensions, argument behavior and placement until removal in July 2027.
-//   New designs use {{bottle_adapter()}} with named ends or specification structures.
+//   To improve flexibility and usability, these adapter modules have been replaced by {{bottle_adapter()}},
+//   and will be removed in July 2027.  The legacy modules list the top first and the bottom second, so
+//   when translating them the first adapter listed becomes end 2 for {{bottle_adapter()}} and the second listed
+//   end becomes end 1.  
 //   .
-//   Migration preserves end placement by reversing the old same-kind numbering:
-//   .
-//   Legacy call | New end 1 (Z-) | New end 2 (Z+)
+//   Legacy call | New bottom | New top
 //   ----------- | -------------- | --------------
 //   bottle_adapter_neck_to_cap | `cap1` from old cap arguments | `neck2` from old neck arguments
 //   bottle_adapter_cap_to_cap | `cap1` from old end 2 | `cap2` from old end 1
@@ -4130,16 +4133,12 @@ module _bc_legacy_bottle_cap(
 //   `wall` (cap-to-cap) | `wall` and `top_wall` in both cap specifications; choose connector `max_wall` separately
 //   `neck_id` (cap-to-cap) | This argument was ignored. Set `passage_d1` and `passage_d2` explicitly.
 //   .
-//   Copy inherited second-end values explicitly into the second specification. The old connector exterior
-//   formulas, automatic support-ring enlargement, and generic thread profiles differ from the new
-//   construction. The conversions express design intent; inspect the resulting fit and shoulders.
-//   The mixed adapter contains an unresolved cap_thread_od in one support-rounding condition.
-//   Its behavior is preserved. Legacy `$slop` behavior and attachment frames are also retained.
-
+//   Some of the old connector characteristics different somewhat from the new ones.  The converisons
+//   should produce a comparable, but not necessariliy identical part.  
 // Subsection: Migration Examples
-//   These examples translate dimensions and preserve which end faces Z+ and Z-. Compare the new seating
-//   surfaces and shoulders with the intended design. The generic construction uses the revised thread model.
-//   End specifications contain part geometry; `passage_d1` and `passage_d2` control only the adapter passage.
+//   These examples translate dimensions and preserve which end faces the top and bottom.  In the new
+//   module, the geometry of the parts is entirely contained in the end specifications and
+//   `passage_d1` and `passage_d2` control only the adapter passage.
 //   .
 //   **Neck to cap**
 //   ```scad
@@ -4179,7 +4178,6 @@ module _bc_legacy_bottle_cap(
 //       root_d=30, flank_angle=15, lead_in=-2, thread_top_gap=.5, turns=1, support_h=1, support_r=[0,"auto"]);
 //   bottle_adapter(neck1=b,neck2=a,transition=8);
 //   ```
-//   .
 
 // Module: bottle_adapter_neck_to_cap()
 // Synopsis: Creates a legacy bottle adapter.
