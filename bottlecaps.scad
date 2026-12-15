@@ -21,6 +21,9 @@ include <structs.scad>
 //   but do not specify the mating cap geometry, which is often proprietary to individual manufacturers.
 //   The BOSL2 library provides bottle neck models based on the published standards
 //   and mating caps designed for BOSL2 to fit with the bottle necks.
+//   The including threading designs feature continuous single and multi-start threads that
+//   mate to continuous threaded caps.  Bottles whose metal lids have lugs instead of threads
+///  use different standards and are not supported.  
 //   .
 //   You can use the standard designs as provided, or you can start with a standard
 //   and make modifications.  The basic interface is through {{bottle_neck()}}, {{bottle_cap()}}
@@ -4096,7 +4099,6 @@ module _bc_legacy_bottle_cap(
 
 
 // Section: Legacy Adapters
-//   
 //   To improve flexibility and usability, these adapter modules have been replaced by {{bottle_adapter()}},
 //   and will be removed in July 2027.  The legacy modules list the top first and the bottom second, so
 //   when translating them the first adapter listed becomes end 2 for {{bottle_adapter()}} and the second listed
@@ -4133,7 +4135,6 @@ module _bc_legacy_bottle_cap(
 //   .
 //   Some of the old connector characteristics different somewhat from the new ones.  The converisons
 //   should produce a comparable, but not necessariliy identical part.  
-
 // Subsection: Migration Examples
 //   These examples translate dimensions and preserve which end faces the top and bottom.  In the new
 //   module, the geometry of the parts is entirely contained in the end specifications and
@@ -4177,7 +4178,6 @@ module _bc_legacy_bottle_cap(
 //       root_d=30, flank_angle=15, lead_in=-2, thread_top_gap=.5, turns=1, support_h=1, support_r=[0,"auto"]);
 //   bottle_adapter(neck1=b,neck2=a,transition=8);
 //   ```
-//   .
 
 // Module: bottle_adapter_neck_to_cap()
 // Synopsis: Creates a legacy bottle adapter.
