@@ -118,17 +118,22 @@ include <structs.scad>
 //   the home canning Mason Jar thread form.  Like the SPI threading, these threads have
 //   a diameter and a series number.  The BOSL2 library supports the 460 series for home-canning Mason
 //   jars and the 450 series, which is described in the standard
-//   as "Deep continuous thread".  These two forms are very similar and
-//   sometimes caps for one will work on the other.  The 460 series specifies the regular (70-460)
-//   and wide mouth (86-460) Mason jar threadings.  The dimensions for these
-//   threadings are from GPI drawings 4536 and 4614.
+//   as "Deep continuous thread".   The dimensions for these
+//   threadings are from GPI drawings 4536 and 4614.  The 460 series specifies the regular (70-460)
+//   and wide mouth (86-460) Mason jar threadings.  The 70-450 thread is almost identical to 70-460,
+//   so caps are likely to be interchangeable between these two, and container companies often
+//   list mason jar caps as 70-450 or they add a G somewhere, possibly a reference to glass, and
+//   have 70G-450 or 70-450G cap.  Standards govern necks and caps are proprietary, so the cap
+//   makers can do whatever they want.  The wide mouth mason threading has deeper threads than
+//   the 86-450 threading, so caps are less likely to be interchangeable.  
 //   .
 //   For the 450 series only one thread profile is available for the 132 mm diameter.
 //   For the other three sizes you can choose the "standard" profile, which is fully rounded,
-//   or the B profile, which has a narrower thread with a flat crest.  The default is the standard profile.
+//   or the B profile, which has a narrower thread with a flat crest and according to the standard
+//   is "preferred for plastic closures".  The default is the standard profile.
 //   For the 460 series, each size has two thread profiles.
-//   The 70mm size has the A profile and a narrower B profile.  The 86mm size
-//   has a wider D profile and narrower C profile.  The default chooses the wider profile,
+//   The 70mm size has the A profile and the narrower B profile.  The 86mm size
+//   has the wider D profile and narrower C profile.  The default chooses the wider profile,
 //   A for 70mm and D for 86mm.  These profiles change the shape of the thread but do
 //   not alter the thread pitch.
 //   .
