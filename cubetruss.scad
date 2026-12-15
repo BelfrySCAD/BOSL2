@@ -47,7 +47,8 @@ $cubetruss_clip_thickness = 1.6;
 //   cubetruss(extents=[2,3]);
 //   cubetruss(extents=[1,4,2]);
 //   cubetruss(extents=[1,4,2], bracing=false);
-module cubetruss(extents=6, clips=[], bracing, size, strut, clipthick, anchor=CENTER, spin=0, orient=UP) {
+module cubetruss(extents=6, clips=[], bracing, size, strut, clipthick, _named, anchor=CENTER, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 6 are accepted)");
     clips = is_vector(clips)? [clips] : clips;
     size = is_undef(size)? $cubetruss_size : size;
     strut = is_undef(strut)? $cubetruss_strut_size : strut;
@@ -57,7 +58,7 @@ module cubetruss(extents=6, clips=[], bracing, size, strut, clipthick, anchor=CE
     w = extents[0];
     l = extents[1];
     h = extents[2];
-    s = [cubetruss_dist(w,1,size,strut), cubetruss_dist(l,1,size,strut), cubetruss_dist(h,1,size,strut)];
+    s = [cubetruss_dist(cubes=w,gaps=1,size=size,strut=strut), cubetruss_dist(cubes=l,gaps=1,size=size,strut=strut), cubetruss_dist(cubes=h,gaps=1,size=size,strut=strut)];
     attachable(anchor,spin,orient, size=s) {
         union() {
             for (zrow = [0:h-1]) {
@@ -119,15 +120,16 @@ module cubetruss(extents=6, clips=[], bracing, size, strut, clipthick, anchor=CE
 //   cubetruss_corner(extents=[3,3,0,0,2]);
 //   cubetruss_corner(extents=[3,0,3,0,2]);
 //   cubetruss_corner(extents=[3,3,3,3,2]);
-module cubetruss_corner(h=1, extents=[1,1,0,0,1], bracing, size, strut, clipthick, anchor=CENTER, spin=0, orient=UP) {
+module cubetruss_corner(h=1, extents=[1,1,0,0,1], bracing, size, strut, clipthick, _named, anchor=CENTER, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 6 are accepted)");
     size = is_undef(size)? $cubetruss_size : size;
     strut = is_undef(strut)? $cubetruss_strut_size : strut;
     bracing = is_undef(bracing)? $cubetruss_bracing : bracing;
     clipthick = is_undef(clipthick)? $cubetruss_clip_thickness : clipthick;
     exts = is_vector(extents)? list_pad(extents,5,fill=0) : [extents, extents, 0, 0, extents];
     dummy = assert(len(exts)==5, "Input extents must be a scalar or vector with length 5 or less.");
-    s = [cubetruss_dist(exts[0]+1+exts[2],1,size,strut), cubetruss_dist(exts[1]+1+exts[3],1,size,strut), cubetruss_dist(h+exts[4],1,size,strut)];
-    offset = [cubetruss_dist(exts[0]-exts[2],0,size,strut), cubetruss_dist(exts[1]-exts[3],0,size,strut), cubetruss_dist(h+exts[4]-1,0,size,strut)]/2;
+    s = [cubetruss_dist(cubes=exts[0]+1+exts[2],gaps=1,size=size,strut=strut), cubetruss_dist(cubes=exts[1]+1+exts[3],gaps=1,size=size,strut=strut), cubetruss_dist(cubes=h+exts[4],gaps=1,size=size,strut=strut)];
+    offset = [cubetruss_dist(cubes=exts[0]-exts[2],gaps=0,size=size,strut=strut), cubetruss_dist(cubes=exts[1]-exts[3],gaps=0,size=size,strut=strut), cubetruss_dist(cubes=h+exts[4]-1,gaps=0,size=size,strut=strut)]/2;
     attachable(anchor,spin,orient, size=s, offset=offset) {
         union() {
             for (zcol = [0:h-1]) {
@@ -198,7 +200,8 @@ module cubetruss_corner(h=1, extents=[1,1,0,0,1], bracing, size, strut, clipthic
 //   cubetruss_support(strut=4);
 // Example(VPT=[0,0,0],VPD=260):
 //   cubetruss_support(extents=2) show_anchors();
-module cubetruss_support(size, strut, extents=1, anchor=CENTER, spin=0, orient=UP) {
+module cubetruss_support(size, strut, extents=1, _named, anchor=CENTER, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     extents = is_num(extents)? [1,1,extents] : extents;
     size = is_undef(size)? $cubetruss_size : size;
     strut = is_undef(strut)? $cubetruss_strut_size : strut;
@@ -258,7 +261,8 @@ module cubetruss_support(size, strut, extents=1, anchor=CENTER, spin=0, orient=U
 // Examples:
 //   cubetruss_foot(w=1);
 //   cubetruss_foot(w=3);
-module cubetruss_foot(w=1, size, strut, clipthick, anchor=CENTER, spin=0, orient=UP) {
+module cubetruss_foot(w=1, size, strut, clipthick, _named, anchor=CENTER, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     size = is_undef(size)? $cubetruss_size : size;
     strut = is_undef(strut)? $cubetruss_strut_size : strut;
     clipthick = is_undef(clipthick)? $cubetruss_clip_thickness : clipthick;
@@ -340,12 +344,13 @@ module cubetruss_foot(w=1, size, strut, clipthick, anchor=CENTER, spin=0, orient
 //   cubetruss_joiner(w=1, vert=false);
 //   cubetruss_joiner(w=1, vert=true);
 //   cubetruss_joiner(w=2, vert=true, anchor=BOT);
-module cubetruss_joiner(w=1, vert=true, size, strut, clipthick, anchor=CENTER, spin=0, orient=UP) {
+module cubetruss_joiner(w=1, vert=true, size, strut, clipthick, _named, anchor=CENTER, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 5 are accepted)");
     size = is_undef(size)? $cubetruss_size : size;
     strut = is_undef(strut)? $cubetruss_strut_size : strut;
     clipthick = is_undef(clipthick)? $cubetruss_clip_thickness : clipthick;
     clipsize = 0.5;
-    s = [cubetruss_dist(w,1,size,strut)+2*clipthick, cubetruss_dist(2,0,size,strut)-0.1, strut+clipthick];
+    s = [cubetruss_dist(cubes=w,gaps=1,size=size,strut=strut)+2*clipthick, cubetruss_dist(cubes=2,gaps=0,size=size,strut=strut)-0.1, strut+clipthick];
     attachable(anchor,spin,orient, size=s, offset=[0,0,-(clipthick-strut)/2]) {
         down(clipthick) {
             // Base
@@ -409,7 +414,8 @@ module cubetruss_joiner(w=1, vert=true, size, strut, clipthick, anchor=CENTER, s
 // Examples:
 //   cubetruss_uclip(dual=false);
 //   cubetruss_uclip(dual=true);
-module cubetruss_uclip(dual=true, size, strut, clipthick, anchor=CENTER, spin=0, orient=UP) {
+module cubetruss_uclip(dual=true, size, strut, clipthick, _named, anchor=CENTER, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     size = is_undef(size)? $cubetruss_size : size;
     strut = is_undef(strut)? $cubetruss_strut_size : strut;
     clipthick = is_undef(clipthick)? $cubetruss_clip_thickness : clipthick;
@@ -461,7 +467,8 @@ module cubetruss_uclip(dual=true, size, strut, clipthick, anchor=CENTER, spin=0,
 //   cubetruss_segment(bracing=true);
 //   cubetruss_segment(strut=4);
 //   cubetruss_segment(size=40);
-module cubetruss_segment(size, strut, bracing, anchor=CENTER, spin=0, orient=UP) {
+module cubetruss_segment(size, strut, bracing, _named, anchor=CENTER, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     size = is_undef(size)? $cubetruss_size : size;
     strut = is_undef(strut)? $cubetruss_strut_size : strut;
     bracing = is_undef(bracing)? $cubetruss_bracing : bracing;
@@ -534,7 +541,8 @@ module cubetruss_segment(size, strut, bracing, anchor=CENTER, spin=0, orient=UP)
 //   cubetruss_clip(extents=2);
 //   cubetruss_clip(extents=1);
 //   cubetruss_clip(clipthick=2.5);
-module cubetruss_clip(extents=1, size, strut, clipthick, anchor=CENTER, spin=0, orient=UP) {
+module cubetruss_clip(extents=1, size, strut, clipthick, _named, anchor=CENTER, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     size = is_undef(size)? $cubetruss_size : size;
     strut = is_undef(strut)? $cubetruss_strut_size : strut;
     clipthick = is_undef(clipthick)? $cubetruss_clip_thickness : clipthick;
@@ -590,9 +598,11 @@ module cubetruss_clip(extents=1, size, strut, clipthick, anchor=CENTER, spin=0, 
 // Arguments:
 //   cubes = The number of cubes along the truss's length.  Default: 0
 //   gaps = The number of extra strut widths to add in, corresponding to each time a truss butts up against another.  Default: 0
+//   ---
 //   size = The length of each side of the cubetruss cubes.  Default: `$cubetruss_size` (usually 30)
 //   strut = The width of the struts on the cubetruss cubes.  Default: `$cubetruss_strut_size` (usually 4)
-function cubetruss_dist(cubes=0, gaps=0, size, strut) =
+function cubetruss_dist(cubes=0, gaps=0, _named, size, strut) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(
         size = is_undef(size)? $cubetruss_size : size,
         strut = is_undef(strut)? $cubetruss_strut_size : strut

@@ -366,11 +366,13 @@ function compare_lists(a, b) =
 //   If `all` is true then returns a list of all indices where the minimum value occurs.
 // Arguments:
 //   vals = vector of values
+//   ---
 //   all = set to true to return indices of all occurrences of the minimum.  Default: false
 // Example:
 //   a = min_index([5,3,9,6,2,7,8,2,1]); // Returns: 8
 //   b = min_index([5,3,9,6,2,7,8,2,7],all=true); // Returns: [4,7]
-function min_index(vals, all=false) =
+function min_index(vals, _named, all=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert( is_vector(vals), "Invalid or empty list of numbers.")
     all ? search(min(vals),vals,0) : search(min(vals), vals)[0];
 
@@ -387,11 +389,13 @@ function min_index(vals, all=false) =
 //   If `all` is true then returns a list of all indices where the maximum value occurs.
 // Arguments:
 //   vals = vector of values
+//   ---
 //   all = set to true to return indices of all occurrences of the maximum.  Default: false
 // Example:
 //   max_index([5,3,9,6,2,7,8,9,1]); // Returns: 2
 //   max_index([5,3,9,6,2,7,8,9,1],all=true); // Returns: [2,7]
-function max_index(vals, all=false) =
+function max_index(vals, _named, all=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert( is_vector(vals) && len(vals)>0 , "Invalid or empty list of numbers.")
     all ? search(max(vals),vals,0) : search(max(vals), vals)[0];
 
@@ -421,7 +425,8 @@ function max_index(vals, all=false) =
 //   find_approx(9,[4,5,3.01,2,2.99], eps=0.1);  // Returns undef
 //   find_approx(3,[4,5,3.01,2,2.99], all=true, eps=0.1);  // Returns [2,4]
 //   find_approx(9,[4,5,3.01,2,2.99], all=true, eps=0.1);  // Returns []
-function find_approx(val, list, start=0, all=false, eps=_EPSILON) =
+function find_approx(val, list, _named, start=0, all=false, eps=_EPSILON) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     all ? [for (i=[start:1:len(list)-1]) if (approx(val, list[i], eps=eps)) i]
         :  __find_approx(val, list, eps=eps, i=start);
 

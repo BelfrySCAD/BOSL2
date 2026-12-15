@@ -889,7 +889,8 @@ function list_remove_values(list,values=[],all=false) =
 // Example(2D):
 //   colors = ["red", "green", "blue"];
 //   for (i=idx(colors)) right(20*i) color(colors[i]) circle(d=10);
-function idx(list, s=0, e=-1, step=1) =
+function idx(list, _named, s=0, e=-1, step=1) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(is_list(list)||is_string(list), "Invalid input." )
     let( ll = len(list) )
     ll == 0 ? [0:1:ll-1] :

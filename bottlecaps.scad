@@ -505,7 +505,7 @@ include <structs.scad>
 //           back_half()
 //               bottle_cap("38/33-3", height=i==0 ? undef : 25);
 module bottle_cap(type, wall, texture, _, height, top_wall, clearance, anchor, spin=0, orient=UP) {
-    assert(is_undef(_), "\nToo many positional arguments (only 3 are accepted)");
+    _poscheck = assert(_==undef, "\nToo many positional arguments (only 3 are accepted)");
     s=bottle_cap_spec(type,wall=wall,texture=texture,height=height,top_wall=top_wall,clearance=clearance);
     r=_bc_resolve_cap([],s,named_height=_bc_get(_bc_named_spec(type,"cap"),"height"));
     _bc_cap(r,anchor,spin,orient) children();
@@ -574,7 +574,7 @@ function bottle_cap(type, wall, texture, _, height, top_wall, clearance, anchor,
 //               text(labels[i],size=3.8,font="Arial",halign="center",valign="top");
 //   }
 module bottle_neck(type, wall, _, id, tamper=true, support, vents, vent_width, base, anchor=BOTTOM, spin=0, orient=UP) {
-    assert(is_undef(_), "\nToo many positional arguments (only 2 are accepted)");
+    _poscheck = assert(_==undef, "\nToo many positional arguments (only 2 are accepted)");
     assert(is_bool(default(tamper,true)) && (is_undef(support) || is_bool(support)), "\ntamper and support must be boolean.");
     s=bottle_neck_spec(type,wall=wall,id=id,tamper=default(tamper,true),
         support=support,vents=vents,vent_width=vent_width,base=base);
@@ -1009,7 +1009,7 @@ function bottle_neck_spec(
 //       bottle_adapter(neck1=lower, neck2=upper, transition=8,
 //           passage_d1=18, passage_d2=18);
 module bottle_adapter(_, neck1, cap1, neck2, cap2, transition=5, max_wall, passage_d1, passage_d2, extension=0, anchor=CENTER, spin=0, orient=UP) {
-    assert(is_undef(_), "\nToo many positional arguments (only 0 are accepted)");
+    _poscheck = assert(_==undef, "\nToo many positional arguments (only 0 are accepted)");
     r1=_bc_adapter_end(neck1,cap1,1);
     r2=_bc_adapter_end(neck2,cap2,2);
     p=_bc_adapter_plan(r1,r2,default(transition,5),max_wall,passage_d1,passage_d2,default(extension,0));
@@ -1052,7 +1052,8 @@ function bottle_adapter(_, neck1, cap1, neck2, cap2, transition=5, max_wall, pas
 //   "tamper-ring" = Top of the retaining-`bead` channel.
 // Examples:
 //   pco1810_neck();
-module pco1810_neck(wall, anchor="support-ring", spin=0, orient=UP) {
+module pco1810_neck(wall, _named, anchor="support-ring", spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     _bc_pco_neck_wrapper("pco1810",wall,anchor,spin,orient) children();
 }
 
@@ -1089,8 +1090,9 @@ function  pco1810_neck(wall=2, anchor="support-ring", spin=0, orient=UP) =
 //   "thread-bottom" = Thread edge nearest the opening.
 // Examples:
 //   pco1810_cap();
-module pco1810_cap(h, r, d, wall, texture="none", anchor=BOTTOM, spin=0, orient=UP)
+module pco1810_cap(h, r, d, wall, texture="none", _named, anchor=BOTTOM, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 5 are accepted)");
     spec=bottle_cap_spec("pco1810");
     cap_id=_bc_get(spec,"thread_od")+2*(_bc_get(spec,"clearance",0)+get_slop());
     rr=get_radius(r=r,d=d,dflt=undef);
@@ -1132,7 +1134,8 @@ function pco1810_cap(h, r, d, wall, texture="none", anchor=BOTTOM, spin=0, orien
 //   pco1881_neck();
 function pco1881_neck(wall, anchor, spin, orient) = no_function("pco1881_neck");
 
-module pco1881_neck(wall, anchor="support-ring", spin=0, orient=UP) {
+module pco1881_neck(wall, _named, anchor="support-ring", spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     _bc_pco_neck_wrapper("pco1881",wall,anchor,spin,orient) children();
 }
 
@@ -1163,8 +1166,9 @@ module pco1881_neck(wall, anchor="support-ring", spin=0, orient=UP) {
 //   pco1881_cap();
 function pco1881_cap(wall, texture, anchor, spin, orient) = no_function("pco1881_cap");
 
-module pco1881_cap(wall=2, texture="none", anchor=BOTTOM, spin=0, orient=UP)
+module pco1881_cap(wall=2, texture="none", _named, anchor=BOTTOM, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     bottle_cap("pco1881",wall=wall,texture=texture,anchor=anchor,spin=spin,orient=orient) children();
 }
 
@@ -1195,8 +1199,9 @@ module pco1881_cap(wall=2, texture="none", anchor=BOTTOM, spin=0, orient=UP)
 //   sp_neck(48,400,2,style="M");
 function sp_neck(diam,type,wall,id,style="L",bead=false, anchor, spin, orient) = no_function("sp_neck");
 
-module sp_neck(diam,type,wall,id,style="L",bead=false, anchor=BOTTOM, spin, orient)
+module sp_neck(diam,type,wall,_named, id,style="L",bead=false, anchor=BOTTOM, spin, orient)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     _bc_sp_neck_wrapper(diam,type,wall,id,style,bead,anchor,spin,orient) children();
 }
 
@@ -1206,7 +1211,7 @@ module sp_neck(diam,type,wall,id,style="L",bead=false, anchor=BOTTOM, spin, orie
 // SynTags: Geom
 // Topics: Bottles, Threading
 // Usage:
-//   sp_cap(diam, type, wall, [style=], [top_adj=], [bot_adj=], [texture=], [$slop]) [ATTACHMENTS];
+//   sp_cap(diam, type, wall, [style=], [top_adj=], [bot_adj=], [texture=], [$slop=]) [ATTACHMENTS];
 // Description:
 //   Compatibility wrapper using the same SP threading definitions as {{bottle_cap()}}.
 //   Creates a mating SP cap. The radial cavity allowance is 10% of thread depth plus `$slop`. The `top_adj` parameter reduces
@@ -1228,8 +1233,9 @@ module sp_neck(diam,type,wall,id,style="L",bead=false, anchor=BOTTOM, spin, orie
 //   orient = Vector to rotate top toward, after `spin`.  See [orient](attachments.scad#subsection-orient).  Default: `UP`
 // Examples:
 //   sp_cap(48,400,2,style="M");
-module sp_cap(diam,type,wall,style="L",top_adj=0, bot_adj=0, texture="none", anchor=BOTTOM, spin=0, orient=UP)
+module sp_cap(diam,type,wall,_named, style="L",top_adj=0, bot_adj=0, texture="none", anchor=BOTTOM, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     generic_bottle_cap(wall=wall,texture=texture,
         spec=_bc_sp_cap_spec(diam,type,style,top_adj,bot_adj),
         anchor=anchor,spin=spin,orient=orient) children();
@@ -1275,6 +1281,7 @@ function sp_diameter(diam,type) =
 //   diam = Nominal glass-threading size. See [Supported Types](#subsection-supported-types).
 //   type = GPI series, 450 or 460.
 //   wall = Radial neck wall thickness, as an alternative to `id`.
+//   ---
 //   id = Cylindrical neck inside diameter, as an alternative to `wall`.
 //   style = GPI profile letter: A/B for 70-460, C/D for 86-460, or B for 70/86/96-450. Omit to use the selected size's default.
 //   bead = Include the separate transfer bead. Default: true
@@ -1284,7 +1291,8 @@ function sp_diameter(diam,type) =
 // Example:
 //   mason_neck(70,460,wall=2,style="B");
 function mason_neck(diam,type,wall,id,style,bead=true,anchor,spin,orient) = no_function("mason_neck");
-module mason_neck(diam,type,wall,id,style,bead=true,anchor=BOTTOM,spin=0,orient=UP) {
+module mason_neck(diam,type,wall,_named, id,style,bead=true,anchor=BOTTOM,spin=0,orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     assert(num_defined([wall,id])<=1,"\nGive wall or id, not both.");
     assert(is_bool(bead),"\nbead must be boolean.");
     bottle_neck(_bc_mason_type(diam,type,style),wall=wall,id=id,support=bead,
@@ -1310,6 +1318,7 @@ module mason_neck(diam,type,wall,id,style,bead=true,anchor=BOTTOM,spin=0,orient=
 //   diam = Nominal glass-threading size. See [Supported Types](#subsection-supported-types).
 //   type = GPI series, 450 or 460.
 //   wall = Cap side and top-wall thickness. Default: 2
+//   ---
 //   style = GPI profile letter: A/B for 70-460, C/D for 86-460, or B for 70/86/96-450. Omit to use the selected size's default.
 //   top_adj = Axial displacement of the thread toward the inside top. Default: 0
 //   bot_adj = Reduction in skirt height. Default: 0
@@ -1321,7 +1330,8 @@ module mason_neck(diam,type,wall,id,style,bead=true,anchor=BOTTOM,spin=0,orient=
 // Example:
 //   mason_cap(86,460,wall=2,style="C");
 function mason_cap(diam,type,wall,style,top_adj=0,bot_adj=0,texture="none",anchor,spin,orient) = no_function("mason_cap");
-module mason_cap(diam,type,wall=2,style,top_adj=0,bot_adj=0,texture="none",anchor=BOTTOM,spin=0,orient=UP) {
+module mason_cap(diam,type,wall=2,_named, style,top_adj=0,bot_adj=0,texture="none",anchor=BOTTOM,spin=0,orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     assert(_bc_finite(top_adj) && _bc_finite(bot_adj),"\ntop_adj and bot_adj must be finite.");
     spec=bottle_cap_spec(_bc_mason_type(diam,type,style),wall=wall,texture=texture);
     generic_bottle_cap(spec=spec,thread_top_gap=_bc_get(spec,"thread_top_gap")-top_adj,
@@ -4567,4 +4577,5 @@ function bottle_adapter_neck_to_neck(
     thread_od2, height2, support_od2,
     pitch2, taper_lead_in, wall
 ) = no_fuction("bottle_adapter_neck_to_neck");
+
 

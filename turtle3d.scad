@@ -180,6 +180,7 @@ function _rotpart(T) = [for(i=[0:3]) [for(j=[0:3]) j<3 || i==3 ? T[i][j] : 0]];
 //   the current heading for either rotation direction. Simple and compound forms use the same convention.
 // Arguments:
 //   commands = List of turtle3d commands
+//   ---
 //   state = Starting turtle direction, starting turtle transformation (e.g. move(pt)), or full turtle state (from a previous call).  Default: RIGHT
 //   transforms = If true return list of transformations instead of points.  Default: false
 //   full_state = If true return full turtle state for continuing the path in subsequent turtle calls.  Default: false
@@ -466,7 +467,8 @@ function _turtle3d_state_valid(state) =
         && is_num(state[4]);
 
 module turtle3d(commands, state=RIGHT, transforms=false, full_state=false, repeat=1) {no_module();}
-function turtle3d(commands, state=RIGHT, transforms=false, full_state=false, repeat=1) =
+function turtle3d(commands, _named, state=RIGHT, transforms=false, full_state=false, repeat=1) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
   assert(is_bool(transforms))
   let(
        state = is_matrix(state,4,4) ? [[state],[yrot(90)],1,90,0] :

@@ -304,7 +304,7 @@ function _unique_groups(m) = [
 //   regular_polyhedron("triakis tetrahedron",stellate=0.5,or=1);
 module regular_polyhedron(
     name=undef,
-    index=undef,
+    _named, index=undef,
     type=undef,
     faces=undef,
     facetype=undef,
@@ -325,6 +325,7 @@ module regular_polyhedron(
     longside=undef,       // special parameter for trapezohedron
     h=undef,height=undef  // special parameter for trapezohedron
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     dummy=assert(is_num(rounding) && rounding>=0, "'rounding' must be nonnegative");
     entry = regular_polyhedron_info(
         "fullentry", name=name, index=index,
@@ -622,7 +623,7 @@ _stellated_polyhedra_ = [
 //   h = Specify the height of the apex for a trapezohedron.  Invalid for other shapes.
 function regular_polyhedron_info(
     info=undef, name=undef,
-    index=undef, type=undef,
+    _named, index=undef, type=undef,
     faces=undef, facetype=undef,
     hasfaces=undef, side=undef,
     ir=undef, mr=undef, or=undef,
@@ -630,7 +631,9 @@ function regular_polyhedron_info(
     anchor=CENTER,
     facedown=true, stellate=false,
     longside=undef, h=undef, height=undef  // special parameters for trapezohedron
-) = let(
+) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
+    let(
         argcount = num_defined([side,ir,mr,or,r,d])
     )
     assert(name=="trapezohedron" || argcount<=1, "You must specify only one of 'side', 'ir', 'mr', 'or', 'r', and 'd'")

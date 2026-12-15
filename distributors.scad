@@ -137,7 +137,8 @@ module move_copies(a=[[0,0,0]])
     }
 }
 
-function move_copies(a=[[0,0,0]],p=_NO_ARG) =
+function move_copies(a=[[0,0,0]],_named, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(is_list(a))
     let(
         mats = [
@@ -196,8 +197,9 @@ function move_copies(a=[[0,0,0]],p=_NO_ARG) =
 //   }
 // Example:
 //   xcopies([1,2,3,5,7]) sphere(d=1);
-module xcopies(spacing, n, l, sp)
+module xcopies(spacing, n, _named, l, sp)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     assert(is_undef(n) || num_defined([l,spacing])==1, "When n is given must give exactly one of spacing or l")
     assert(is_def(n) || num_defined([l,spacing])>=1, "When n is not given must give at least one of spacing or l")  
     req_children($children);
@@ -219,7 +221,8 @@ module xcopies(spacing, n, l, sp)
 }
 
 
-function xcopies(spacing, n, l, sp, p=_NO_ARG) =
+function xcopies(spacing, n, _named, l, sp, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_undef(n) || num_defined([l,spacing])==1, "When n is given must give exactly one of spacing or l")
     assert(is_def(n) || num_defined([l,spacing])>=1, "When n is not given must give at least one of spacing or l")  
     let(
@@ -279,8 +282,9 @@ function xcopies(spacing, n, l, sp, p=_NO_ARG) =
 //   }
 // Example:
 //   ycopies([1,2,3,5,7]) sphere(d=1);
-module ycopies(spacing, n, l, sp)
+module ycopies(spacing, n, _named, l, sp)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     assert(is_undef(n) || num_defined([l,spacing])==1, "When n is given must give exactly one of spacing or l")
     assert(is_def(n) || num_defined([l,spacing])>=1, "When n is not given must give at least one of spacing or l")  
     req_children($children);  
@@ -302,7 +306,8 @@ module ycopies(spacing, n, l, sp)
 }
 
 
-function ycopies(spacing, n, l, sp, p=_NO_ARG) =
+function ycopies(spacing, n, _named, l, sp, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_undef(n) || num_defined([l,spacing])==1, "When n is given must give exactly one of spacing or l")
     assert(is_def(n) || num_defined([l,spacing])>=1, "When n is not given must give at least one of spacing or l")  
     let(
@@ -376,8 +381,9 @@ function ycopies(spacing, n, l, sp, p=_NO_ARG) =
 //               sphere(d=s);
 // Example:
 //   zcopies([1,2,3,5,7]) sphere(d=1);
-module zcopies(spacing, n, l, sp)
+module zcopies(spacing, n, _named, l, sp)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     assert(is_undef(n) || num_defined([l,spacing])==1, "When n is given must give exactly one of spacing or l")
     assert(is_def(n) || num_defined([l,spacing])>=1, "When n is not given must give at least one of spacing or l")  
     req_children($children);  
@@ -399,7 +405,8 @@ module zcopies(spacing, n, l, sp)
 }
 
 
-function zcopies(spacing, n, l, sp, p=_NO_ARG) =
+function zcopies(spacing, n, _named, l, sp, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_undef(n) || num_defined([l,spacing])==1, "When n is given must give exactly one of spacing or l")
     assert(is_def(n) || num_defined([l,spacing])>=1, "When n is not given must give at least one of spacing or l")  
     let(
@@ -503,11 +510,12 @@ function zcopies(spacing, n, l, sp, p=_NO_ARG) =
 
 module line_of(spacing, n, l, p1, p2) {
     deprecate("line_copies");
-    line_copies(spacing, n, l, p1, p2) children();
+    line_copies(spacing=spacing, n=n, l=l, p1=p1, p2=p2) children();
 }
 
-module line_copies(spacing, n, l, p1, p2)
+module line_copies(spacing, n, _named, l, p1, p2)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     pts = line_copies(spacing=spacing, n=n, l=l, p1=p1, p2=p2, p=[0,0,0]);
     for (i=idx(pts)) {
@@ -517,7 +525,8 @@ module line_copies(spacing, n, l, p1, p2)
     }
 }
 
-function line_copies(spacing, n, l, p1, p2, p=_NO_ARG) =
+function line_copies(spacing, n, _named, l, p1, p2, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_undef(spacing) || is_finite(spacing) || is_vector(spacing))
     assert(!is_list(spacing) || len(spacing)==2 || len(spacing)==3, "Vector `spacing` must have length 2 or 3")
     assert(is_undef(n) || is_finite(n))
@@ -675,7 +684,7 @@ function line_copies(spacing, n, l, p1, p2, p=_NO_ARG) =
 module grid2d(spacing, n, size, stagger=false, inside=undef, nonzero)
 {
    deprecate("grid_copies");
-   grid_copies(spacing, n, size, stagger, inside, nonzero) children();
+   grid_copies(spacing=spacing, n=n, size=size, stagger=stagger, inside=inside, nonzero=nonzero) children();
 }   
 
 
@@ -783,8 +792,9 @@ function _grid_copies_list(spacing, n, size, stagger, inside, nonzero, axes) =
     [for (e = poslist) [permax(e[0]), e[1], e[2]]];
 
 
-module grid_copies(spacing, n, size, stagger=false, inside=undef, nonzero, axes="xy")
+module grid_copies(spacing, n, size, _named, stagger=false, inside=undef, nonzero, axes="xy")
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     req_children($children);
     list = _grid_copies_list(spacing, n, size, stagger, inside, nonzero, axes);
     for (i = idx(list)) {
@@ -797,7 +807,8 @@ module grid_copies(spacing, n, size, stagger=false, inside=undef, nonzero, axes=
 }
 
 
-function grid_copies(spacing, n, size, stagger=false, inside=undef, nonzero, axes="xy", p=_NO_ARG) =
+function grid_copies(spacing, n, size, _named, stagger=false, inside=undef, nonzero, axes="xy", p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     let(
         list = _grid_copies_list(spacing, n, size, stagger, inside, nonzero, axes),
         mats = [for (e = list) translate(e[0])]
@@ -887,8 +898,9 @@ function grid_copies(spacing, n, size, stagger=false, inside=undef, nonzero, axe
 //   rot_copies(n=6, v=DOWN+BACK, delta=[20,0,0], subrot=false)
 //       yrot(90) cylinder(h=20, r1=5, r2=0);
 //   color("red",0.333) yrot(90) cylinder(h=20, r1=5, r2=0);
-module rot_copies(rots=[], v, cp=[0,0,0], n, sa=0, delta=[0,0,0], subrot=true)
+module rot_copies(rots=[], v, cp=[0,0,0], _named, n, sa=0, delta=[0,0,0], subrot=true)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     assert(subrot || norm(delta)>0, "subrot can only be false if delta is not zero");
     req_children($children);  
     sang = sa;
@@ -916,7 +928,8 @@ module rot_copies(rots=[], v, cp=[0,0,0], n, sa=0, delta=[0,0,0], subrot=true)
 }
 
 
-function rot_copies(rots=[], v, cp=[0,0,0], n, sa=0, delta=[0,0,0], subrot=true, p=_NO_ARG) =
+function rot_copies(rots=[], v, cp=[0,0,0], _named, n, sa=0, delta=[0,0,0], subrot=true, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     assert(subrot || norm(delta)>0, "subrot can only be false if delta is not zero")
     let(
         sang = sa,
@@ -1006,8 +1019,9 @@ function rot_copies(rots=[], v, cp=[0,0,0], n, sa=0, delta=[0,0,0], subrot=true,
 //   xrot_copies(n=6, r=20, subrot=false)
 //       xrot(-90) cylinder(h=20, r1=5, r2=0, center=true);
 //   color("red",0.333) xrot(-90) cylinder(h=20, r1=5, r2=0, center=true);
-module xrot_copies(rots=[], cp=[0,0,0], n, sa=0, r, d, subrot=true)
+module xrot_copies(rots=[], cp=[0,0,0], _named, n, sa=0, r, d, subrot=true)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);  
     r = get_radius(r=r, d=d, dflt=0);
     assert(all_nonnegative([r]), "d/r must be nonnegative");
@@ -1016,7 +1030,8 @@ module xrot_copies(rots=[], cp=[0,0,0], n, sa=0, r, d, subrot=true)
 }
 
 
-function xrot_copies(rots=[], cp=[0,0,0], n, sa=0, r, d, subrot=true, p=_NO_ARG) =
+function xrot_copies(rots=[], cp=[0,0,0], _named, n, sa=0, r, d, subrot=true, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let( r = get_radius(r=r, d=d, dflt=0) )
     assert(all_nonnegative([r]), "d/r must be nonnegative")
     assert(subrot || r>0, "subrot can only be false if d or r is given")
@@ -1091,8 +1106,9 @@ function xrot_copies(rots=[], cp=[0,0,0], n, sa=0, r, d, subrot=true, p=_NO_ARG)
 //   yrot_copies(n=6, r=20, subrot=false)
 //       yrot(-90) cylinder(h=20, r1=5, r2=0, center=true);
 //   color("red",0.333) yrot(-90) cylinder(h=20, r1=5, r2=0, center=true);
-module yrot_copies(rots=[], cp=[0,0,0], n, sa=0, r, d, subrot=true)
+module yrot_copies(rots=[], cp=[0,0,0], _named, n, sa=0, r, d, subrot=true)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     r = get_radius(r=r, d=d, dflt=0);
     assert(all_nonnegative([r]), "d/r must be nonnegative");
@@ -1101,7 +1117,8 @@ module yrot_copies(rots=[], cp=[0,0,0], n, sa=0, r, d, subrot=true)
 }
 
 
-function yrot_copies(rots=[], cp=[0,0,0], n, sa=0, r, d, subrot=true, p=_NO_ARG) =
+function yrot_copies(rots=[], cp=[0,0,0], _named, n, sa=0, r, d, subrot=true, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let( r = get_radius(r=r, d=d, dflt=0) )
     assert(all_nonnegative([r]), "d/r must be nonnegative")
     assert(subrot || r>0, "subrot can only be false if d or r is given")
@@ -1177,8 +1194,9 @@ function yrot_copies(rots=[], cp=[0,0,0], n, sa=0, r, d, subrot=true, p=_NO_ARG)
 //   zrot_copies(n=6, r=20, subrot=false)
 //       yrot(-90) cylinder(h=20, r1=5, r2=0, center=true);
 //   color("red",0.333) yrot(-90) cylinder(h=20, r1=5, r2=0, center=true);
-module zrot_copies(rots=[], cp=[0,0,0], n, sa=0, r, d, subrot=true)
+module zrot_copies(rots=[], cp=[0,0,0], _named, n, sa=0, r, d, subrot=true)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     r = get_radius(r=r, d=d, dflt=0);
     assert(all_nonnegative([r]), "d/r must be nonnegative");
@@ -1187,7 +1205,8 @@ module zrot_copies(rots=[], cp=[0,0,0], n, sa=0, r, d, subrot=true)
 }
 
 
-function zrot_copies(rots=[], cp=[0,0,0], n, sa=0, r, d, subrot=true, p=_NO_ARG) =
+function zrot_copies(rots=[], cp=[0,0,0], _named, n, sa=0, r, d, subrot=true, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let( r = get_radius(r=r, d=d, dflt=0) )
     assert(all_nonnegative([r]), "d/r must be nonnegative")
     assert(subrot || r>0, "subrot can only be false if d or r is given")
@@ -1258,18 +1277,19 @@ function zrot_copies(rots=[], cp=[0,0,0], n, sa=0, r, d, subrot=true, p=_NO_ARG)
 
 module arc_of(n=6,r,rx,ry,d,dx,dy,sa=0,ea=360,rot=true){
     deprecate("arc_copies");
-    arc_copies(n,r,rx,ry,d,dx,dy,sa,ea,rot) children();
+    arc_copies(n=n,r=r,rx=rx,ry=ry,d=d,dx=dx,dy=dy,sa=sa,ea=ea,rot=rot) children();
 }    
 
 
 module arc_copies(
     n=6,
     r=undef,
-    rx=undef, ry=undef,
+    _named, rx=undef, ry=undef,
     d=undef, dx=undef, dy=undef,
     sa=0, ea=360,
     rot=true
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     assert(is_int(n) && n>=0, "n must be a nonnegative integer");
     rx = get_radius(r1=rx, r=r, d1=dx, d=d, dflt=1);
@@ -1293,12 +1313,13 @@ module arc_copies(
 function arc_copies(
     n=6,
     r=undef,
-    rx=undef, ry=undef,
+    _named, rx=undef, ry=undef,
     d=undef, dx=undef, dy=undef,
     sa=0, ea=360,
     rot=true,
     p=_NO_ARG
 ) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_int(n) && n>=0, "n must be a nonnegative integer")
     let(
         rx = get_radius(r1=rx, r=r, d1=dx, d=d, dflt=1),
@@ -1376,8 +1397,9 @@ module ovoid_spread(n=100, r=undef, d=undef, cone_ang=90, scale=[1,1,1], perp=tr
 }  
 
 
-module sphere_copies(n=100, r=undef, d=undef, cone_ang, scale=[1,1,1], perp=true, fraction)
+module sphere_copies(n=100, r=undef, _named, d=undef, cone_ang, scale=[1,1,1], perp=true, fraction)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);  
     r = get_radius(r=r, d=d, dflt=50);
     fraction = _sphere_copies_fraction(cone_ang, fraction);
@@ -1410,7 +1432,8 @@ module sphere_copies(n=100, r=undef, d=undef, cone_ang, scale=[1,1,1], perp=true
 }
 
 
-function sphere_copies(n=100, r=undef, d=undef, cone_ang, scale=[1,1,1], perp=true, fraction, p=_NO_ARG) =
+function sphere_copies(n=100, r=undef, _named, d=undef, cone_ang, scale=[1,1,1], perp=true, fraction, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_int(n) && n>=0, "n must be a nonnegative integer")
     assert(is_vector(scale) && (len(scale)==2 || len(scale)==3), "scale must be a 2D or 3D vector")
     let(
@@ -1568,8 +1591,9 @@ function _sphere_copies_fraction(cone_ang, fraction) =
 //      color("red") xcyl(h=10,r=.2, anchor=FRONT+LEFT);  // x-aligned cylinder
 //   }
 
-module path_copies(path, n, spacing, sp=undef, rotate_children=true, dist, closed)
+module path_copies(path, n, spacing, sp=undef, rotate_children=true, _named, dist, closed)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 5 are accepted)");
     req_children($children);  
     is_1reg = is_1region(path);
     path = is_1reg ? path[0] : path;
@@ -1597,7 +1621,7 @@ module path_copies(path, n, spacing, sp=undef, rotate_children=true, dist, close
     );
     distOK = min(distances)>=0 && max(distances)<=length;
     dummy = assert(distOK,"Cannot fit all of the copies");
-    cutlist = path_cut_points(path, distances, closed, direction=true);
+    cutlist = path_cut_points(path=path, cutdist=distances, closed=closed, direction=true);
     planar = len(path[0])==2;
     for(i=[0:1:len(cutlist)-1]) {
         $pos = cutlist[i][0];
@@ -1620,7 +1644,8 @@ module path_copies(path, n, spacing, sp=undef, rotate_children=true, dist, close
 }
 
 
-function path_copies(path, n, spacing, sp=undef, rotate_children=true, dist, closed, p=_NO_ARG) =
+function path_copies(path, n, spacing, sp=undef, rotate_children=true, _named, dist, closed, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 5 are accepted)") :
     let(
         is_1reg = is_1region(path),
         path = is_1reg ? path[0] : path,
@@ -1648,7 +1673,7 @@ function path_copies(path, n, spacing, sp=undef, rotate_children=true, dist, clo
           ),
         distOK = min(distances)>=0 && max(distances)<=length,
         dummy = assert(distOK,"Cannot fit all of the copies"),
-        cutlist = path_cut_points(path, distances, closed, direction=true),
+        cutlist = path_cut_points(path=path, cutdist=distances, closed=closed, direction=true),
         planar = len(path[0])==2,
         mats = [
             for(i=[0:1:len(cutlist)-1])
@@ -1714,7 +1739,8 @@ module xflip_copy(offset=0, x=0)
 }
 
 
-function xflip_copy(offset=0, x=0, p=_NO_ARG) =
+function xflip_copy(offset=0, x=0, _named, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     mirror_copy(v=[1,0,0], offset=offset, cp=[x,0,0], p=p);
 
 
@@ -1765,7 +1791,8 @@ module yflip_copy(offset=0, y=0)
 }
 
 
-function yflip_copy(offset=0, y=0, p=_NO_ARG) =
+function yflip_copy(offset=0, y=0, _named, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     mirror_copy(v=[0,1,0], offset=offset, cp=[0,y,0], p=p);
 
 
@@ -1816,7 +1843,8 @@ module zflip_copy(offset=0, z=0)
 }
 
 
-function zflip_copy(offset=0, z=0, p=_NO_ARG) =
+function zflip_copy(offset=0, z=0, _named, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     mirror_copy(v=[0,0,1], offset=offset, cp=[0,0,z], p=p);
 
 
@@ -1896,7 +1924,8 @@ module mirror_copy(v=[0,0,1], offset=0, cp)
 }
 
 
-function mirror_copy(v=[0,0,1], offset=0, cp, p=_NO_ARG) =
+function mirror_copy(v=[0,0,1], offset=0, cp, _named, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     let(
         cp = is_vector(v,4)? plane_normal(v) * plane_offset(v) :
             is_vector(cp)? cp :
@@ -1926,7 +1955,7 @@ function mirror_copy(v=[0,0,1], offset=0, cp, p=_NO_ARG) =
 //
 // Usage:
 //   xdistribute(spacing, [sizes]) CHILDREN;
-//   xdistribute(l=, [sizes=]) CHILDREN;
+//   xdistribute(l=|length=, [sizes=]) CHILDREN;
 //
 //
 // Description:
@@ -1936,9 +1965,10 @@ function mirror_copy(v=[0,0,1], offset=0, cp, p=_NO_ARG) =
 //   where you only really care about the spacing between them.
 //
 // Arguments:
-//   spacing = spacing between each child. (Default: 10.0)
+//   spacing = Spacing to add between each child. Cannot be combined with a length. Default: 10 when no length is given.
 //   sizes = Array containing how much space each child will need.
-//   l = Length to distribute copies along.
+//   ---
+//   l/length = Length to distribute copies along. Cannot be combined with spacing; give only one length synonym.
 //
 // Side Effects:
 //   `$pos` is set to the relative centerpoint of each child copy, and can be used to modify each child individually.
@@ -1950,8 +1980,12 @@ function mirror_copy(v=[0,0,1], offset=0, cp, p=_NO_ARG) =
 //       cube([10,20,30], center=true);
 //       cylinder(d=30, h=50, center=true);
 //   }
-module xdistribute(spacing=10, sizes=undef, l=undef)
+module xdistribute(spacing=undef, sizes=undef, _named, l=undef, length=undef)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
+    l = assert(num_defined([l, length])<=1, "\nSpecify at most one of l, length.")
+        assert(spacing==undef || !any_defined([l, length]), "\nCannot combine spacing with l, length.")
+        first_defined([l, length]);
     req_children($children);  
     dir = RIGHT;
     gaps = ($children < 2)? [] :
@@ -1976,7 +2010,7 @@ module xdistribute(spacing=10, sizes=undef, l=undef)
 //
 // Usage:
 //   ydistribute(spacing, [sizes]) CHILDREN;
-//   ydistribute(l=, [sizes=]) CHILDREN;
+//   ydistribute(l=|length=, [sizes=]) CHILDREN;
 //
 // Description:
 //   Spreads out the children individually along the Y axis. 
@@ -1985,9 +2019,10 @@ module xdistribute(spacing=10, sizes=undef, l=undef)
 //   where you only really care about the spacing between them.
 //
 // Arguments:
-//   spacing = spacing between each child. (Default: 10.0)
+//   spacing = Spacing to add between each child. Cannot be combined with a length. Default: 10 when no length is given.
 //   sizes = Array containing how much space each child will need.
-//   l = Length to distribute copies along.
+//   ---
+//   l/length = Length to distribute copies along. Cannot be combined with spacing; give only one length synonym.
 //
 // Side Effects:
 //   `$pos` is set to the relative centerpoint of each child copy, and can be used to modify each child individually.
@@ -1999,8 +2034,12 @@ module xdistribute(spacing=10, sizes=undef, l=undef)
 //       cube([10,20,30], center=true);
 //       sphere(r=50);
 //   }
-module ydistribute(spacing=10, sizes=undef, l=undef)
+module ydistribute(spacing=undef, sizes=undef, _named, l=undef, length=undef)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
+    l = assert(num_defined([l, length])<=1, "\nSpecify at most one of l, length.")
+        assert(spacing==undef || !any_defined([l, length]), "\nCannot combine spacing with l, length.")
+        first_defined([l, length]);
     req_children($children);  
     dir = BACK;
     gaps = ($children < 2)? [] :
@@ -2025,7 +2064,7 @@ module ydistribute(spacing=10, sizes=undef, l=undef)
 //
 // Usage:
 //   zdistribute(spacing, [sizes]) CHILDREN;
-//   zdistribute(l=, [sizes=]) CHILDREN;
+//   zdistribute(l=|length=|h=|height=, [sizes=]) CHILDREN;
 //
 // Description:
 //   Spreads out each individual child along the Z axis.
@@ -2034,9 +2073,10 @@ module ydistribute(spacing=10, sizes=undef, l=undef)
 //   where you only really care about the spacing between them.
 //
 // Arguments:
-//   spacing = spacing between each child. (Default: 10.0)
+//   spacing = Spacing to add between each child. Cannot be combined with a length. Default: 10 when no length is given.
 //   sizes = Array containing how much space each child will need.
-//   l = Length to distribute copies along.
+//   ---
+//   l/length/h/height = Length to distribute copies along. Cannot be combined with spacing; give only one length synonym.
 //
 // Side Effects:
 //   `$pos` is set to the relative centerpoint of each child copy, and can be used to modify each child individually.
@@ -2048,8 +2088,12 @@ module ydistribute(spacing=10, sizes=undef, l=undef)
 //       cube([10,20,30], center=true);
 //       sphere(r=50);
 //   }
-module zdistribute(spacing=10, sizes=undef, l=undef)
+module zdistribute(spacing=undef, sizes=undef, _named, l=undef, length=undef, h=undef, height=undef)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
+    l = assert(num_defined([l, length, h, height])<=1, "\nSpecify at most one of l, length, h, height.")
+        assert(spacing==undef || !any_defined([l, length, h, height]), "\nCannot combine spacing with l, length, h, height.")
+        first_defined([l, length, h, height]);
     req_children($children);  
     dir = UP;
     gaps = ($children < 2)? [] :
@@ -2075,7 +2119,7 @@ module zdistribute(spacing=10, sizes=undef, l=undef)
 //
 // Usage:
 //   distribute(spacing, sizes, dir) CHILDREN;
-//   distribute(l=, [sizes=], [dir=]) CHILDREN;
+//   distribute(l=|length=, [sizes=], [dir=]) CHILDREN;
 //
 // Description:
 //   Spreads out the children individually along the direction `dir`.
@@ -2084,10 +2128,11 @@ module zdistribute(spacing=10, sizes=undef, l=undef)
 //   where you only really care about the spacing between them.
 //
 // Arguments:
-//   spacing = Spacing to add between each child. (Default: 10.0)
+//   spacing = Spacing to add between each child. Cannot be combined with a length. Default: 10 when no length is given.
 //   sizes = Array containing how much space each child will need.
 //   dir = Vector direction to distribute copies along.  Default: RIGHT
-//   l = Length to distribute copies along.
+//   ---
+//   l/length = Length to distribute copies along. Cannot be combined with spacing; give only one length synonym.
 //
 // Side Effects:
 //   `$pos` is set to the relative centerpoint of each child copy, and can be used to modify each child individually.
@@ -2099,8 +2144,12 @@ module zdistribute(spacing=10, sizes=undef, l=undef)
 //       cube([10,20,30], center=true);
 //       cylinder(d=30, h=50, center=true);
 //   }
-module distribute(spacing=undef, sizes=undef, dir=RIGHT, l=undef)
+module distribute(spacing=undef, sizes=undef, dir=RIGHT, _named, l=undef, length=undef)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
+    l = assert(num_defined([l, length])<=1, "\nSpecify at most one of l, length.")
+        assert(spacing==undef || !any_defined([l, length]), "\nCannot combine spacing with l, length.")
+        first_defined([l, length]);
     req_children($children);  
     gaps = ($children < 2)? [] :
         !is_undef(sizes)? [for (i=[0:1:$children-2]) sizes[i]/2 + sizes[i+1]/2] :

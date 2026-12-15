@@ -144,7 +144,8 @@ function _inset_corner(corner, mask_angle, inset, excess, flat_top) =
 //     prismoid([30,20], [50,60], h=20, shift=[40,50])
 //        edge_profile(TOP, excess=27)
 //           mask2d_roundover(r=5, mask_angle=$edge_angle, quarter_round=true, inset=1.5, $fn=128);
-module mask2d_roundover(r, inset=0, mask_angle, excess=0.01, flat_top, d, h, height, cut, quarter_round=false, joint, anchor=CENTER,spin=0, clip_angle) {
+module mask2d_roundover(r, inset=0, mask_angle, excess=0.01, _named, flat_top, d, h, height, cut, quarter_round=false, joint, anchor=CENTER,spin=0, clip_angle) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     path = mask2d_roundover(r=r, d=d, h=h, height=height, cut=cut, joint=joint, inset=inset, clip_angle=clip_angle, 
                             flat_top=flat_top, mask_angle=mask_angle, excess=excess, quarter_round=quarter_round);
     attachable(anchor,spin, two_d=true, path=path) {
@@ -155,7 +156,8 @@ module mask2d_roundover(r, inset=0, mask_angle, excess=0.01, flat_top, d, h, hei
 
 
 
-function mask2d_roundover(r, inset=0, mask_angle, excess=0.01, clip_angle, flat_top, quarter_round=false, d, h, height, cut, joint, anchor=CENTER, spin=0) =
+function mask2d_roundover(r, inset=0, mask_angle, excess=0.01, _named, clip_angle, flat_top, quarter_round=false, d, h, height, cut, joint, anchor=CENTER, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     let(mask_angle = first_defined([mask_angle, $edge_angle, 90]))
     assert(num_defined([r,d,cut,joint])<=1, "Must define at most one of r, d, cut and joint")
     assert(num_defined([h,height])<=1, "Must define at most one of h and height")
@@ -323,7 +325,8 @@ function mask2d_roundover(r, inset=0, mask_angle, excess=0.01, clip_angle, flat_
 //        edge_profile(TOP, excess=27)
 //           mask2d_smooth(height=5, joint=5);
 
-function mask2d_smooth( mask_angle,  cut, joint, height, h, k=0.5, excess=.01, inset=0,flat_top=false,splinesteps=16,anchor=CENTER,spin=0) =
+function mask2d_smooth( mask_angle,  _named, cut, joint, height, h, k=0.5, excess=.01, inset=0,flat_top=false,splinesteps=16,anchor=CENTER,spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     let(
          mask_angle=first_defined([mask_angle, $edge_angle, 90]),
          inset = is_list(inset)? inset : [inset,inset],
@@ -359,8 +362,9 @@ function mask2d_smooth( mask_angle,  cut, joint, height, h, k=0.5, excess=.01, i
      )
      reorient(anchor,spin, two_d=true, path=path, extent=true, p=path);
 
-module mask2d_smooth(mask_angle, cut, joint, height, h, k=0.5, excess=.01, inset=0, flat_top=false, splinesteps=16, anchor=CENTER, spin=0)
+module mask2d_smooth(mask_angle, _named, cut, joint, height, h, k=0.5, excess=.01, inset=0, flat_top=false, splinesteps=16, anchor=CENTER, spin=0)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     path = mask2d_smooth(mask_angle=mask_angle, cut=cut, joint=joint, height=height, h=h, k=k, excess=excess, inset=inset,
                          flat_top=flat_top, splinesteps=splinesteps);
     attachable(anchor,spin, two_d=true, path=path) {
@@ -434,7 +438,8 @@ module mask2d_smooth(mask_angle, cut, joint, height, h, k=0.5, excess=.01, inset
 //       linear_extrude(height=30, center=true)
 //           mask2d_teardrop(r=10);
 
-function mask2d_teardrop(r, angle=45, inset=[0,0], mask_angle, excess=0.01, flat_top=false, d, h, height, cut, joint, anchor=CENTER, spin=0) =
+function mask2d_teardrop(r, angle=45, inset=[0,0], mask_angle, excess=0.01, _named, flat_top=false, d, h, height, cut, joint, anchor=CENTER, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 5 are accepted)") :
     let(mask_angle = first_defined([mask_angle, $edge_angle, 90]))
     assert(one_defined([r,height,d,h,cut,joint],"r,height,d,h,cut,joint"))
     assert(is_finite(angle) && angle>mask_angle-90 && angle<90)
@@ -486,7 +491,8 @@ function mask2d_teardrop(r, angle=45, inset=[0,0], mask_angle, excess=0.01, flat
     
 
 
-module mask2d_teardrop(r, angle=45, inset=0, mask_angle, excess=0.01, flat_top=false, height, d, h, cut, joint, anchor=CENTER, spin=0) {
+module mask2d_teardrop(r, angle=45, inset=0, mask_angle, excess=0.01, _named, flat_top=false, height, d, h, cut, joint, anchor=CENTER, spin=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 5 are accepted)");
     path = mask2d_teardrop(r=r, d=d, h=h, height=height, flat_top=flat_top, cut=cut, joint=joint, angle=angle,inset=inset, mask_angle=mask_angle, excess=excess);
     attachable(anchor,spin, two_d=true, path=path) {
         polygon(path);
@@ -578,8 +584,9 @@ module mask2d_teardrop(r, angle=45, inset=0, mask_angle, excess=0.01, flat_top=f
 //       edge_profile(TOP, excess=20)
 //           mask2d_cove(r=5, inset=0, mask_angle=$edge_angle, quarter_round=true, $fn=128);
 
-module mask2d_cove(r, inset=0, mask_angle, excess=0.01, flat_top, bulge, d, h, height, quarter_round=false, anchor=CENTER, spin=0)
+module mask2d_cove(r, inset=0, mask_angle, excess=0.01, _named, flat_top, bulge, d, h, height, quarter_round=false, anchor=CENTER, spin=0)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     path = mask2d_cove(r=r, d=d, h=h, height=height, bulge=bulge, flat_top=flat_top, quarter_round=quarter_round, inset=inset, mask_angle=mask_angle, excess=excess);
     attachable(anchor,spin, two_d=true, path=path) {
         polygon(path);
@@ -588,7 +595,8 @@ module mask2d_cove(r, inset=0, mask_angle, excess=0.01, flat_top, bulge, d, h, h
 }
 
 
-function mask2d_cove(r, inset=0, mask_angle, excess=0.01, flat_top, d, h, height,bulge, quarter_round=false, anchor=CENTER, spin=0) =
+function mask2d_cove(r, inset=0, mask_angle, excess=0.01, _named, flat_top, d, h, height,bulge, quarter_round=false, anchor=CENTER, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     let(mask_angle = first_defined([mask_angle, $edge_angle, 90]))
     assert(one_defined([r,d,h,height],"r,d,h,height"))
     assert(is_finite(mask_angle) && mask_angle>0 && mask_angle<180)
@@ -753,7 +761,8 @@ function mask2d_cove(r, inset=0, mask_angle, excess=0.01, flat_top, d, h, height
 //       edge_profile(TOP, excess=20)//let(f=$edge_angle)
 //           mask2d_chamfer(h=4,inset=1,flat_top=true,mask_angle=$edge_angle);
 
-module mask2d_chamfer(edge, angle, inset=0, excess=0.01, mask_angle, flat_top=false, x, y, h, w, height, width, anchor=CENTER,spin=0) {
+module mask2d_chamfer(edge, angle, inset=0, excess=0.01, mask_angle, _named, flat_top=false, x, y, h, w, height, width, anchor=CENTER,spin=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 5 are accepted)");
     path = mask2d_chamfer(x=x, y=y, edge=edge, angle=angle, height=height, h=h, excess=excess, w=w,
                           inset=inset, mask_angle=mask_angle, flat_top=flat_top,width=width);
     attachable(anchor,spin, two_d=true, path=path, extent=true) {
@@ -762,7 +771,8 @@ module mask2d_chamfer(edge, angle, inset=0, excess=0.01, mask_angle, flat_top=fa
     }
 }
 
-function mask2d_chamfer(edge, angle, inset=0, excess=0.01, mask_angle, flat_top=false, x, y, h, w, width, height, anchor=CENTER,spin=0) =
+function mask2d_chamfer(edge, angle, inset=0, excess=0.01, mask_angle, _named, flat_top=false, x, y, h, w, width, height, anchor=CENTER,spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 5 are accepted)") :
     let(mask_angle = first_defined([mask_angle, $edge_angle, 90]))
     assert(is_undef(x) || all_positive([x]))
     assert(is_undef(y) || all_positive([y]))
@@ -873,7 +883,8 @@ function mask2d_chamfer(edge, angle, inset=0, excess=0.01, mask_angle, flat_top=
 //   xrot(90)
 //       linear_extrude(height=30, center=true)
 //           mask2d_rabbet(size=[5,10]);
-module mask2d_rabbet(size, mask_angle, excess=0.01, anchor=CTR, spin=0) {
+module mask2d_rabbet(size, mask_angle, excess=0.01, _named, anchor=CTR, spin=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     path = mask2d_rabbet(size=size, mask_angle=mask_angle, excess=excess);
     attachable(anchor,spin, two_d=true, path=path, extent=false) {
         polygon(path);
@@ -883,7 +894,8 @@ module mask2d_rabbet(size, mask_angle, excess=0.01, anchor=CTR, spin=0) {
 
 
 
-function mask2d_rabbet(size, mask_angle, excess=0.01, anchor=CTR, spin=0) =
+function mask2d_rabbet(size, mask_angle, excess=0.01, _named, anchor=CTR, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     let(mask_angle = first_defined([mask_angle, $edge_angle, 90]))
     assert(is_finite(size)||is_vector(size,2))
     assert(is_finite(mask_angle) && mask_angle>0 && mask_angle<180)
@@ -965,7 +977,8 @@ function mask2d_rabbet(size, mask_angle, excess=0.01, anchor=CTR, spin=0) =
 //   xrot(90)
 //       linear_extrude(height=30, center=true)
 //           mask2d_dovetail(width=10,angle=30);
-module mask2d_dovetail(edge, angle, shelf=0, inset=0, mask_angle, excess=0.01, flat_top=true, w,h,width,height, slope, anchor=CENTER, spin=0,x,y) {
+module mask2d_dovetail(edge, angle, shelf=0, inset=0, mask_angle, excess=0.01, _named, flat_top=true, w,h,width,height, slope, anchor=CENTER, spin=0,x,y) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 6 are accepted)");
     path = mask2d_dovetail(w=w,width=width,h=h,height=height, edge=edge, angle=angle, inset=inset, shelf=shelf, excess=excess, slope=slope, flat_top=flat_top, mask_angle=mask_angle,x=x,y=y);
     attachable(anchor,spin, two_d=true, path=path) {
         polygon(path);
@@ -973,7 +986,8 @@ module mask2d_dovetail(edge, angle, shelf=0, inset=0, mask_angle, excess=0.01, f
     }
 }
 
-function mask2d_dovetail(edge, angle, shelf=0, inset=0, mask_angle, excess=0.01, flat_top=true, slope, w,width,h,height, anchor=CENTER, spin=0,x,y) =
+function mask2d_dovetail(edge, angle, shelf=0, inset=0, mask_angle, excess=0.01, _named, flat_top=true, slope, w,width,h,height, anchor=CENTER, spin=0,x,y) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 6 are accepted)") :
     let(mask_angle = first_defined([mask_angle, $edge_angle, 90]))
     assert(num_defined([slope,angle])<=1, "Cannot give both slope and angle")
     assert(is_finite(excess))
@@ -1074,15 +1088,17 @@ function mask2d_dovetail(edge, angle, shelf=0, inset=0, mask_angle, excess=0.01,
 //               "ystep",1, "fillet",5,
 //               "xstep", 1, "ystep", 1,
 //           ]);
-module mask2d_ogee(pattern, excess=0.01, anchor=CENTER,spin=0) {
-    path = mask2d_ogee(pattern, excess=excess);
+module mask2d_ogee(pattern, excess=0.01, _named, anchor=CENTER,spin=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
+    path = mask2d_ogee(pattern=pattern, excess=excess);
     attachable(anchor,spin, two_d=true, path=path) {
         polygon(path);
         children();
     }
 }
 
-function mask2d_ogee(pattern, excess=0.01, anchor=CENTER, spin=0) =
+function mask2d_ogee(pattern, excess=0.01, _named, anchor=CENTER, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_list(pattern))
     assert(len(pattern)>0)
     assert(len(pattern)%2==0,"pattern must be a list of TYPE, VAL pairs.")
@@ -1182,7 +1198,8 @@ function mask2d_ogee(pattern, excess=0.01, anchor=CENTER, spin=0) =
 //   cube([50,60,70],center=true)
 //       face_profile(TOP,r=10)
 //           mask2d_roundover(r=10);
-module face_profile(faces=[], r, d, excess=0.01, convexity=10, axis) {
+module face_profile(faces=[], r, _named, d, excess=0.01, convexity=10, axis) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     faces = is_vector(faces)? [faces] : faces;
     assert(all([for (face=faces) is_vector(face) && sum([for (x=face) x!=0? 1 : 0])==1]), "\nVector in faces doesn't point at a face.");
@@ -1242,7 +1259,8 @@ module face_profile(faces=[], r, d, excess=0.01, convexity=10, axis) {
 //       }
 //   }
 
-module edge_profile(edges=EDGES_ALL, except=[], excess=0.01, convexity=10) {
+module edge_profile(edges=EDGES_ALL, except=[], excess=0.01, _named, convexity=10) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     req_children($children);
     check1 = assert($parent_geom != undef, "\nNo object to attach to!")
              assert(in_list($parent_geom[0],["conoid","prismoid"]), "Parent must be a cyl, cuboid or prismoid");
@@ -1442,10 +1460,11 @@ module edge_profile(edges=EDGES_ALL, except=[], excess=0.01, convexity=10) {
 
 module edge_profile_asym(
     edges=EDGES_ALL, except=[],
-    excess=0.01, convexity=10,
+    _named, excess=0.01, convexity=10,
     flip=false, corner_type="none",
     size=undef
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     function _corner_orientation(pos,pvec) =
         let(
             j = [for (i=[0:2]) if (pvec[i]) i][0],
@@ -1739,7 +1758,8 @@ module edge_profile_asym(
 //       corner_profile(TOP,r=10,axis="X")
 //           mask2d_teardrop(r=10, angle=40);
 //   }
-module corner_profile(corners=CORNERS_ALL, except=[], r, d, axis="Z", convexity=10) {
+module corner_profile(corners=CORNERS_ALL, except=[], _named, r, d, axis="Z", convexity=10) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     assert(in_list(axis,["X","Y","Z"]), "axis must be X, Y, or Z");
     check1 = assert($parent_geom != undef, "\nNo object to attach to!");
     r = max(0.01, get_radius(r=r, d=d, dflt=undef));
@@ -1846,7 +1866,8 @@ module corner_profile(corners=CORNERS_ALL, except=[], r, d, axis="Z", convexity=
 //           #chamfer_edge_mask(l=50, chamfer=10);
 //   }
 function chamfer_edge_mask(l, chamfer=1, excess=0.1, h, length, height, anchor=CENTER, spin=0, orient=UP) = no_function("chamfer_edge_mask");
-module chamfer_edge_mask(l, chamfer=1, excess=0.1, h, length, height, anchor=CENTER, spin=0, orient=UP) {
+module chamfer_edge_mask(l, chamfer=1, excess=0.1, _named, h, length, height, anchor=CENTER, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     l = is_def($edge_length) && !any_defined([l,length,h,height]) ? $edge_length
       : one_defined([l,length,h,height],"l,length,h,height");
     anchors=[named_anchor("corner", CTR, -[1,1],_compute_spin(-[1,1,0], UP))];
@@ -1992,10 +2013,11 @@ module rounding_angled_corner_mask(r, ang=90, d, anchor=CENTER, spin=0, orient=U
 }
 
 function rounding_edge_mask(l, r, ang=90, r1, r2, d, d1, d2, excess=0.1, anchor=CENTER, spin=0, orient=UP, h,height,length) = no_function("rounding_edge_mask");
-module rounding_edge_mask(l, r, ang, r1, r2, excess=0.01, d1, d2,d,length, h, height, anchor=CENTER, spin=0, orient=UP,
+module rounding_edge_mask(l, r, ang, _named, r1, r2, excess=0.01, d1, d2,d,length, h, height, anchor=CENTER, spin=0, orient=UP,
                           rounding,rounding1,rounding2,chamfer,chamfer1,chamfer2,
                          _remove_tag=true)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     ang = first_defined([ang,$edge_angle,90]);
     length = is_def($edge_length) && !any_defined([l,length,h,height]) ? $edge_length
            : one_defined([l,length,h,height],"l,length,h,height");
@@ -2140,8 +2162,9 @@ module rounding_edge_mask(l, r, ang, r1, r2, excess=0.01, d1, d2,d,length, h, he
 //           teardrop_corner_mask(r=10, angle=40);
 //   }
 function teardrop_edge_mask(l, r, angle=45, excess=0.1, ang, d, anchor, spin, orient,h,height,length) = no_function("teardrop_edge_mask");
-module teardrop_edge_mask(l, r, angle=45, excess=0.1, ang, d, anchor=CTR, spin=0, orient=UP,h,height,length)
+module teardrop_edge_mask(l, r, angle=45, excess=0.1, _named, ang, d, anchor=CTR, spin=0, orient=UP,h,height,length)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     l = one_defined([l, h, height, length], "l,h,height,length");
     check = 
       assert(is_num(l) && l>0, "Length of mask must be positive")
@@ -2207,8 +2230,9 @@ module teardrop_edge_mask(l, r, angle=45, excess=0.1, ang, d, anchor=CTR, spin=0
 // Side Effects:
 //   Tags the children with "remove" (and hence sets `$tag`) if no tag is already set.
 function polygon_edge_mask(mask, length, height, l, h, scale=1, anchor="origin", atype="hull", spin=0, orient=UP) = no_function("polygon_edge_mask");
-module polygon_edge_mask(mask, length, height, l, h, scale=1, anchor="origin", atype="hull", spin=0, orient=UP)
+module polygon_edge_mask(mask, length, _named, height, l, h, scale=1, anchor="origin", atype="hull", spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
   dummy = assert(is_path(mask), "mask must be a path")
           assert(in_list(atype, ["hull","intersect"]), "\nAnchor type must be \"hull\" or \"intersect\"");
   length = is_def($edge_length) && !any_defined([l,length,h,height]) ? $edge_length
@@ -2266,7 +2290,8 @@ module polygon_edge_mask(mask, length, height, l, h, scale=1, anchor="origin", a
 //   chamfer_corner_mask(chamfer=20)
 //       show_anchors();
 function chamfer_corner_mask(chamfer=1, anchor=CENTER, spin=0, orient=UP) = no_function("chamfer_corner_mask");
-module chamfer_corner_mask(chamfer=1, anchor=CENTER, spin=0, orient=UP) {
+module chamfer_corner_mask(chamfer=1, _named, anchor=CENTER, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     default_tag("remove") {
         octahedron(chamfer*4, anchor=anchor, spin=spin, orient=orient) children();
     }
@@ -2333,8 +2358,9 @@ module chamfer_corner_mask(chamfer=1, anchor=CENTER, spin=0, orient=UP) {
 //   }
 
 function rounding_corner_mask(r, ang, d, style="octa", excess=0.1, anchor=CENTER, spin=0, orient=UP) = no_function("rounding_corner_mask");
-module rounding_corner_mask(r, ang=90, d, style="octa", excess=0.1, anchor=CENTER, spin=0, orient=UP)
+module rounding_corner_mask(r, ang=90, _named, d, style="octa", excess=0.1, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     r = get_radius(r=r, d=d, dflt=1);
     joint = r/tan(ang/2);
     path = [
@@ -2389,8 +2415,9 @@ module rounding_corner_mask(r, ang=90, d, style="octa", excess=0.1, anchor=CENTE
 //           teardrop_corner_mask(r=10, angle=40);
 //   }
 function teardrop_corner_mask(r, angle=45, excess=0.1, d, anchor, spin, orient) = no_function("teardrop_corner_mask");
-module teardrop_corner_mask(r, angle=45, excess=0.1, d, anchor=CTR, spin=0, orient=UP)
-{  
+module teardrop_corner_mask(r, angle=45, excess=0.1, _named, d, anchor=CTR, spin=0, orient=UP)
+{
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");  
     assert(is_num(angle));
     assert(is_num(excess));
     assert(angle>0 && angle<90);
@@ -2463,8 +2490,9 @@ module teardrop_corner_mask(r, angle=45, excess=0.1, d, anchor=CTR, spin=0, orie
 //      attach([TOP,BOT])
 //         tag("remove")chamfer_cylinder_mask(d=100, chamfer=10);
 function chamfer_cylinder_mask(r, chamfer, d, ang=45, from_end=false, anchor=CENTER, spin=0, orient=UP) = no_function("chamfer_cylinder_mask");
-module chamfer_cylinder_mask(r, chamfer, d, ang=45, from_end=false, anchor=CENTER, spin=0, orient=UP)
+module chamfer_cylinder_mask(r, chamfer, _named, d, ang=45, from_end=false, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     r = get_radius(r=r, d=d, dflt=1);
     dummy = assert(all_nonnegative([chamfer]), "Chamfer must be a nonnegative number");
     ch = from_end? chamfer : opp_ang_to_adj(chamfer,90-ang);
@@ -2520,8 +2548,9 @@ module chamfer_cylinder_mask(r, chamfer, d, ang=45, from_end=false, anchor=CENTE
 //           rounding_cylinder_mask(d=30, rounding=5);
 //   }
 function rounding_cylinder_mask(r, rounding, d, anchor, spin, orient) = no_function("rounding_cylinder_mask");
-module rounding_cylinder_mask(r, rounding, d, anchor=CENTER, spin=0, orient=UP)
+module rounding_cylinder_mask(r, rounding, _named, d, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     r = get_radius(r=r, d=d, dflt=1);
     default_tag("remove") {
         attachable(anchor,spin,orient, r=r+rounding, l=rounding*2) {
@@ -2576,8 +2605,9 @@ module rounding_cylinder_mask(r, rounding, d, anchor=CENTER, spin=0, orient=UP)
 //     up(50) rounding_hole_mask(r=50, rounding=10);
 //   }
 function rounding_hole_mask(r, rounding, excess=0.1, d, anchor=CENTER, spin=0, orient=UP) = no_function("rounding_hole_mask");
-module rounding_hole_mask(r, rounding, excess=0.1, d, anchor=CENTER, spin=0, orient=UP)
+module rounding_hole_mask(r, rounding, excess=0.1, _named, d, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     r = get_radius(r=r, d=d, dflt=1);
     default_tag("remove") {
         attachable(anchor,spin,orient, r=r+rounding, l=2*rounding) {

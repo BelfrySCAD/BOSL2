@@ -402,17 +402,19 @@ __vnf_no_n_mesg=" texture is a VNF so it does not accept n. Set sample rate for 
 //              stroke(zrot(30, p=yscale(0.5, p=circle(d=120))),width=10,closed=true);
 //          }
 //      }
-module skin(profiles, slices, refine=1, method="direct", sampling, caps, closed=false, z, style="min_edge", convexity=10,
+module skin(profiles, slices, _named, refine=1, method="direct", sampling, caps, closed=false, z, style="min_edge", convexity=10,
             anchor="origin",cp="centroid",spin=0, orient=UP, atype="hull")
 {
-    vnf = skin(profiles, slices, refine, method, sampling, caps, closed, z, style=style);
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
+    vnf = skin(profiles=profiles, slices=slices, refine=refine, method=method, sampling=sampling, caps=caps, closed=closed, z=z, style=style);
     vnf_polyhedron(vnf,convexity=convexity,spin=spin,anchor=anchor,orient=orient,atype=atype,cp=cp)
         children();
 }
 
 
-function skin(profiles, slices, refine=1, method="direct", sampling, caps, closed=false, z, style="min_edge",
+function skin(profiles, slices, _named, refine=1, method="direct", sampling, caps, closed=false, z, style="min_edge",
               anchor="origin",cp="centroid",spin=0, orient=UP, atype="hull") =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
   assert(in_list(atype, _ANCHOR_TYPES), "\nAnchor type must be \"hull\" or \"intersect\".")
   assert(is_def(slices),"\nThe slices argument must be specified.")
   assert(is_list(profiles) && len(profiles)>1, "\nMust provide at least two profiles.")
@@ -752,14 +754,15 @@ function skin(profiles, slices, refine=1, method="direct", sampling, caps, close
 
 module linear_sweep(
     region, height, center,
-    twist=0, scale=1, shift=[0,0],
+    _named, twist=0, scale=1, shift=[0,0],
     slices, maxseg, style="default", convexity, caps=true, 
     texture, tex_size=[5,5], tex_reps, tex_counts,
     tex_inset=false, tex_rot=0,
     tex_depth, tex_scale, tex_samples,
     cp, atype="hull", h,l,length,
     anchor, spin=0, orient=UP
-) { 
+) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)"); 
     h = one_defined([h, height,l,length],"h,height,l,length",dflt=1);
     region = force_region(region);
     check = assert(is_region(region),"\nInput is not a region");
@@ -767,7 +770,7 @@ module linear_sweep(
         center == false? "original_base" :
         default(anchor, "original_base");
     vnf_geom = linear_sweep(
-        region, height=h, style=style, caps=caps, 
+        region=region, height=h, style=style, caps=caps, 
         twist=twist, scale=scale, shift=shift,
         texture=texture,
         tex_size=tex_size,
@@ -920,7 +923,7 @@ function _linear_sweep_bounds(region, h, shift, scale, twist, slices) =
 
 function linear_sweep(
     region, height, center,
-    twist=0, scale=1, shift=[0,0],
+    _named, twist=0, scale=1, shift=[0,0],
     slices, maxseg, style="default", caps=true, 
     cp, atype="hull", h,
     texture, tex_size=[5,5], tex_reps, tex_counts,
@@ -928,6 +931,7 @@ function linear_sweep(
     tex_scale, tex_depth, tex_samples, l, length, 
     anchor, spin=0, orient=UP, _return_geom=false
 ) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     assert(num_defined([tex_reps,tex_counts])<2, "\nIn linear_sweep() the 'tex_counts' parameter has been replaced by 'tex_reps'.  You cannot give both.")
     assert(num_defined([tex_scale,tex_depth])<2, "\nIn linear_sweep() the 'tex_scale' parameter has been replaced by 'tex_depth'.  You cannot give both.")
     let(
@@ -1401,7 +1405,7 @@ function _rotate_sweep_anchors(region, angle, start, min_y, h, shift) =
 
 function rotate_sweep(
     shape, angle=360,
-    texture, tex_size=[5,5], tex_counts, tex_reps,
+    _named, texture, tex_size=[5,5], tex_counts, tex_reps,
     tex_inset=false, tex_rot=0,
     tex_scale, tex_depth, tex_samples, tex_aspect, pixel_aspect,
     tex_taper, shift=[0,0], caps, closed,
@@ -1410,6 +1414,7 @@ function rotate_sweep(
     spin=0, orient=UP, start=0,
     _tex_inhibit_y_slicing, tex_extra, _return_geom=false
 ) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_finite(angle) && angle>0 && angle<=360,"\nangle must be a positive number not more than 360")
     assert(is_finite(start), "\nstart must be a finite angle.")
     assert(is_vector(shift,2), "\nshift must be a 2-vector.")
@@ -1463,7 +1468,7 @@ function _force_xplus(data) =
 
 module rotate_sweep(
     shape, angle=360,
-    texture, tex_size=[5,5], tex_counts, tex_reps,
+    _named, texture, tex_size=[5,5], tex_counts, tex_reps,
     tex_inset=false, tex_rot=0,
     tex_scale, tex_depth, tex_samples,
     tex_taper, shift=[0,0],
@@ -1472,7 +1477,8 @@ module rotate_sweep(
     cp="centroid", convexity=10, atype="hull", anchor="origin",
     spin=0, orient=UP, start=0, _tex_inhibit_y_slicing
 ) {
-    result=rotate_sweep(shape,angle,texture=texture,tex_size=tex_size,
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
+    result=rotate_sweep(shape=shape,angle=angle,texture=texture,tex_size=tex_size,
         tex_counts=tex_counts,tex_reps=tex_reps,tex_inset=tex_inset,tex_rot=tex_rot,
         tex_scale=tex_scale,tex_depth=tex_depth,tex_samples=tex_samples,
         tex_taper=tex_taper,shift=shift,style=style,caps=caps,closed=closed,
@@ -1612,13 +1618,14 @@ _lead_in_table = [
 function _ss_polygon_r(N,theta) =
         let( alpha = 360/N )
         cos(alpha/2)/(cos(posmod(theta,alpha)-alpha/2));
-function spiral_sweep(poly, h, r, turns=1, taper, r1, r2, d, d1, d2, internal=false,
+function spiral_sweep(poly, h, r, turns=1, _named, taper, r1, r2, d, d1, d2, internal=false,
                       lead_in_shape,lead_in_shape1, lead_in_shape2,
                       lead_in, lead_in1, lead_in2,
                       lead_in_ang, lead_in_ang1, lead_in_ang2,
                       height,l,length,
                       lead_in_sample = 10,
                       anchor=CENTER, spin=0, orient=UP, profile_map, phase) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     let(h=one_defined([h,height,l,length],"h,height,l,length"), phase=default(phase,0))
     assert(is_finite(phase), "\nphase must be a finite angle.")
     assert(is_undef(profile_map) || is_func(profile_map), "\nprofile_map must be a function.")
@@ -1742,7 +1749,7 @@ function spiral_sweep(poly, h, r, turns=1, taper, r1, r2, d, d1, d2, internal=fa
 
 
 
-module spiral_sweep(poly, h, r, turns=1, taper, r1, r2, d, d1, d2, internal=false,
+module spiral_sweep(poly, h, r, turns=1, _named, taper, r1, r2, d, d1, d2, internal=false,
                     lead_in_shape,lead_in_shape1, lead_in_shape2,
                     lead_in, lead_in1, lead_in2,
                     lead_in_ang, lead_in_ang1, lead_in_ang2,
@@ -1750,6 +1757,7 @@ module spiral_sweep(poly, h, r, turns=1, taper, r1, r2, d, d1, d2, internal=fals
                     lead_in_sample=10,
                     anchor=CENTER, spin=0, orient=UP, profile_map, phase)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     vnf = spiral_sweep(poly=poly, h=h, r=r, turns=turns, r1=r1, r2=r2, d=d, d1=d1, d2=d2, internal=internal,
                        lead_in_shape=lead_in_shape,lead_in_shape1=lead_in_shape1, lead_in_shape2=lead_in_shape2,
                        lead_in=lead_in, lead_in1=lead_in1, lead_in2=lead_in2,
@@ -2300,12 +2308,13 @@ module spiral_sweep(poly, h, r, turns=1, taper, r1, r2, d, d1, d2, internal=fals
 //   path_sweep(circle(r=5), arc(r=15, angle=[180,330]),caps=[true, -3]);
 
 
-module path_sweep(shape, path, method="incremental", normal, closed, twist=0, twist_by_length=true, scale=1, scale_by_length=true,
+module path_sweep(shape, path, method="incremental", _named, normal, closed, twist=0, twist_by_length=true, scale=1, scale_by_length=true,
                   symmetry=1, last_normal, tangent, uniform=true, relaxed=false, caps, style="min_edge", convexity=10,
                   anchor="origin",cp="centroid",spin=0, orient=UP, atype="hull",profiles=false,width=1,
                   texture, tex_reps, tex_size, tex_samples, tex_inset=false, tex_rot=0, 
                   tex_depth=1, tex_extra, tex_skip)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     closed=default(closed,is_1region(path));
     path=force_path(path);
     dummy = assert(is_region(shape) || is_path(shape,2), "\nshape must be a 2D path or region.")
@@ -2313,8 +2322,8 @@ module path_sweep(shape, path, method="incremental", normal, closed, twist=0, tw
     caps = !closed ? caps
          : assert(is_undef(caps) || caps==false || caps==[false,false], "Cannot specify caps when closed=true")
            false; 
-    trans_scale = path_sweep(shape, path, method, normal, closed, twist, twist_by_length, scale, scale_by_length,
-                            symmetry, last_normal, tangent, uniform, relaxed, caps, style, transforms=true,_return_scales=true);
+    trans_scale = path_sweep(shape=shape, path=path, method=method, normal=normal, closed=closed, twist=twist, twist_by_length=twist_by_length, scale=scale, scale_by_length=scale_by_length,
+                            symmetry=symmetry, last_normal=last_normal, tangent=tangent, uniform=uniform, relaxed=relaxed, caps=caps, style=style, transforms=true,_return_scales=true);
     transforms = trans_scale[0];
     scales = trans_scale[1];
     firstscale = is_num(scales[0]) ? 1/scales[0] : [1/scales[0].x, 1/scales[0].y];
@@ -2358,11 +2367,12 @@ module path_sweep(shape, path, method="incremental", normal, closed, twist=0, tw
 }
 
 
-function path_sweep(shape, path, method="incremental", normal, closed, twist=0, twist_by_length=true, scale=1, scale_by_length=true, 
+function path_sweep(shape, path, method="incremental", _named, normal, closed, twist=0, twist_by_length=true, scale=1, scale_by_length=true, 
                     symmetry=1, last_normal, tangent, uniform=true, relaxed=false, caps, style="min_edge", transforms=false,
                     texture, tex_reps, tex_size, tex_samples, tex_inset=false, tex_rot=0, 
                     tex_depth=1, tex_extra, tex_skip,
                     anchor="origin",cp="centroid",spin=0, orient=UP, atype="hull",_return_scales=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
   is_1region(path) ? path_sweep(shape=shape,path=path[0], method=method, normal=normal, closed=default(closed,true), 
                                 twist=twist, scale=scale, scale_by_length=scale_by_length, twist_by_length=twist_by_length, symmetry=symmetry, last_normal=last_normal,
                                 tangent=tangent, uniform=uniform, relaxed=relaxed, caps=caps, style=style, transforms=transforms,
@@ -2594,7 +2604,8 @@ function path_sweep(shape, path, method="incremental", normal, closed, twist=0, 
 //   path_sweep2d(circle(r=3.25, $fn=32), select(ellipse,floor(L*.7),ceil(L*.3)),closed=false);
 
 function path_sweep2d(shape, path, closed=false, caps, quality=1, style="min_edge",
-                      anchor="origin",cp="centroid",spin=0, orient=UP, atype="hull") =
+                      _named, anchor="origin",cp="centroid",spin=0, orient=UP, atype="hull") =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 6 are accepted)") :
    let(
         caps = is_def(caps) ? caps
              : closed ? false : true,
@@ -2628,10 +2639,11 @@ function path_sweep2d(shape, path, closed=false, caps, quality=1, style="min_edg
    reorient(anchor,spin,orient,vnf=vnf,p=vnf,extent=atype=="hull",cp=cp);
 
 
-module path_sweep2d(shape, path, closed=false, caps, quality=1, style="min_edge", convexity=10,
+module path_sweep2d(shape, path, closed=false, caps, quality=1, style="min_edge", _named, convexity=10,
                     anchor="origin", cp="centroid", spin=0, orient=UP, atype="hull")
 {
-   vnf = path_sweep2d(shape, path, closed, caps, quality, style);
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 6 are accepted)");
+   vnf = path_sweep2d(shape=shape, path=path, closed=closed, caps=caps, quality=quality, style=style);
    vnf_polyhedron(vnf,convexity=convexity,anchor=anchor, spin=spin, orient=orient, atype=atype, cp=cp)
         children();
 }
@@ -2771,9 +2783,10 @@ function _ofs_face_edge(face,firstlen,second=false) =
 
 
 function sweep(shape, transforms, closed=false, caps, style="min_edge",
-               anchor="origin", cp="centroid", spin=0, orient=UP, atype="hull",
+               _named, anchor="origin", cp="centroid", spin=0, orient=UP, atype="hull",
                texture, tex_reps, tex_size, tex_samples, tex_inset=false, tex_rot=0, 
                tex_depth=1, tex_extra, tex_skip, _closed_for_normals=false, normals) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 5 are accepted)") :
     assert(is_consistent(transforms, ident(4)), "\nInput transforms must be a list of numeric 4×4 matrices in sweep.")
     assert(in_list(atype,_ANCHOR_TYPES), "\nAnchor type must be \"hull\" or \"intersect\".")
     assert(is_path(shape,2) || is_region(shape), "\nInput shape must be a 2d path or a region.")
@@ -2803,7 +2816,7 @@ function sweep(shape, transforms, closed=false, caps, style="min_edge",
             vnfs = [
                 for (rgn=regions) each [
                     for (path=rgn)
-                        sweep(path, transforms, closed=closed, caps=false, style=style),
+                        sweep(shape=path, transforms=transforms, closed=closed, caps=false, style=style),
                     if (flatcaps[0]) vnf_from_region(rgn, transform=transforms[0], reverse=true, triangulate=true),  // triangulation needed?
                     if (flatcaps[1]) vnf_from_region(rgn, transform=last(transforms), triangulate=true),
                 ],
@@ -2839,18 +2852,19 @@ function sweep(shape, transforms, closed=false, caps, style="min_edge",
     reorient(anchor,spin,orient,vnf=result,p=result,extent=atype=="hull",cp=cp);
 
 
-module sweep(shape, transforms, closed=false, caps, style="min_edge", convexity=10,
+module sweep(shape, transforms, closed=false, caps, style="min_edge", _named, convexity=10,
              anchor="origin",cp="centroid",spin=0, orient=UP, atype="hull",
              texture, tex_reps, tex_size, tex_samples, tex_inset=false, tex_rot=0, 
              tex_depth=1, tex_extra, tex_skip, normals)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 5 are accepted)");
     $sweep_transforms=transforms;
     $sweep_shape=shape;
     $sweep_closed=closed;
     $sweep_path=undef;
     $sweep_scales=undef;
     $sweep_twist=undef;
-    vnf = sweep(shape, transforms, closed, caps, style,
+    vnf = sweep(shape=shape, transforms=transforms, closed=closed, caps=caps, style=style,
                 texture=texture, tex_reps=tex_reps, tex_size=tex_size, tex_samples=tex_samples,
                 tex_inset=tex_inset, tex_rot=tex_rot, tex_depth=tex_depth, tex_extra=tex_extra, tex_skip=tex_skip, normals=normals);
     vnf_polyhedron(vnf, convexity=convexity, anchor=anchor, spin=spin, orient=orient, atype=atype, cp=cp)
@@ -2960,8 +2974,9 @@ module sweep(shape, transforms, closed=false, caps, style="min_edge", convexity=
 //           color_this("red")cuboid([5,5,5]);
 //   }
 
-module sweep_attach(parent, child, frac, idx, pathlen, spin=0, overlap=0, atype="hull", cp="centroid")
+module sweep_attach(parent, child, frac, _named, idx, pathlen, spin=0, overlap=0, atype="hull", cp="centroid")
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     $attach_to=child;
     req_children($children);
     dummy=assert(is_def($sweep_transforms), "\nsweep_attach() must be used as a child of sweep() or path_sweep().")
@@ -3272,7 +3287,8 @@ function _smooth(data,len,closed=false,angle=false) =
 //                   beltprofile)
 //          ];
 //   skin(belt,slices=0,closed=true);
-function rot_resample(rotlist,n,twist,scale,smoothlen=1,long=false,turns=0,closed=false,method="length") =
+function rot_resample(rotlist,n,_named, twist,scale,smoothlen=1,long=false,turns=0,closed=false,method="length") =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_int(smoothlen) && smoothlen>0 && smoothlen%2==1, "\nsmoothlen must be a positive odd integer.")
     assert(method=="length" || method=="count")
     let(tcount = len(rotlist) + (closed?0:-1))
@@ -4086,7 +4102,8 @@ function _tex_fn_default() = 16;
 
 
 
-function texture(tex, n, border, gap, roughness, inset) =
+function texture(tex, _named, n, border, gap, roughness, inset) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(num_defined([border,inset])<2, "In texture() the 'inset' parameter has been replaced by 'border'.  You cannot give both parameters.")
     let(
         border = is_def(inset)?echo("In texture() the argument 'inset' has been deprecated and will be removed.  Use 'border' instead")

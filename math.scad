@@ -1247,7 +1247,7 @@ function spherical_random_points(n=1, radius=1, seed) =
 // Topics: Random, Polygon
 // See Also: random_points(), spherical_random_points()
 // Usage:
-//    points = random_polygon([n], [size], [angle_sep], [seed]);
+//    points = random_polygon([n], [size], [angle_sep=], [seed=]);
 // Description:
 //   Generate the `n` vertices of a random clockwise star-shaped 2d polygon 
 //   inside a circle centered at the origin with radius `size`.
@@ -1272,7 +1272,8 @@ function spherical_random_points(n=1, radius=1, seed) =
 //   polygon(random_polygon(17, [10,20], seed=888));
 // Example(2D): A 17-sided polygon with vertices between radii 0.1 and 20.
 //   polygon(random_polygon(17, [0.1,20], seed=888));
-function random_polygon(n=3,size=1, angle_sep=0.2, seed) =
+function random_polygon(n=3,size=1, _named, angle_sep=0.2, seed) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert( is_int(n) && n>2, "\nPolygon vertex count must be an integer larger than 2.")
     assert(all_positive(size) && (is_vector(size,2) || is_num(size)), "\nsize must be a positive value or list of two positive values.")
     assert(is_finite(angle_sep) && angle_sep>=0 && angle_sep<=1, "\nangle_sep must be a number in [0,1]")

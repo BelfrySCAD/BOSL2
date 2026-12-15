@@ -49,8 +49,9 @@ _BOSL2_STRUCTS = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) || !BOS
 //   // answer: 42
 //   // 2: two
 //   // quote: What a nice day
-function struct_set(struct, key, value, grow=true) =
-  is_def(value) ? struct_set(struct,[key,value],grow=grow)
+function struct_set(struct, key, value, _named, grow=true) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
+  is_def(value) ? struct_set(struct=struct,key=[key,value],grow=grow)
   :
   assert(is_list(key) && len(key)%2==0, "[key,value] pair list is not a list or has an odd length")
   let(

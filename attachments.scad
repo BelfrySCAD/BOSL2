@@ -741,8 +741,9 @@ module orient(anchor, spin) {
 //     align(TOP+BACK,[RIGHT,CTR,LEFT],overlap=2)
 //       color("lightblue")cuboid(4);
 
-module align(anchor,align=CENTER,inside=false,inset=0,shiftout=0,overlap)
+module align(anchor,align=CENTER,_named, inside=false,inset=0,shiftout=0,overlap)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     overlap = (inside?-1:1)*((overlap!=undef)? overlap : $overlap);
     dummy1=assert($parent_geom != undef, "\nNo object to align to.")
@@ -987,8 +988,9 @@ function _make_anchor_legal(anchor,geom) =
 //       wavy_edge(length=25.1,cycles=1.4,r=4,steps=24,n=15); 
 
 
-module attach(parent, child, overlap, align, spin=0, norot, inset=0, shiftout=0, inside=false, from, to)
+module attach(parent, child, _named, overlap, align, spin=0, norot, inset=0, shiftout=0, inside=false, from, to)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     dummy3=
       assert(num_defined([to,child])<2, "\nCannot combine deprecated 'to' argument with 'child' parameter.")
       assert(num_defined([from,parent])<2, "\nCannot combine deprecated 'from' argument with 'parent' parameter.")
@@ -1015,7 +1017,7 @@ module attach(parent, child, overlap, align, spin=0, norot, inset=0, shiftout=0,
     basegeom = $parent_geom[0]=="conoid" ? attach_geom(r=2,h=2,axis=$parent_geom[5])
              : $parent_geom[0]=="prismoid" ? attach_geom(size=[2,2,2],axis=$parent_geom[4])
              : attach_geom(size=[2,2,2]);
-    childgeom = attach_geom([2,2,2]);
+    childgeom = attach_geom(size=[2,2,2]);
     child_abstract_anchor = is_vector(child) && !two_d ? _find_anchor(_make_anchor_legal(child,childgeom), childgeom) : undef;
     overlap = (overlap!=undef)? overlap : $overlap;
     parent = first_defined([parent,from]);
@@ -2472,7 +2474,7 @@ module show_int(tags)
 
 module attachable(
     anchor, spin, orient,
-    size, size2, shift,
+    _named, size, size2, shift,
     r,r1,r2, d,d1,d2, l,h,
     vnf, path, region, scale,
     extent=true,
@@ -2485,6 +2487,7 @@ module attachable(
     parts=[],
     expose_tags=false, keep_color=false, no_children=false
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     dummy1 =
         assert(is_bool(no_children))
         assert(!no_children && $children==2 || no_children && $children==1,
@@ -2657,7 +2660,7 @@ function _is_geometry(entry) = is_list(entry) && is_string(entry[0]);
 //   p = The VNF, path, or point to transform.
 function reorient(
     anchor, spin, orient,
-    size, size2, shift,
+    _named, size, size2, shift,
     r,r1,r2, d,d1,d2, l,h,
     vnf, path, region,
     extent=true,
@@ -2668,7 +2671,8 @@ function reorient(
     axis=UP, override, 
     geom,
     p=undef
-) = 
+) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") : 
     assert(is_undef(anchor) || is_vector(anchor) || is_string(anchor), str("\nInvalid anchor: ",anchor))
     assert(is_undef(spin) || is_finite(spin), str("\nInvalid spin: ",spin))
     assert(is_undef(orient) || is_vector(orient,3), str("\nInvalid orient: ",orient))
@@ -2716,7 +2720,8 @@ function reorient(
 //   info = structure listing info to be propagated to the attached child, e.g. "edge_anchor"
 //   rot = A 4×4 rotations matrix, which may include a translation
 //   flip = If true, flip the anchor the opposite direction.  Default: false
-function named_anchor(name, pos, orient, spin, rot, flip, info) =
+function named_anchor(name, pos, orient, spin, _named, rot, flip, info) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
   assert(is_vector(orient) || is_undef(orient), "\norient must be a vector")
   assert(num_defined([orient,spin])==0 || num_defined([rot,flip])==0, "\nCannot mix orient or spin with rot or flip.")
   assert(num_defined([pos,rot])>0, "\nMust give pos or rot")
@@ -2783,8 +2788,9 @@ function _change_anchors(geom) =
 
 
 
-module change_anchors(named=undef, alias=undef, remove=undef)
+module change_anchors(named=undef, _named, alias=undef, remove=undef)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
   $change_anchors = [named, alias, remove];
   children();
 }  
@@ -2912,7 +2918,7 @@ module change_anchors(named=undef, alias=undef, remove=undef)
 
 
 function attach_geom(
-    size, size2,
+    _named, size, size2,
     shift, scale, twist,
     r,r1,r2, d,d1,d2, l,h,
     vnf, region,
@@ -2923,6 +2929,7 @@ function attach_geom(
     two_d=false,
     axis=UP, override
 ) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 0 are accepted)") :
     assert(is_bool(extent))
     assert(is_vector(cp) || is_string(cp))
     assert(is_vector(offset))
@@ -3075,7 +3082,8 @@ function attach_geom(
 //       attach_part("cube",-1) attach(TOP,TOP) cyl(d1=9,d2=4,h=5);
 //  }   
 
-function define_part(name, geom, inside=false, T=IDENT) =
+function define_part(name, geom, _named, inside=false, T=IDENT) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
   let(
        geom_n = _is_geometry(geom) ? 1 : assert(is_list(geom), "\ngeom is invalid") len(geom),
        T_n = is_matrix(T) ? 1
@@ -3947,7 +3955,8 @@ function _standard_anchors(two_d=false) = [
 //   show_labels = If true, show custom anchor labels. Default: true
 // Example(FlatSpin,VPD=333):
 //   cube(50, center=true) show_anchors();
-module show_anchors(s=10, std=true, custom=true, show_labels=true) {
+module show_anchors(s=10, _named, std=true, custom=true, show_labels=true) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     check = assert($parent_geom != undef);
     two_d = _attach_geom_2d($parent_geom);
     if (std) {
@@ -4013,7 +4022,8 @@ module show_anchors(s=10, std=true, custom=true, show_labels=true) {
 //   orient = Vector to rotate top toward, after spin.  See [orient](attachments.scad#subsection-orient).  Default: `UP`
 // Example:
 //   anchor_arrow(s=20);
-module anchor_arrow(s=10, color=[0.333,0.333,1], flag=true, $tag="anchor-arrow", $fn=12, anchor=BOT, spin=0, orient=UP) {
+module anchor_arrow(s=10, color=[0.333,0.333,1], flag=true, _named, $tag="anchor-arrow", $fn=12, anchor=BOT, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     attachable(anchor,spin,orient, r=s/6, l=s) {
         down(s/2)
         recolor("gray") spheroid(d=s/6) {
@@ -4686,7 +4696,7 @@ function _canonical_edge(edge) =
 /// The fourth description field stores anchor, spin, orient, size, and inside-part state.
 function parent() =
     let(
-        geom = default($parent_geom, attach_geom([0,0,0])),
+        geom = default($parent_geom, attach_geom(size=[0,0,0])),
         state = is_undef($parent_geom) ? [CENTER,0,UP,[0,0,0],false]
               : [$parent_anchor, $parent_spin, $parent_orient, $parent_size, $anchor_inside]
     )
@@ -4778,7 +4788,7 @@ module restore(desc)
 {
     req_children($children);
     desc = is_undef(desc)
-         ? [IDENT, attach_geom([0,0,0]), undef, [CENTER,0,UP,[0,0,0],false]]
+         ? [IDENT, attach_geom(size=[0,0,0]), undef, [CENTER,0,UP,[0,0,0],false]]
          : desc;
     check=assert(is_description(desc), "\nInvalid description.");
     T = linear_solve($transform, desc[0]);
@@ -4820,7 +4830,8 @@ module restore(desc)
 //    attach(FWD,BOT) cuboid([3,3,7])
 //    attach(TOP+BACK+RIGHT, BOT)
 //    stroke([[0,0,0], desc_point(desc,anchor=TOP+FWD+RIGHT)],width=.5,color="red");
-function desc_point(desc, p, anchor) =
+function desc_point(desc, p, _named, anchor) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     is_undef(desc) ?
        assert(is_undef(anchor), "\nCannot give 'anchor' withot 'desc'.")
        let(
@@ -4863,7 +4874,8 @@ function desc_point(desc, p, anchor) =
 //   prismoid(20,10,h=15) let(pris=parent())
 //      attach(RIGHT,BOT) cuboid([4,4,15])
 //      position(TOP) cyl(d=2,h=15,orient=desc_dir(pris,anchor=FWD),anchor=LEFT);
-function desc_dir(desc, dir, anchor) =
+function desc_dir(desc, dir, _named, anchor) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     is_undef(desc) ?
        assert(is_undef(anchor), "\nCannot give 'anchor' without 'desc'.")
        let(

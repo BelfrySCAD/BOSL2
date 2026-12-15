@@ -168,10 +168,11 @@ _BOSL2_PARTITIONS = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) || !
 //   half_of(BACK,pattern="jigsaw 20x8",repeat=3,show_frameref=true,s=200)
 //       cuboid([80,50,15]);
 
-module half_of(v=UP, cp, s=100, planar=false, pattern, pattern_size, pattern_width,
+module half_of(v=UP, cp, s=100, _named, planar=false, pattern, pattern_size, pattern_width,
                repeat, cut_width, cut_angle=0, flip=false, spread, offset=0,
                show_frameref=false, convexity=10)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     req_children($children);
     assert(is_bool(planar) && is_bool(show_frameref));
     assert(is_finite(s) && s>0, "\ns must be positive.");
@@ -206,8 +207,9 @@ module half_of(v=UP, cp, s=100, planar=false, pattern, pattern_size, pattern_wid
           frame_ref(s/10);
 }
 
-function half_of(p, v=UP, cp, pattern, pattern_size, pattern_width, repeat,
+function half_of(p, v=UP, cp, _named, pattern, pattern_size, pattern_width, repeat,
                  cut_width, cut_angle=0, flip=false, spread, offset=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     assert(_half_validate(flip,spread,offset,cut_angle))
     assert(cut_angle==0, "\ncut_angle is only supported for 3D modules.")
     let(seam=_ptn_prepare(default(pattern,[]),pattern_size,pattern_width,repeat,cut_width))
@@ -469,10 +471,11 @@ function _half_translate(p, v, vnf) =
 // Example(3D): Using `cut_angle` to rotate the cutting mask about the cut normal.
 //   left_half(pattern="jigsaw 3x 60x12",cut_angle=45,s=300)
 //       cuboid([60,140,40]);
-module left_half(s=100, x=0, planar=false, pattern, pattern_size, pattern_width,
+module left_half(s=100, x=0, _named, planar=false, pattern, pattern_size, pattern_width,
                    repeat, cut_width, cut_angle=0, flip=false, spread, offset=0,
                    show_frameref=false, convexity=10)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     half_of(v=LEFT,cp=[x,0,0],s=s,planar=planar,
             pattern=pattern, pattern_size=pattern_size, pattern_width=pattern_width,
@@ -481,8 +484,9 @@ module left_half(s=100, x=0, planar=false, pattern, pattern_size, pattern_width,
             show_frameref=show_frameref,convexity=convexity) children();
 }
 
-function left_half(p, x=0, pattern, pattern_size, pattern_width,
+function left_half(p, x=0, _named, pattern, pattern_size, pattern_width,
                      repeat, cut_width, cut_angle=0, flip=false, spread, offset=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     half_of(p,v=LEFT,cp=[x,0,0],
             pattern=pattern, pattern_size=pattern_size, pattern_width=pattern_width,
             repeat=repeat, cut_width=cut_width, cut_angle=cut_angle,
@@ -634,10 +638,11 @@ function left_half(p, x=0, pattern, pattern_size, pattern_width,
 // Example(3D): Using `cut_angle` to rotate the cutting mask about the cut normal.
 //   right_half(pattern="jigsaw 3x 60x12",cut_angle=30,s=300)
 //       cuboid([60,140,40]);
-module right_half(s=100, x=0, planar=false, pattern, pattern_size, pattern_width,
+module right_half(s=100, x=0, _named, planar=false, pattern, pattern_size, pattern_width,
                    repeat, cut_width, cut_angle=0, flip=false, spread, offset=0,
                    show_frameref=false, convexity=10)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     half_of(v=RIGHT,cp=[x,0,0],s=s,planar=planar,
             pattern=pattern, pattern_size=pattern_size, pattern_width=pattern_width,
@@ -646,8 +651,9 @@ module right_half(s=100, x=0, planar=false, pattern, pattern_size, pattern_width
             show_frameref=show_frameref,convexity=convexity) children();
 }
 
-function right_half(p, x=0, pattern, pattern_size, pattern_width,
+function right_half(p, x=0, _named, pattern, pattern_size, pattern_width,
                      repeat, cut_width, cut_angle=0, flip=false, spread, offset=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     half_of(p,v=RIGHT,cp=[x,0,0],
             pattern=pattern, pattern_size=pattern_size, pattern_width=pattern_width,
             repeat=repeat, cut_width=cut_width, cut_angle=cut_angle,
@@ -799,10 +805,11 @@ function right_half(p, x=0, pattern, pattern_size, pattern_width,
 // Example(3D): Using `cut_angle` to rotate the cutting mask about the cut normal.
 //   front_half(pattern="jigsaw 3x 60x12",cut_angle=45,s=300)
 //       cuboid([140,60,40]);
-module front_half(s=100, y=0, planar=false, pattern, pattern_size, pattern_width,
+module front_half(s=100, y=0, _named, planar=false, pattern, pattern_size, pattern_width,
                    repeat, cut_width, cut_angle=0, flip=false, spread, offset=0,
                    show_frameref=false, convexity=10)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     half_of(v=FWD,cp=[0,y,0],s=s,planar=planar,
             pattern=pattern, pattern_size=pattern_size, pattern_width=pattern_width,
@@ -811,8 +818,9 @@ module front_half(s=100, y=0, planar=false, pattern, pattern_size, pattern_width
             show_frameref=show_frameref,convexity=convexity) children();
 }
 
-function front_half(p, y=0, pattern, pattern_size, pattern_width,
+function front_half(p, y=0, _named, pattern, pattern_size, pattern_width,
                      repeat, cut_width, cut_angle=0, flip=false, spread, offset=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     half_of(p,v=FWD,cp=[0,y,0],
             pattern=pattern, pattern_size=pattern_size, pattern_width=pattern_width,
             repeat=repeat, cut_width=cut_width, cut_angle=cut_angle,
@@ -964,10 +972,11 @@ function front_half(p, y=0, pattern, pattern_size, pattern_width,
 // Example(3D): Using `cut_angle` to rotate the cutting mask about the cut normal.
 //   back_half(pattern="jigsaw 3x 60x12",cut_angle=60,s=300)
 //       cuboid([140,60,40]);
-module back_half(s=100, y=0, planar=false, pattern, pattern_size, pattern_width,
+module back_half(s=100, y=0, _named, planar=false, pattern, pattern_size, pattern_width,
                    repeat, cut_width, cut_angle=0, flip=false, spread, offset=0,
                    show_frameref=false, convexity=10)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     half_of(v=BACK,cp=[0,y,0],s=s,planar=planar,
             pattern=pattern, pattern_size=pattern_size, pattern_width=pattern_width,
@@ -976,8 +985,9 @@ module back_half(s=100, y=0, planar=false, pattern, pattern_size, pattern_width,
             show_frameref=show_frameref,convexity=convexity) children();
 }
 
-function back_half(p, y=0, pattern, pattern_size, pattern_width,
+function back_half(p, y=0, _named, pattern, pattern_size, pattern_width,
                      repeat, cut_width, cut_angle=0, flip=false, spread, offset=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     half_of(p,v=BACK,cp=[0,y,0],
             pattern=pattern, pattern_size=pattern_size, pattern_width=pattern_width,
             repeat=repeat, cut_width=cut_width, cut_angle=cut_angle,
@@ -1130,10 +1140,11 @@ function back_half(p, y=0, pattern, pattern_size, pattern_width,
 // Example(3D): Using `cut_angle` to rotate the cutting mask about the cut normal.
 //   bottom_half(pattern="jigsaw 3x 60x12",cut_angle=30,s=300)
 //       cuboid([140,60,40]);
-module bottom_half(s=100, z=0, planar=false, pattern, pattern_size, pattern_width,
+module bottom_half(s=100, z=0, _named, planar=false, pattern, pattern_size, pattern_width,
                    repeat, cut_width, cut_angle=0, flip=false, spread, offset=0,
                    show_frameref=false, convexity=10)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     half_of(v=(planar ? FWD : DOWN),cp=(planar ? [0,z,0] : [0,0,z]),s=s,planar=planar,
             pattern=pattern, pattern_size=pattern_size, pattern_width=pattern_width,
@@ -1142,8 +1153,9 @@ module bottom_half(s=100, z=0, planar=false, pattern, pattern_size, pattern_widt
             show_frameref=show_frameref,convexity=convexity) children();
 }
 
-function bottom_half(p, z=0, planar=false, pattern, pattern_size, pattern_width,
+function bottom_half(p, z=0, _named, planar=false, pattern, pattern_size, pattern_width,
                      repeat, cut_width, cut_angle=0, flip=false, spread, offset=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_bool(planar))
     half_of(p,v=(planar ? FWD : DOWN),cp=(planar ? [0,z,0] : [0,0,z]),
             pattern=pattern, pattern_size=pattern_size, pattern_width=pattern_width,
@@ -1297,10 +1309,11 @@ function bottom_half(p, z=0, planar=false, pattern, pattern_size, pattern_width,
 // Example(3D): Using `cut_angle` to rotate the cutting mask about the cut normal.
 //   top_half(pattern="jigsaw 3x 60x12",cut_angle=45,s=300)
 //       cuboid([140,60,40]);
-module top_half(s=100, z=0, planar=false, pattern, pattern_size, pattern_width,
+module top_half(s=100, z=0, _named, planar=false, pattern, pattern_size, pattern_width,
                    repeat, cut_width, cut_angle=0, flip=false, spread, offset=0,
                    show_frameref=false, convexity=10)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     half_of(v=(planar ? BACK : UP),cp=(planar ? [0,z,0] : [0,0,z]),s=s,planar=planar,
             pattern=pattern, pattern_size=pattern_size, pattern_width=pattern_width,
@@ -1309,8 +1322,9 @@ module top_half(s=100, z=0, planar=false, pattern, pattern_size, pattern_width,
             show_frameref=show_frameref,convexity=convexity) children();
 }
 
-function top_half(p, z=0, planar=false, pattern, pattern_size, pattern_width,
+function top_half(p, z=0, _named, planar=false, pattern, pattern_size, pattern_width,
                      repeat, cut_width, cut_angle=0, flip=false, spread, offset=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_bool(planar))
     half_of(p,v=(planar ? BACK : UP),cp=(planar ? [0,z,0] : [0,0,z]),
             pattern=pattern, pattern_size=pattern_size, pattern_width=pattern_width,
@@ -1436,10 +1450,11 @@ function top_half(p, z=0, planar=false, pattern, pattern_size, pattern_width,
 //     rect([80,50])
 //        half_mask(100,planar=true,pattern="sinewave 20x6",cut_width=75,
 //                  offset=-0.15,$fn=32);
-module half_mask(size=100, planar=false, pattern, pattern_size, pattern_width,
+module half_mask(size=100, _named, planar=false, pattern, pattern_size, pattern_width,
                  repeat, cut_width, flip=false, offset=0,
                  anchor=CENTER, spin=0, orient=UP, convexity=10)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     dims = assert(is_bool(planar), "\nplanar must be a boolean.")
         let(d = is_num(size) ? (planar ? [size,size] : [size,size,size]) : size)
         assert(is_vector(d,planar ? 2 : 3) && min(d)>0,
@@ -1738,8 +1753,9 @@ module half_mask(size=100, planar=false, pattern, pattern_size, pattern_width,
 //   middle=partition_path("jigsaw 20x8",repeat=3);
 //   partition_path([20,middle,5],width=1.5);
 
-function partition_path(pattern, pattern_size, pattern_width, repeat, cut_width,
+function partition_path(pattern, _named, pattern_size, pattern_width, repeat, cut_width,
                         length, l, path, y, seglen=25, segwidth=25) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(is_undef(length) || is_undef(l), "\nDo not combine length and l.")
     let(total=default(length,l))
     assert(is_undef(total) || (is_finite(total) && total>0), "\nlength/l must be positive.")
@@ -1752,12 +1768,13 @@ function partition_path(pattern, pattern_size, pattern_width, repeat, cut_width,
         mapped=is_undef(path) || extended==[] ? extended : _ptn_path_redirect(path,extended)
     ) _ptn_close(mapped,y);
 
-module partition_path(pattern, pattern_size, pattern_width, repeat, cut_width,
+module partition_path(pattern, _named, pattern_size, pattern_width, repeat, cut_width,
                       length, l, path, y, width=1, seglen=25, segwidth=25)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     assert($children==0, "\npartition_path() does not accept children.");
     assert(!is_undef(y) || (is_finite(width) && width>0), "\nStroke width must be positive.");
-    seam=partition_path(pattern,pattern_size=pattern_size,pattern_width=pattern_width,
+    seam=partition_path(pattern=pattern,pattern_size=pattern_size,pattern_width=pattern_width,
                         repeat=repeat,cut_width=cut_width,length=length,l=l,
                         path=path,y=y,seglen=seglen,segwidth=segwidth);
     if(seam!=[]) {

@@ -724,7 +724,8 @@ function get_anchor(anchor,center,uncentered=BOT,dflt=CENTER) =
 //   // get_radius(d1=7, d2=8, d=6, dflt=1);  // Error: conflicting specific diameters.
 //   r = get_radius(d1=undef, d2=8, d=6, dflt=1);    // Returns: 4
 //   r = get_radius(r1=8, d=6, dflt=1);              // Returns: 8
-function get_radius(r1, r2, r, d1, d2, d, dflt) = 
+function get_radius(_named, r1, r2, r, d1, d2, d, dflt) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 0 are accepted)") : 
     assert(num_defined([r1,d1,r2,d2])<2, "Conflicting or redundant radius/diameter arguments given.")
     assert(num_defined([r,d])<2, "Conflicting or redundant radius/diameter arguments given.")
     let(

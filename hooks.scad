@@ -127,10 +127,11 @@ _BOSL2_HOOKS = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) || !BOSL2
 function ring_hook(base_size, hole_z, or, ir, od, id, wall, hole="circle",
             rounding=0, fillet=0, hole_rounding=0, outside_segments,
             anchor=BOTTOM, spin=0, orient=UP) = no_function("ring_hook");
-module ring_hook(base_size, hole_z, or, ir, od, id, wall, hole="circle",
+module ring_hook(base_size, hole_z, or, _named, ir, od, id, wall, hole="circle",
             rounding=0, fillet=0, hole_rounding=0, outside_segments,
             anchor=BOTTOM, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     or_tmp = get_radius(r=or, d=od);
     ir_tmp = get_radius(r=ir, d=id);
     dummy = assert(is_path(hole) || num_defined([ir_tmp, or_tmp, wall])==2,

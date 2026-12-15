@@ -46,8 +46,9 @@ _BOSL2_NEMA_STEPPERS = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) |
 //   nema_stepper_motor(size=17, h=40, shaft_len=30);
 //   nema_stepper_motor(size=23, h=50, shaft_len=40);
 //   nema_stepper_motor(size=23, h=50, shaft_len=40, details=false);
-module nema_stepper_motor(size=17, h=24, shaft_len=20, details=true, atype="body", anchor=TOP, spin=0, orient=UP)
+module nema_stepper_motor(size=17, h=24, shaft_len=20, _named, details=true, atype="body", anchor=TOP, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     info = nema_motor_info(size);
     motor_width   = info[0];
     plinth_height = info[1];
@@ -146,8 +147,9 @@ module nema_stepper_motor(size=17, h=24, shaft_len=20, details=true, atype="body
 //   nema_mount_mask(size=14, depth=5, l=5);
 //   nema_mount_mask(size=17, depth=5, l=5);
 //   nema_mount_mask(size=17, depth=5, l=0);
-module nema_mount_mask(size, depth=5, l=5, atype="full", anchor=CENTER, spin=0, orient=UP)
+module nema_mount_mask(size, depth=5, l=5, _named, atype="full", anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     slop = get_slop();
     info = nema_motor_info(size);
     motor_width   = info[0];

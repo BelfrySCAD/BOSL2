@@ -544,7 +544,7 @@ function screw(spec, head, drive, thread, drive_size,
              blunt_start,blunt_start1, blunt_start2,
              _internal=false, _counterbore, _teardrop=false)
    = no_function("screw");
-module screw(spec, head, drive, thread, drive_size, 
+module screw(spec, head, drive, _named, thread, drive_size, 
              length, l, thread_len, tolerance, details=true, 
              undersize, shaft_undersize, head_undersize,
              atype="screw",anchor, spin=0, orient=UP,
@@ -553,6 +553,7 @@ module screw(spec, head, drive, thread, drive_size,
              blunt_start,blunt_start1, blunt_start2,
              _internal=false, _counterbore, _teardrop=false)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
    tempspec = _get_spec(spec, "screw_info", _internal ? "screw_hole" : "screw",
                         thread=thread, head=head, drive=drive, drive_size=drive_size);
    undersize = is_num(undersize) ? [undersize,undersize]
@@ -690,7 +691,7 @@ module screw(spec, head, drive, thread, drive_size,
      up(offset)
        difference(){
          union(){
-           screw_head(spec,details,counterbore=counterbore,flat_height=flat_height,
+           screw_head(screw_info=spec,details=details,counterbore=counterbore,flat_height=flat_height,
                       slop=islop,teardrop=_teardrop);
            if (_shoulder_len>0)
              up(eps_shoulder-flat_height){
@@ -857,11 +858,12 @@ function screw_hole(spec, head, thread, oversize, hole_oversize, head_oversize,
              bevel, bevel1, bevel2, blunt_start, blunt_start1, blunt_start2, 
              atype="screw",anchor=CENTER,spin=0, orient=UP)
     = no_function("screw_hole");
-module screw_hole(spec, head, thread, oversize, hole_oversize, head_oversize, 
+module screw_hole(spec, head, _named, thread, oversize, hole_oversize, head_oversize, 
              length, l, thread_len, tolerance=undef, counterbore, teardrop=false,
              bevel, bevel1, bevel2, blunt_start, blunt_start1, blunt_start2, 
              atype="screw",anchor=CENTER,spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
    requested_thread = _downcase_if_str(thread);
    checkt = assert(requested_thread != true || (!is_string(tolerance) || !in_list(downcase(tolerance),["tap","self tap"])),
                    "Cannot specify thread=true with tolerance of \"tap\" or \"self tap\"");
@@ -1105,11 +1107,12 @@ function shoulder_screw(spec,d,length,head, thread_len, tolerance, head_size, dr
                         undersize, shaft_undersize, head_undersize, shoulder_undersize=0,
                         blunt_start, blunt_start1, blunt_start2,
                         atype="screw", anchor=BOT, orient,spin) = no_function("shoulder_screw");
-module shoulder_screw(spec,d,length,head, thread_len, tolerance, head_size, drive, drive_size, thread,
+module shoulder_screw(spec,d,length,_named, head, thread_len, tolerance, head_size, drive, drive_size, thread,
                       undersize, shaft_undersize, head_undersize, shoulder_undersize=0,
                       blunt_start, blunt_start1, blunt_start2,
                       atype="screw", anchor=BOT, orient,spin)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
   dummy1 = assert(is_finite(d) && d>0, "Must specify shoulder diameter")
            assert(is_finite(length) && length>0, "Must specify shoulder length");
   systemOK = is_string(spec) && in_list(downcase(spec),["iso","metric","uts","english"]);
@@ -1472,7 +1475,8 @@ function _parse_drive(drive=undef, drive_size=undef) =
 //    teardrop = if true make flatheads and counterbores teardrop shaped with the flat 5% away from the edge of the screw.  If numeric, specify the fraction of extra to add.  Set to "max" for a pointed teardrop.  Default: false
 //    slop = enlarge diameter by this extra amount (beyond that specified in the screw specification).  Default: 0
 function screw_head(screw_info,details=false, counterbore=0,flat_height,teardrop=false,slop=0) = no_function("screw_head");
-module screw_head(screw_info,details=false, counterbore=0,flat_height,teardrop=false,slop=0) {
+module screw_head(screw_info,_named, details=false, counterbore=0,flat_height,teardrop=false,slop=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
    no_children($children);
    head_oversize = struct_val(screw_info, "head_oversize",0) + slop;
    head = struct_val(screw_info, "head");
@@ -1647,9 +1651,10 @@ module screw_head(screw_info,details=false, counterbore=0,flat_height,teardrop=f
 function nut(spec, shape, thickness, nutwidth, thread, tolerance, hole_oversize, 
            bevel,bevel1,bevel2,bevang=15,ibevel,ibevel1,ibevel2,blunt_start, blunt_start1, blunt_start2, anchor=BOTTOM, spin=0, orient=UP, oversize=0)
            = no_function("nut");
-module nut(spec, shape, thickness, nutwidth, thread, tolerance, hole_oversize, 
+module nut(spec, shape, thickness, _named, nutwidth, thread, tolerance, hole_oversize, 
            bevel,bevel1,bevel2,bevang=15,ibevel,ibevel1,ibevel2,blunt_start, blunt_start1, blunt_start2, anchor=BOTTOM, spin=0, orient=UP, oversize=0)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
    dummyA = assert(is_undef(nutwidth) || (is_num(nutwidth) && nutwidth>0));
    
    tempspec = _get_spec(spec, "nut_info", "nut", 
@@ -1746,7 +1751,8 @@ module nut(spec, shape, thickness, nutwidth, thread, tolerance, hole_oversize,
 //     position(RIGHT)cuboid([4,20,3],anchor=LEFT)
 //       right(1)position(TOP+LEFT)nut_trap_side(15, "#8",anchor=BOT+RIGHT)
 //         screw_hole(length=20,anchor=BOT);
-module nut_trap_side(trap_width, spec, shape, thickness, nutwidth, anchor=BOT, orient, spin, poke_len=0, poke_diam) {
+module nut_trap_side(trap_width, spec, shape, thickness, _named, nutwidth, anchor=BOT, orient, spin, poke_len=0, poke_diam) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
   dummy9=assert(is_num(trap_width), "trap_width is missing or the wrong type");
   tempspec = _get_spec(spec, "nut_info", "nut_trap", shape=shape, thickness=thickness);
   nutdata = _struct_reset(tempspec, [["width", nutwidth]]);
@@ -1829,7 +1835,8 @@ module nut_trap_side(trap_width, spec, shape, thickness, nutwidth, anchor=BOT, o
 //             position(BOT) nut_trap_inline(l=6,anchor=BOT);
 //          tag("remove")right(1)position(RIGHT)cube([11+thickness, 11, 2], anchor = RIGHT);
 //       }
-module nut_trap_inline(length, spec, shape, l, height, h, nutwidth, anchor=TOP, orient, spin) {
+module nut_trap_inline(length, spec, shape, _named, l, height, h, nutwidth, anchor=TOP, orient, spin) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
   tempspec = _get_spec(spec, "nut_info", "nut_trap", shape=shape, thickness=undef);
   nutdata = _struct_reset(tempspec, [["width", nutwidth]]);
   $screw_spec = is_def(spec) ? nutdata : $screw_spec;
@@ -1918,7 +1925,8 @@ module nut_trap_inline(length, spec, shape, l, height, h, nutwidth, anchor=TOP, 
 //   shaft_oversize = amount to increase screw diameter for clearance holes.  Default: 0
 //   head_oversize = amount to increase head diameter for countersink holes.  Default: 0 
 
-function screw_info(name, head, drive, thread, drive_size, shaft_oversize, head_oversize, _origin) =
+function screw_info(name, head, drive, _named, thread, drive_size, shaft_oversize, head_oversize, _origin) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
   assert(is_string(name), "Screw specification must be a string")
   let(
       thread = is_undef(thread) || thread==true ? "coarse"
@@ -1981,7 +1989,8 @@ function screw_info(name, head, drive, thread, drive_size, shaft_oversize, head_
 //   width = width of nut in mm.  Default: computed from thread specification
 //   hole_oversize = amount ot increase diameter of hole in nut.  Default: 0
 
-function nut_info(name, shape, thickness, thread, hole_oversize=0, width, _origin) =
+function nut_info(name, shape, _named, thickness, thread, hole_oversize=0, width, _origin) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
   assert(is_undef(thickness) || (is_num(thickness) && thickness>0) ||
            in_list(_downcase_if_str(thickness),["thin","normal","thick","undersized","din"]),
           "thickness must be a positive number of one of \"thin\", \"thick\", \"normal\", \"undersized\", or \"DIN\"")

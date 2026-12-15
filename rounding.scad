@@ -387,7 +387,8 @@ _BOSL2_ROUNDING = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) || !BO
 //   rpath2 = round_corners(rpath1, cut=repeat_entries(roundcut,dups));
 //   polygon(rpath2);
 module round_corners(path, method="circle", radius, r, cut, joint, width, k, closed=true, verbose=false) {no_module();}
-function round_corners(path, method="circle", radius, r, cut, joint, width, k, closed=true, verbose=false) =
+function round_corners(path, method="circle", _named, radius, r, cut, joint, width, k, closed=true, verbose=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(in_list(method,["circle", "smooth", "chamfer"]), "method must be one of \"circle\", \"smooth\" or \"chamfer\"")
     let(
         default_k = 0.5,
@@ -756,9 +757,10 @@ function _rounding_offsets(edgespec,z_dir=1) =
 //   stroke(smooth_path(pts, uniform=false, relsize=0.1),width=.1);
 //   color("red")move_copies(pts)circle(r=.15,$fn=12);
 module smooth_path(path, tangents, size, relsize, method="edges", splinesteps=10, uniform, closed=false) {no_module();}
-function smooth_path(path, tangents, size, relsize, method="edges", splinesteps=10, uniform, closed) =
+function smooth_path(path, tangents, _named, size, relsize, method="edges", splinesteps=10, uniform, closed) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     is_1region(path)
-      ? smooth_path(path[0], tangents, size, relsize, method, splinesteps, uniform, default(closed,true))
+      ? smooth_path(path=path[0], tangents=tangents, size=size, relsize=relsize, method=method, splinesteps=splinesteps, uniform=uniform, closed=default(closed,true))
       : assert(method=="edges" || method=="corners", "method must be \"edges\" or \"corners\".")
         assert(method=="edges" || (is_undef(tangents) && is_undef(uniform)), "The tangents and uniform parameters are incompatible with method=\"corners\".")
         method=="corners" && len(path)==2 ? path
@@ -910,7 +912,8 @@ function _scalar_to_vector(value,length,varname) =
 //   stroke(p);            
 
 module path_join(paths,joint=0,k=0.5,relocate=true,closed=false) { no_module();}
-function path_join(paths,joint=0,k=0.5,relocate=true,closed=false)=
+function path_join(paths,joint=0,_named, k=0.5,relocate=true,closed=false)=
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
   assert(is_list(paths),"Input paths must be a list of paths")
   let(
       paths = [for(i=idx(paths)) force_path(paths[i],str("paths[",i,"]"))],
@@ -1180,8 +1183,9 @@ function _smooth_bezier_cap(v1,v2,k=0.8,r) =
 //   stroke(path, closed=true);
 //   right(12)
 //     offset_stroke(path, width=1, closed=true);
-function offset_stroke(path, width=1, rounded=true, start, end, check_valid=true, quality=1, chamfer=false, closed=false,
+function offset_stroke(path, width=1, _named, rounded=true, start, end, check_valid=true, quality=1, chamfer=false, closed=false,
                        atype="hull", anchor="origin", spin, cp="centroid") =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
         let(path = force_path(path))
         assert(is_path(path,2),"path is not a 2d path")
         assert(is_vector(width,2) || is_finite(width), "width must be a scalar or a 2-vector")
@@ -1387,11 +1391,12 @@ function _path_line_intersection(path, line, ind=0) =
                 [intersect, ind+1] :
                 _path_line_intersection(path, line, ind+1);
 
-module offset_stroke(path, width=1, rounded=true, start, end, check_valid=true, quality=1, chamfer=false, closed=false,
+module offset_stroke(path, width=1, _named, rounded=true, start, end, check_valid=true, quality=1, chamfer=false, closed=false,
                      atype="hull", anchor="origin", spin, cp="centroid")
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
         result = offset_stroke(
-                path, width=width, rounded=rounded,
+                path=path, width=width, rounded=rounded,
                 start=start, end=end,
                 check_valid=check_valid, quality=quality,
                 chamfer=chamfer,
@@ -1786,7 +1791,7 @@ function _struct_valid(spec, func, name) =
 function offset_sweep(
                        path, height, 
                        bottom, top, 
-                       h, l, length,
+                       _named, h, l, length,
                        ends,bot,
                        offset="round", r=0, steps=16,
                        quality=1, check_valid=true,
@@ -1795,6 +1800,7 @@ function offset_sweep(
                        joint=undef, k=0.75, angle=45, anchor="base", orient=UP, spin=0,atype="hull", cp="centroid",
                        _return_height=false, _flipdir=false
                       ) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     let(
         argspec = [
                    ["for",""],
@@ -1889,7 +1895,7 @@ function offset_sweep(
 
 module offset_sweep(path, height, 
                     bottom, top, 
-                    h, l, length, ends, bot,
+                    _named, h, l, length, ends, bot,
                     offset="round", r=0, steps=16,
                     quality=1, check_valid=true,
                     extra=0, top_hole, bot_hole, bottom_hole, ends_hole,
@@ -1898,6 +1904,7 @@ module offset_sweep(path, height,
                     convexity=10,anchor="base",cp="centroid",
                     spin=0, orient=UP, atype="hull", _flipdir)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     assert(in_list(atype, ["intersect","hull","surf_hull","surf_intersect"]), "Anchor type must be \"hull\" or \"intersect\"");
     if (is_region(path) && len(path)>1)
        _offset_sweep_region(region=path, height=height, bottom=bottom, top=top, h=h, l=l, length=length, ends=ends, bot=bot,
@@ -2139,13 +2146,14 @@ module convex_offset_extrude(
         height,
         bottom=[],
         top=[], 
-        h, l, length,
+        _named, h, l, length,
         offset="round", r=0, steps=16,
         extra=0,
         cut=undef, chamfer_width=undef, chamfer_height=undef,
         joint=undef, k=0.75, angle=45,
         convexity=10, thickness = 1/1024
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
         req_children($children);  
         argspec = [
                 ["for", ""],
@@ -2455,10 +2463,11 @@ function _rp_compute_patches(top, bot, rtop, rsides, ktop, ksides, concave) =
 //   rounded_prism(N, height=3, joint_bot=-0.3, joint_top=.4, joint_sides=[.75,0,.2,.2,.7], splinesteps=1);
 
 
-module rounded_prism(bottom, top, joint_bot=0, joint_top=0, joint_sides=0, k_bot, k_top, k_sides,
+module rounded_prism(bottom, top, _named, joint_bot=0, joint_top=0, joint_sides=0, k_bot, k_top, k_sides,
                      k=0.5, splinesteps=16, h, length, l, height, convexity=10, debug=false,
                      anchor="origin",cp="centroid",spin=0, orient=UP, atype="hull")
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
   dummy1 = assert(in_list(atype, ["intersect","hull","surf_intersect","surf_hull","prismoid"]),
                   "Anchor type must be one of: \"hull\", \"intersect\", \"surf_hull\", \"surf_intersect\" or \"prismoid\"")
            assert(atype!="prismoid" || len(bottom)==4, "Anchor type \"prismoid\" requires that len(bottom)=4");
@@ -2503,8 +2512,9 @@ module rounded_prism(bottom, top, joint_bot=0, joint_top=0, joint_sides=0, k_bot
 }
 
 
-function rounded_prism(bottom, top, joint_bot=0, joint_top=0, joint_sides=0, k_bot, k_top, k_sides, k=0.5, splinesteps=16,
+function rounded_prism(bottom, top, _named, joint_bot=0, joint_top=0, joint_sides=0, k_bot, k_top, k_sides, k=0.5, splinesteps=16,
                        h, length, l, height, debug=false, _full_info=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
    let(
        bottom = force_path(bottom,"bottom"),
        top = force_path(top,"top")
@@ -3708,7 +3718,7 @@ Access to the derivative smoothing parameter?
 //       )
 //       path_sweep(circ,bezier_curve(bez,40));
 
-module join_prism(polygon, base, base_r, base_d, base_T=IDENT,
+module join_prism(polygon, base, _named, base_r, base_d, base_T=IDENT,
                     scale=1, prism_end_T=IDENT, short=false, 
                     length, l, height, h,
                     aux="none", aux_T=IDENT, aux_r, aux_d,
@@ -3721,8 +3731,9 @@ module join_prism(polygon, base, base_r, base_d, base_T=IDENT,
                     debug=false, anchor="origin", extent=true, cp="centroid", atype="hull", orient=UP, spin=0,
                     convexity=10,_name1="base",_name2="aux")
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     assert(in_list(atype, _ANCHOR_TYPES), "Anchor type must be \"hull\" or \"intersect\"");
-    vnf_start_end = join_prism(polygon,base, base_r=base_r, base_d=base_d, base_T=base_T,
+    vnf_start_end = join_prism(polygon=polygon,base=base, base_r=base_r, base_d=base_d, base_T=base_T,
                    scale=scale, prism_end_T=prism_end_T, short=short,
                    length=length, l=l, height=height, h=h,
                    aux=aux, aux_T=aux_T, aux_r=aux_r, aux_d=aux_d,
@@ -3748,7 +3759,7 @@ module join_prism(polygon, base, base_r, base_d, base_T=IDENT,
 
 
 
-function join_prism(polygon, base, base_r, base_d, base_T=IDENT,
+function join_prism(polygon, base, _named, base_r, base_d, base_T=IDENT,
                     scale=1, prism_end_T=IDENT, short=false, 
                     length, l, height, h,
                     aux="none", aux_T=IDENT, aux_r, aux_d,
@@ -3760,6 +3771,7 @@ function join_prism(polygon, base, base_r, base_d, base_T=IDENT,
                     debug=false, return_axis=false,
                     smooth_normals=true, base_smooth_normals, aux_smooth_normals, 
                     start, end, _name1="base", _name2="aux") =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
   let(
       objects=["cyl","cylinder","plane","sphere"],
       length = one_defined([h,height,l,length], "h,height,l,length", dflt=undef)
@@ -4804,7 +4816,7 @@ function _find_center_anchor(desc1, desc2, anchor2, flip) =
 
 
 
-module prism_connector(profile, desc1, anchor1, desc2, anchor2, shift1, shift2, shift, spin_align=1,
+module prism_connector(profile, desc1, anchor1, desc2, anchor2, _named, shift1, shift2, shift, spin_align=1,
                        scale=1,
                        fillet, fillet1, fillet2,
                        overlap, overlap1, overlap2,
@@ -4816,6 +4828,7 @@ module prism_connector(profile, desc1, anchor1, desc2, anchor2, shift1, shift2, 
                        edge_r2, edge_joint2, edge_k2,
                        debug=false, debug_pos=false)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 5 are accepted)");
     shift1_input = first_defined([shift1,shift,0]);
     shift2_input = first_defined([shift2,shift,0]);
     base_fillet = first_defined([fillet1,fillet,0]);
@@ -5168,9 +5181,10 @@ module prism_connector(profile, desc1, anchor1, desc2, anchor2, shift1, shift2, 
 //       }
 
 
-module attach_prism(profile, anchor, fillet=0, rounding=0, inside=false, l, length, h, height, endpoint, T=IDENT, shift=0, overlap=1,
+module attach_prism(profile, anchor, fillet=0, rounding=0, _named, inside=false, l, length, h, height, endpoint, T=IDENT, shift=0, overlap=1,
                     n,n_base, n_end, k, k_base, k_end, uniform=true, smooth_normals, edge_r, edge_joint, edge_k=0.5, debug=false, scale=1, spin=0)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     length = one_defined([l, h, length, height],"l,h,length,height",dflt=undef);
     profile = force_path(profile,"profile");
     dummy = assert(is_path(profile,2), "\nprofile must be a 2d path")

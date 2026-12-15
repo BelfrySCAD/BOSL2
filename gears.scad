@@ -10960,10 +10960,11 @@ function globoid_worm_pressure_angle_limit(angle,_named,teeth,mate_teeth,
 //   An explicit root diameter overrides an inherited pitch diameter; explicit diameter alternatives
 //   are mutually exclusive. Use the same clearance for the worm, wheel and placement helpers.
 // Arguments:
+//   worm_diam/d = Worm pitch diameter. Inherits when available.
+//   ---
 //   worm_root_diam = Positive nominal minimum worm-core diameter; alternative to worm_diam or d. Uses tooth size and clearance; does not cut a bore.
 //   mod/circ_pitch/diam_pitch = Normal tooth size, required or inherited when worm_root_diam is supplied.
 //   clearance = Root-depth allowance used when worm_root_diam is supplied. Default: inherited from the matching worm family, otherwise module/4.
-//   worm_diam/d = Worm pitch diameter. Inherits when available.
 // Example:
 //   height = worm_face_dist(20);  // 10
 

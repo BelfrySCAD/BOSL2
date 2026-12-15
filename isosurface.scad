@@ -2670,8 +2670,9 @@ function debug_tetra(r) = let(size=r/norm([1,1,1])) [
 
 $metaball_vnf = undef; // set by module for possible use with children()
 
-module metaballs(spec, bounding_box, voxel_size, voxel_count, isovalue=1, closed=true, exact_bounds=false, convexity=6, cp="centroid", anchor="origin", spin=0, orient=UP, atype="hull", show_stats=false, show_box=false, debug=false) {
-    datalist = metaballs(spec, bounding_box, voxel_size, voxel_count, isovalue, closed, exact_bounds, show_stats, _debug=debug, _fieldarray_only=true);
+module metaballs(spec, bounding_box, voxel_size, _named, voxel_count, isovalue=1, closed=true, exact_bounds=false, convexity=6, cp="centroid", anchor="origin", spin=0, orient=UP, atype="hull", show_stats=false, show_box=false, debug=false) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
+    datalist = metaballs(spec=spec, bounding_box=bounding_box, voxel_size=voxel_size, voxel_count=voxel_count, isovalue=isovalue, closed=closed, exact_bounds=exact_bounds, show_stats=show_stats, _debug=debug, _fieldarray_only=true);
     sfc = debug ? datalist[0] : datalist;
     fieldarray = sfc[0];
     isoval = sfc[1];
@@ -2695,7 +2696,8 @@ module metaballs(spec, bounding_box, voxel_size, voxel_count, isovalue=1, closed
 }
 
 
-function metaballs(spec, bounding_box, voxel_size, voxel_count, isovalue=1, closed=true, exact_bounds=false, show_stats=false, _debug=false, _fieldarray_only=false) =
+function metaballs(spec, bounding_box, voxel_size, _named, voxel_count, isovalue=1, closed=true, exact_bounds=false, show_stats=false, _debug=false, _fieldarray_only=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     assert(all_defined([spec, bounding_box]), "\nThe parameters spec and bounding_box must both be defined.")
     assert(num_defined([voxel_size, voxel_count])<=1, "\nOnly one of voxel_size or voxel_count can be defined.")
     assert(is_undef(voxel_size) || (is_finite(voxel_size) && voxel_size>0) || (is_vector(voxel_size) && all_positive(voxel_size)), "\nvoxel_size must be a positive number, a 3-vector of positive values, or not given.")
@@ -3214,8 +3216,9 @@ function mb_ring(r1,r2, cutoff=INF, influence=1, negative=false, hide_debug=fals
 //   ];
 //   metaballs2d(spec, [[-20,-20],[20,17]], pixel_size=0.5, debug=true);
 
-module metaballs2d(spec, bounding_box, pixel_size, pixel_count, isovalue=1, use_centers=false, smoothing=undef, exact_bounds=false, convexity=6, cp="centroid", anchor="origin", spin=0, atype="hull", show_stats=false, show_box=false, debug=false) {
-    regionlist = metaballs2d(spec, bounding_box, pixel_size, pixel_count, isovalue, true, use_centers, smoothing, exact_bounds, show_stats, _debug=debug);
+module metaballs2d(spec, bounding_box, pixel_size, _named, pixel_count, isovalue=1, use_centers=false, smoothing=undef, exact_bounds=false, convexity=6, cp="centroid", anchor="origin", spin=0, atype="hull", show_stats=false, show_box=false, debug=false) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
+    regionlist = metaballs2d(spec=spec, bounding_box=bounding_box, pixel_size=pixel_size, pixel_count=pixel_count, isovalue=isovalue, closed=true, use_centers=use_centers, smoothing=smoothing, exact_bounds=exact_bounds, show_stats=show_stats, _debug=debug);
     $metaball_pathlist = debug ? regionlist[0] : regionlist; // for possible use with children
     if(debug) {
         // display debug polygons
@@ -3248,7 +3251,8 @@ module metaballs2d(spec, bounding_box, pixel_size, pixel_count, isovalue=1, use_
         ) %translate([bbox[0][0],bbox[0][1],-0.05]) linear_extrude(0.1) square(bbox[1]-bbox[0]);
 }
 
-function metaballs2d(spec, bounding_box, pixel_size, pixel_count, isovalue=1, closed=true, use_centers=false, smoothing=undef, exact_bounds=false, show_stats=false, _debug=false) =
+function metaballs2d(spec, bounding_box, pixel_size, _named, pixel_count, isovalue=1, closed=true, use_centers=false, smoothing=undef, exact_bounds=false, show_stats=false, _debug=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     assert(all_defined([spec, bounding_box]), "\nThe parameters spec and bounding_box must both be defined.")
     assert(is_num(bounding_box) || len(bounding_box[0])==2, "\nBounding box must be 2D.")
     assert(num_defined([pixel_size, pixel_count])<=1, "\nOnly one of pixel_size or pixel_count can be defined.")
@@ -3605,14 +3609,15 @@ function _metaballs2dfield(funclist, transmatrix, bbox, pixsize, nballs) = let(
 //      isosurface(field, isovalue=[0.5,INF],
 //          voxel_size=10);
 
-module isosurface(f, isovalue, bounding_box, voxel_size, voxel_count=undef, reverse=false, closed=true, exact_bounds=false, convexity=6, cp="centroid", anchor="origin", spin=0, orient=UP, atype="hull", show_stats=false, show_box=false, _mball=false) {
+module isosurface(f, isovalue, bounding_box, voxel_size, _named, voxel_count=undef, reverse=false, closed=true, exact_bounds=false, convexity=6, cp="centroid", anchor="origin", spin=0, orient=UP, atype="hull", show_stats=false, show_box=false, _mball=false) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     levset = closed && !reverse && !show_stats && !is_undef($_SUPPORTED_FEATURE) && supported_feature("levelset");
     if (levset) {
         chk = _isochecks(f, isovalue, bounding_box, voxel_size, voxel_count, exact_bounds, _mball);
         levelset(f, bounds=chk[2], isovalue=[chk[0],chk[1]], edge=chk[3][0])
             children();
     } else {
-        vnf = isosurface(f, isovalue, bounding_box, voxel_size, voxel_count, reverse, closed, exact_bounds, show_stats, _mball);
+        vnf = isosurface(f=f, isovalue=isovalue, bounding_box=bounding_box, voxel_size=voxel_size, voxel_count=voxel_count, reverse=reverse, closed=closed, exact_bounds=exact_bounds, show_stats=show_stats, _mball=_mball);
         vnf_polyhedron(vnf, convexity=convexity, cp=cp, anchor=anchor, spin=spin, orient=orient, atype=atype)
             children();
     }
@@ -3624,7 +3629,8 @@ module isosurface(f, isovalue, bounding_box, voxel_size, voxel_count=undef, reve
 }
 
 
-function isosurface(f, isovalue, bounding_box, voxel_size, voxel_count=undef, reverse=false, closed=true, exact_bounds=false, show_stats=false, _mball=false) =
+function isosurface(f, isovalue, bounding_box, voxel_size, _named, voxel_count=undef, reverse=false, closed=true, exact_bounds=false, show_stats=false, _mball=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     let(
         chk = _isochecks(f, isovalue, bounding_box, voxel_size, voxel_count, exact_bounds, _mball),
         isovalmin = chk[0],
@@ -3918,8 +3924,9 @@ function _showstats_isosurface(voxsize, bbox, isoval, cubes, triangles, faces) =
 //   contour(g, bounding_box=[[-23,-13],[9,13]],
 //       isovalue=[0,INF], pixel_size=0.2);
 
-module contour(f, isovalue, bounding_box, pixel_size, pixel_count=undef, use_centers=true, smoothing=undef, exact_bounds=false, cp="centroid", anchor="origin", spin=0, atype="hull", show_stats=false, show_box=false, _mball=false) {
-    pathlist = contour(f, isovalue, bounding_box, pixel_size, pixel_count, use_centers, smoothing, true, exact_bounds, show_stats, _mball);
+module contour(f, isovalue, bounding_box, pixel_size, _named, pixel_count=undef, use_centers=true, smoothing=undef, exact_bounds=false, cp="centroid", anchor="origin", spin=0, atype="hull", show_stats=false, show_box=false, _mball=false) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
+    pathlist = contour(f=f, isovalue=isovalue, bounding_box=bounding_box, pixel_size=pixel_size, pixel_count=pixel_count, use_centers=use_centers, smoothing=smoothing, closed=true, exact_bounds=exact_bounds, show_stats=show_stats, _mball=_mball);
     assert(len(pathlist)>0, "\nNo contour lines found! Cannot generate polygon. Check your isovalue.")
         attachable(anchor, spin, two_d=true, region=pathlist, extent=atype=="hull", cp=cp) {
             region(pathlist, anchor=anchor, spin=spin, cp=cp, atype=atype);
@@ -3936,7 +3943,8 @@ module contour(f, isovalue, bounding_box, pixel_size, pixel_count=undef, use_cen
         ) %translate([bbox[0][0],bbox[0][1],-0.05]) linear_extrude(0.1) square(bbox[1]-bbox[0]);
 }
 
-function contour(f, isovalue, bounding_box, pixel_size, pixel_count=undef, use_centers=true, smoothing=undef, closed=true, exact_bounds=false, show_stats=false, _mball=false) =
+function contour(f, isovalue, bounding_box, pixel_size, _named, pixel_count=undef, use_centers=true, smoothing=undef, closed=true, exact_bounds=false, show_stats=false, _mball=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     assert(all_defined([f, isovalue]), "\nThe parameters f and isovalue must both be defined.")
     assert(is_function(f) ||
         (is_list(f) &&

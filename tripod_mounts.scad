@@ -33,8 +33,9 @@ _BOSL2_TRIPOD_MOUNTS = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) |
 // Examples:
 //   manfrotto_rc2_plate();
 //   manfrotto_rc2_plate("bot");
-module manfrotto_rc2_plate(chamfer="all",anchor,orient,spin)
+module manfrotto_rc2_plate(chamfer="all",_named, anchor,orient,spin)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
   chsize=0.5;
 
   dummy = assert(in_list(chamfer, ["bot","bottom","all","none"]), "chamfer must be \"all\", \"bottom\", \"bot\", or \"none\"");

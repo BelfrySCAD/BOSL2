@@ -41,8 +41,9 @@ _BOSL2_SLIDERS = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) || !BOS
 // Example(VPD=190;VPR=[75,0,350]): Vertically centered anchors are aligned with the slider V tips.
 //   slider(l=30, base=10, wall=4) show_anchors();
 function slider(l=30, w=10, h=10, base=10, wall=5, ang=30, chamfer=2, anchor=BOTTOM, spin=0, orient=UP) = no_function("slider");
-module slider(l=30, w=10, h=10, base=10, wall=5, ang=30, chamfer=2, anchor=BOTTOM, spin=0, orient=UP)
+module slider(l=30, w=10, h=10, _named, base=10, wall=5, ang=30, chamfer=2, anchor=BOTTOM, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     full_width = w + 2*wall;
     full_height = h + base;
 
@@ -95,8 +96,9 @@ module slider(l=30, w=10, h=10, base=10, wall=5, ang=30, chamfer=2, anchor=BOTTO
 // Example(VPD=325;VPR=[80,0,25]): Anchors
 //   rail(l=100, w=10, h=10) show_anchors();
 function rail(l=30, w=10, h=10, chamfer=1.0, ang=30, anchor=BOTTOM, spin=0, orient=UP) = no_function("rail");
-module rail(l=30, w=10, h=10, chamfer=1.0, ang=30, anchor=BOTTOM, spin=0, orient=UP)
+module rail(l=30, w=10, h=10, chamfer=1.0, ang=30, _named, anchor=BOTTOM, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 5 are accepted)");
     attack_ang = 30;
     attack_len = 2;
 

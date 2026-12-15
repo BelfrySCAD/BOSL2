@@ -466,7 +466,8 @@ function _sum_preserving_round(data, index=0) =
 // Example(FlatSpin,VPD=15,VPT=[0,0,1.5]): Three-dimensional paths also work
 //   mypath = subdivide_path([[0,0,0],[2,0,1],[2,3,2]], 12);
 //   move_copies(mypath)sphere(r=.1,$fn=32);
-function subdivide_path(path, n, refine, maxlen, closed=true, exact, method) =
+function subdivide_path(path, n, _named, refine, maxlen, closed=true, exact, method) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(path = force_path(path))
     assert(is_path(path,undef), "\nInvalid path or 1-region.")
     assert(num_defined([n,refine,maxlen])==1, "\nMust give exactly one of n, refine, and maxlen.")
@@ -582,7 +583,8 @@ function subdivide_path(path, n, refine, maxlen, closed=true, exact, method) =
 //   stroke(path);
 //   color("red")move_copies(sampled) circle($fn=16);
 
-function resample_path(path, n, spacing, keep_corners, closed=true) =
+function resample_path(path, n, _named, spacing, keep_corners, closed=true) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(path = force_path(path))
     assert(is_path(path,undef), "\nInvalid path or 1-region.")
     assert(num_defined([n,spacing])==1,"\nMust define exactly one of n and spacing.")
@@ -701,7 +703,8 @@ function resample_path(path, n, spacing, keep_corners, closed=true) =
 //   left(4000) polygon(calif);
 //   right(4000) color("lightgreen") polygon(newpoly);
 
-function simplify_path(path, maxerr, closed=true) =
+function simplify_path(path, maxerr, _named, closed=true) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(path = force_path(path))
     assert(is_bool(closed))
     assert(is_path(path,undef), "\nInvalid path or 1-region.")
@@ -965,7 +968,8 @@ function path_torsion(path, closed=false) =
 //   row_wrap = if true then wrap path in the row direction (first index)
 //   col_wrap = if true then wrap path in the column direction (second index)
 
-function surface_normals(surf, col_wrap=false, row_wrap=false) =
+function surface_normals(surf, _named, col_wrap=false, row_wrap=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
   let(
       rowderivs = [for(y=[0:1:len(surf)-1])  path_tangents(surf[y],closed=col_wrap)],
       colderivs = [for(x=[0:1:len(surf[0])-1]) path_tangents(column(surf,x), closed=row_wrap)]
@@ -1080,14 +1084,15 @@ function _path_cut_getpaths(path, cutlist, closed) =
 //   path_cut_points(square, [0,1,2,3]);      // Returns [[[0, 0], 1], [[1, 0], 2], [[1, 1], 3], [[0, 1], 4]]
 //   path_cut_points(square, [0,0.8,1.6,2.4,3.2], closed=true);  // Returns [[[0, 0], 1], [[0.8, 0], 1], [[1, 0.6], 2], [[0.6, 1], 3], [[0, 0.8], 4]]
 //   // path_cut_points(square, [0,0.8,1.6,2.4,3.2]); // Error: the open path has length 3, less than 3.2.
-function path_cut_points(path, cutdist, closed, direction=false) =
-    is_1region(path) ? path_cut_points(path[0],cutdist,default(closed,true),direction) :
+function path_cut_points(path, cutdist, _named, closed, direction=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
+    is_1region(path) ? path_cut_points(path=path[0],cutdist=cutdist,closed=default(closed,true),direction=direction) :
     let(closed=default(closed,false))
     assert(is_path(path,undef), "\nInvalid path.")
     assert(is_bool(closed) && is_bool(direction))
     let(long_enough = len(path) >= (closed ? 3 : 2))
     assert(long_enough,len(path)<2 ? "\nTwo points needed to define a path." : "\nClosed path must include three points.")
-    is_num(cutdist) ? path_cut_points(path, [cutdist], closed, direction)[0] :
+    is_num(cutdist) ? path_cut_points(path=path, cutdist=[cutdist], closed=closed, direction=direction)[0] :
     cutdist == []? [] :
     assert(is_vector(cutdist))
     assert(is_increasing(cutdist), "\nCut distances must be an increasing list.")

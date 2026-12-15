@@ -53,7 +53,8 @@ use <builtins.scad>
 //   path = square([40,30], anchor=FRONT, spin=30);
 //   stroke(path, closed=true);
 //   move_copies(path) color("blue") circle(d=2,$fn=8);
-function square(size=1, center, anchor, spin=0) =
+function square(size=1, center, _named, anchor, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(
         anchor = get_anchor(anchor, center, [-1,-1], [-1,-1]),
         size = is_num(size)? [size,size] : point2d(size)
@@ -69,7 +70,8 @@ function square(size=1, center, anchor, spin=0) =
     ) reorient(anchor,spin, two_d=true, size=size, p=path);
 
 
-module square(size=1, center, anchor, spin) {
+module square(size=1, center, _named, anchor, spin) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     anchor = get_anchor(anchor, center, [-1,-1], [-1,-1]);
     rsize = is_num(size)? [size,size] : point2d(size);
     size = [for (c = rsize) max(0,c)];
@@ -139,7 +141,8 @@ module square(size=1, center, anchor, spin) {
 //   path = rect([40,30], chamfer=5, anchor=FRONT, spin=30);
 //   stroke(path, closed=true);
 //   move_copies(path) color("blue") circle(d=2,$fn=8);
-module rect(size=1, rounding=0, atype="box", chamfer=0, anchor=CENTER, spin=0, corner_flip = false) {
+module rect(size=1, _named, rounding=0, atype="box", chamfer=0, anchor=CENTER, spin=0, corner_flip = false) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     errchk = assert(in_list(atype, ["box", "perim"]));
     size = [for (c = force_list(size,2)) max(0,c)];
     if (!all_positive(size)) {
@@ -165,7 +168,8 @@ module rect(size=1, rounding=0, atype="box", chamfer=0, anchor=CENTER, spin=0, c
 
 
 
-function rect(size=1, rounding=0, chamfer=0, atype="box", anchor=CENTER, spin=0, _return_override, corner_flip = false) =
+function rect(size=1, _named, rounding=0, chamfer=0, atype="box", anchor=CENTER, spin=0, _return_override, corner_flip = false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(is_num(size)     || is_vector(size,2))
     assert(is_num(chamfer)  || is_vector(chamfer,4))
     assert(is_num(rounding) || is_vector(rounding,4))
@@ -275,7 +279,8 @@ function rect(size=1, rounding=0, chamfer=0, atype="box", anchor=CENTER, spin=0,
 // Example(2D): Called as Function
 //   path = circle(d=50, anchor=FRONT, spin=45);
 //   stroke(path,closed=true);
-function circle(r, d, points, corner, anchor=CENTER, spin=0) =
+function circle(r, d, _named, points, corner, anchor=CENTER, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(
         data = _circle_center_radius(r,d,points,corner),
         cp = data[0],
@@ -316,7 +321,8 @@ function _circle_center_radius(r, d, points, corner) =
             ) [cp, r]
     ) data;
 
-module circle(r, d, points, corner, anchor=CENTER, spin=0) {
+module circle(r, d, _named, points, corner, anchor=CENTER, spin=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     data = _circle_center_radius(r,d,points,corner);
     cp = data[0];
     r = data[1];
@@ -480,14 +486,15 @@ module circle(r, d, points, corner, anchor=CENTER, spin=0) {
 //   stroke([ellipse(r=r, $fn=100)],width=0.1,color="blue");
 //   stroke([ellipse(r=r, $fa=50, $fs=1,circum=true,uniform=true,realign=true)],width=0.25,color="red",dots=true);
 
-module ellipse(r, d, realign, circum=false, uniform=false, anchor=CENTER, spin=0)
+module ellipse(r, _named, d, realign, circum=false, uniform=false, anchor=CENTER, spin=0)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     realign = assert(is_bool(circum))
               default(realign,circum && !uniform);
     r = force_list(get_radius(r=r, d=d, dflt=1),2);
     dummy = assert(is_bool(realign))
             assert(is_vector(r,2) && all_positive(r), "Invalid radius or diameter for ellipse");
-    path = uniform? ellipse(r, realign=realign, circum=circum, uniform=true) : undef;
+    path = uniform? ellipse(r=r, realign=realign, circum=circum, uniform=true) : undef;
     // circum+uniform may use more sides than segs() gives
     sides = uniform? len(path) : segs(max(r));
     sc = circum? (1 / cos(180/sides)) : 1;
@@ -671,7 +678,8 @@ function _ellipse_circum_uniform_4k(a, b, N) =
     list_rotate(reverse(P), -1);                       // clockwise from X+
 
 
-function ellipse(r, d, realign, circum=false, uniform=false, anchor=CENTER, spin=0) =
+function ellipse(r, _named, d, realign, circum=false, uniform=false, anchor=CENTER, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(is_bool(circum))
     let(
         r = force_list(get_radius(r=r, d=d, dflt=1),2),
@@ -758,7 +766,8 @@ function ellipse(r, d, realign, circum=false, uniform=false, anchor=CENTER, spin
 //   regular_ngon(n=5, od=100, rounding=20, $fn=20);
 // Example(2D): Called as Function
 //   stroke(closed=true, regular_ngon(n=6, or=30));
-function regular_ngon(n=6, r, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0, _mat, _anchs) =
+function regular_ngon(n=6, r, _named, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0, _mat, _anchs) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_int(n) && n>=3)
     assert(is_undef(align_tip) || is_vector(align_tip))
     assert(is_undef(align_side) || is_vector(align_side))
@@ -813,7 +822,8 @@ function regular_ngon(n=6, r, d, or, od, ir, id, side, rounding=0, realign=false
     ) reorient(anchor,spin, two_d=true, path=path, extent=false, p=path, anchors=anchors);
 
 
-module regular_ngon(n=6, r, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0) {
+module regular_ngon(n=6, r, _named, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     sc = 1/cos(180/n);
     ir = is_finite(ir)? ir*sc : undef;
     id = is_finite(id)? id*sc : undef;
@@ -900,12 +910,16 @@ module regular_ngon(n=6, r, d, or, od, ir, id, side, rounding=0, realign=false, 
 //   pentagon(od=100, rounding=20, $fn=20);
 // Example(2D): Called as Function
 //   stroke(closed=true, pentagon(or=30));
-function pentagon(r, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0) =
+function pentagon(r, _named, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     regular_ngon(n=5, r=r, d=d, or=or, od=od, ir=ir, id=id, side=side, rounding=rounding, realign=realign, align_tip=align_tip, align_side=align_side, anchor=anchor, spin=spin);
 
 
-module pentagon(r, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0)
+module pentagon(r, _named, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0)
+{
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     regular_ngon(n=5, r=r, d=d, or=or, od=od, ir=ir, id=id, side=side, rounding=rounding, realign=realign, align_tip=align_tip, align_side=align_side, anchor=anchor, spin=spin) children();
+}
 
 
 // Function&Module: hexagon()
@@ -961,12 +975,16 @@ module pentagon(r, d, or, od, ir, id, side, rounding=0, realign=false, align_tip
 //   hexagon(od=100, rounding=20, $fn=20);
 // Example(2D): Called as Function
 //   stroke(closed=true, hexagon(or=30));
-function hexagon(r, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0) =
+function hexagon(r, _named, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     regular_ngon(n=6, r=r, d=d, or=or, od=od, ir=ir, id=id, side=side, rounding=rounding, realign=realign, align_tip=align_tip, align_side=align_side, anchor=anchor, spin=spin);
 
 
-module hexagon(r, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0)
+module hexagon(r, _named, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0)
+{
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     regular_ngon(n=6, r=r, d=d, or=or, od=od, ir=ir, id=id, side=side, rounding=rounding, realign=realign, align_tip=align_tip, align_side=align_side, anchor=anchor, spin=spin) children();
+}
 
 
 // Function&Module: octagon()
@@ -975,9 +993,9 @@ module hexagon(r, d, or, od, ir, id, side, rounding=0, realign=false, align_tip,
 // Topics: Shapes (2D), Paths (2D), Path Generators, Attachable
 // See Also: circle(), regular_ngon(), pentagon(), hexagon(), ellipse(), star()
 // Usage: As Module
-//   octagon(r/or, [realign=], [align_tip=|align_side=], [rounding=], ...) [ATTACHMENTS];
-//   octagon(d=/od=, ...) [ATTACHMENTS];
-//   octagon(ir=/id=, ...) [ATTACHMENTS];
+//   octagon(r|or=, [realign=], [align_tip=|align_side=], [rounding=], ...) [ATTACHMENTS];
+//   octagon(d=|od=, ...) [ATTACHMENTS];
+//   octagon(ir=|id=, ...) [ATTACHMENTS];
 //   octagon(side=, ...) [ATTACHMENTS];
 // Usage: As Function
 //   path = octagon(...);
@@ -986,6 +1004,7 @@ module hexagon(r, d, or, od, ir, id, side, rounding=0, realign=false, align_tip,
 //   When called as a module, creates a 2D regular octagon.
 // Arguments:
 //   r/or = Outside radius, at points.
+//   ---
 //   d/od = Outside diameter, at points.
 //   ir = Inside radius, at center of sides.
 //   id = Inside diameter, at center of sides.
@@ -1021,12 +1040,16 @@ module hexagon(r, d, or, od, ir, id, side, rounding=0, realign=false, align_tip,
 //   octagon(od=100, rounding=20, $fn=20);
 // Example(2D): Called as Function
 //   stroke(closed=true, octagon(or=30));
-function octagon(r, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0) =
+function octagon(r, _named, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     regular_ngon(n=8, r=r, d=d, or=or, od=od, ir=ir, id=id, side=side, rounding=rounding, realign=realign, align_tip=align_tip, align_side=align_side, anchor=anchor, spin=spin);
 
 
-module octagon(r, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0)
+module octagon(r, _named, d, or, od, ir, id, side, rounding=0, realign=false, align_tip, align_side, anchor=CENTER, spin=0)
+{
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     regular_ngon(n=8, r=r, d=d, or=or, od=od, ir=ir, id=id, side=side, rounding=rounding, realign=realign, align_tip=align_tip, align_side=align_side, anchor=anchor, spin=spin) children();
+}
 
 
 // Function&Module: right_triangle()
@@ -1061,7 +1084,8 @@ module octagon(r, d, or, od, ir, id, side, rounding=0, realign=false, align_tip,
 // Example(2D): Named Anchors
 //   right_triangle([80,30], center=true)
 //       show_anchors(std=false);
-function right_triangle(size=[1,1], center, anchor, spin=0) =
+function right_triangle(size=[1,1], center, _named, anchor, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(
         size = is_num(size)? [size,size] : size,
         anchor = get_anchor(anchor, center, [-1,-1], [-1,-1])
@@ -1075,11 +1099,12 @@ function right_triangle(size=[1,1], center, anchor, spin=0) =
         ]
     ) reorient(anchor,spin, two_d=true, size=[size.x,size.y], anchors=anchors, p=path);
 
-module right_triangle(size=[1,1], center, anchor, spin=0) {
+module right_triangle(size=[1,1], center, _named, anchor, spin=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     size = is_num(size)? [size,size] : size;
     anchor = get_anchor(anchor, center, [-1,-1], [-1,-1]);
     check = assert(is_vector(size,2), "Size must be a scalar or 2-vector");
-    path = right_triangle(size, anchor="origin");
+    path = right_triangle(size=size, anchor="origin");
     anchors = [
         named_anchor("hypot", CTR, unit([size.y,size.x])),
     ];
@@ -1180,7 +1205,8 @@ function _trapezoid_dims(h,w1,w2,shift,ang) =
 
 
 
-function trapezoid(h, w1, w2, ang, shift, chamfer=0, rounding=0, flip=false, anchor=CENTER, spin=0,atype="box", _return_override, angle) =
+function trapezoid(h, w1, w2, _named, ang, shift, chamfer=0, rounding=0, flip=false, anchor=CENTER, spin=0,atype="box", _return_override, angle) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     assert(is_undef(angle), "The angle parameter has been replaced by ang, which specifies trapezoid interior angle")
     assert(is_undef(h) || is_finite(h))
     assert(is_undef(w1) || is_finite(w1))
@@ -1281,7 +1307,8 @@ function trapezoid(h, w1, w2, ang, shift, chamfer=0, rounding=0, flip=false, anc
 
 
 
-module trapezoid(h, w1, w2, ang, shift, chamfer=0, rounding=0, flip=false, anchor=CENTER, spin=0, atype="box", angle) {
+module trapezoid(h, w1, w2, _named, ang, shift, chamfer=0, rounding=0, flip=false, anchor=CENTER, spin=0, atype="box", angle) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     path_over = trapezoid(h=h, w1=w1, w2=w2, ang=ang, shift=shift, chamfer=chamfer, rounding=rounding,
                           flip=flip, angle=angle,atype=atype,anchor="origin",_return_override=true);
     path=path_over[0];
@@ -1349,7 +1376,8 @@ module trapezoid(h, w1, w2, ang, shift, chamfer=0, rounding=0, flip=false, ancho
 //           stroke([[0,0],[0,7]], endcap2="arrow2");
 // Example(2D): Called as Function
 //   stroke(closed=true, star(n=5, r=50, ir=25));
-function star(n, r, ir, d, or, od, id, step, realign=false, align_tip, align_pit, anchor=CENTER, spin=0, atype="hull", _mat, _anchs) =
+function star(n, r, ir, _named, d, or, od, id, step, realign=false, align_tip, align_pit, anchor=CENTER, spin=0, atype="hull", _mat, _anchs) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     assert(in_list(atype, _ANCHOR_TYPES), "Anchor type must be \"hull\" or \"intersect\"")  
     assert(is_undef(align_tip) || is_vector(align_tip))
     assert(is_undef(align_pit) || is_vector(align_pit))
@@ -1395,7 +1423,8 @@ function star(n, r, ir, d, or, od, id, step, realign=false, align_tip, align_pit
     ) reorient(anchor,spin, two_d=true, path=path, p=path, extent=atype=="hull", anchors=anchors);
 
 
-module star(n, r, ir, d, or, od, id, step, realign=false, align_tip, align_pit, anchor=CENTER, spin=0, atype="hull") {
+module star(n, r, ir, _named, d, or, od, id, step, realign=false, align_tip, align_pit, anchor=CENTER, spin=0, atype="hull") {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     checks =
         assert(in_list(atype, _ANCHOR_TYPES), "Anchor type must be \"hull\" or \"intersect\"")
         assert(is_undef(align_tip) || is_vector(align_tip))
@@ -1548,8 +1577,9 @@ module jittered_poly(path, dist=1/512) {
 // Example(2D): Add bottom corner.  Here the bottom corner is quite large.  Guidance for 3d printing suggests that `bot_corner` should equal the layer thickness.
 //   teardrop2d(r=30, cap_h=35, bot_corner=5);
 
-module teardrop2d(r, ang=45, cap_h, d, circum=false, realign=false, bot_corner=0, anchor=CENTER, spin=0)
+module teardrop2d(r, ang=45, cap_h, _named, d, circum=false, realign=false, bot_corner=0, anchor=CENTER, spin=0)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     path = teardrop2d(r=r, d=d, ang=ang, circum=circum, realign=realign, cap_h=cap_h, bot_corner=bot_corner);
     attachable(anchor,spin, two_d=true, path=path, extent=false) {
         polygon(path);
@@ -1560,7 +1590,8 @@ module teardrop2d(r, ang=45, cap_h, d, circum=false, realign=false, bot_corner=0
 // _extrapt = true causes the point to be duplicated so a teardrop with no cap
 // has the same point count as one with a cap.  
 
-function teardrop2d(r, ang=45, cap_h, d, circum=false, realign=false, anchor=CENTER, spin=0, bot_corner=0, _extrapt=false) =
+function teardrop2d(r, ang=45, cap_h, _named, d, circum=false, realign=false, anchor=CENTER, spin=0, bot_corner=0, _extrapt=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     let(
         r = get_radius(r=r, d=d, dflt=1)
     )  
@@ -1684,7 +1715,8 @@ function teardrop2d(r, ang=45, cap_h, d, circum=false, realign=false, anchor=CEN
 //   r2 = floor(lookup($t, [[0,5], [0.5,30], [1,5]]));
 //   egg(length,r1,r2,R,$fn=180);
 //   color("black") text(str("r2=",r2), size=8, halign="center", valign="center");
-function egg(length, r1, r2, R, d1, d2, D, anchor=CENTER, spin=0) =
+function egg(length, r1, r2, R, _named, d1, d2, D, anchor=CENTER, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     let(
         r1 = get_radius(r1=r1,d1=d1),
         r2 = get_radius(r1=r2,d1=d2),
@@ -1713,9 +1745,10 @@ function egg(length, r1, r2, R, d1, d2, D, anchor=CENTER, spin=0) =
     )
     reorient(anchor, spin, two_d=true, path=path, extent=true, p=path, anchors=anchors);
 
-module egg(length,r1,r2,R,d1,d2,D,anchor=CENTER, spin=0)
+module egg(length,r1,r2,R,_named, d1,d2,D,anchor=CENTER, spin=0)
 {
-  path = egg(length,r1,r2,R,d1,d2,D);
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
+  path = egg(length=length,r1=r1,r2=r2,R=R,d1=d1,d2=d2,D=D);
   r1 = get_radius(r1=r1,d1=d1);
   r2 = get_radius(r1=r2,d1=d2);
   anchors = [named_anchor("left", [-length/2+r1,0], BACK, 0),
@@ -1809,8 +1842,9 @@ module egg(length,r1,r2,R,d1,d2,D,anchor=CENTER, spin=0)
 //   stroke(region,width=.25);
 //   color("red") dashed_stroke(path,dashpat=[1.5,1.5],closed=true,width=.25);
 
-module ring(n,ring_width,r,r1,r2,angle,d,d1,d2,cp,points,corner, width,thickness,start, long=false, full=true, cw=false,ccw=false, anchor=CENTER, spin=0)
+module ring(n,ring_width,_named, r,r1,r2,angle,d,d1,d2,cp,points,corner, width,thickness,start, long=false, full=true, cw=false,ccw=false, anchor=CENTER, spin=0)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
   R = ring(n=n,r=r,ring_width=ring_width,r1=r1,r2=r2,angle=angle,d=d,d1=d1,d2=d2,cp=cp,points=points,corner=corner, width=width,thickness=thickness,start=start,
            long=long, full=full, cw=cw, ccw=ccw);
   attachable(anchor,spin,two_d=true,region=is_region(R)?R:undef,path=is_region(R)?undef:R,extent=false) {
@@ -1819,7 +1853,8 @@ module ring(n,ring_width,r,r1,r2,angle,d,d1,d2,cp,points,corner, width,thickness
   }
 }  
 
-function ring(n,ring_width,r,r1,r2,angle,d,d1,d2,cp,points,corner, width,thickness,start, long=false, full=true, cw=false,ccw=false) =
+function ring(n,ring_width,_named, r,r1,r2,angle,d,d1,d2,cp,points,corner, width,thickness,start, long=false, full=true, cw=false,ccw=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(
         r1 = is_def(r1) ? assert(is_undef(d1),"Cannot define r1 and d1")r1
            : is_def(d1) ? d1/2
@@ -2044,7 +2079,8 @@ function ring(n,ring_width,r,r1,r2,angle,d,d1,d2,cp,points,corner, width,thickne
 // Example(2D): Smallest possible convex width is the diameter of the larger circle
 //   glued_circles(r1=25, r2=10, spread=40, width=50);
 
-function glued_circles(r, spread, tangent, r1,r2,d,d1,d2, bulge, blendR,blendD, width, anchor=CENTER, spin=0) =
+function glued_circles(r, spread, _named, tangent, r1,r2,d,d1,d2, bulge, blendR,blendD, width, anchor=CENTER, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
   let(
       spread = is_undef(spread) ? echo("In glued_circles: setting spread=10.  This legacy default value is deprecated and will be removed.") 10
              : spread,
@@ -2115,8 +2151,9 @@ function glued_circles(r, spread, tangent, r1,r2,d,d1,d2, bulge, blendR,blendD, 
   reorient(anchor,spin, two_d=true, path=path, extent=true, p=path);
 
 
-module glued_circles(r,spread, tangent, r1,r2,d,d1,d2, bulge, blendR,blendD, width, anchor=CENTER, spin=0)
-{  
+module glued_circles(r,spread, _named, tangent, r1,r2,d,d1,d2, bulge, blendR,blendD, width, anchor=CENTER, spin=0)
+{
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");  
     path = glued_circles(r=r, spread=spread, tangent=tangent, r1=r1, r2=r2, d=d, d1=d1, d2=d2,
                          bulge=bulge, blendR=blendR, blendD=blendD,width=width);
     attachable(anchor,spin, two_d=true, path=path, extent=true) {
@@ -2333,10 +2370,11 @@ function _gs_indent_R(r1,r2,s,h) =
 //   semicircle(r=10);
 //   color("lightblue")semicircle(r=10, rounding=[20,0]);
 //   color("green")semicircle(r=10, chamfer=[20,0]);
-module semicircle(r, thickness, width, angle, long=false,
+module semicircle(r, _named, thickness, width, angle, long=false,
                   rounding=0, chamfer=0, extra=0, k=0.75, d,
                   anchor=CENTER, spin=0)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     section = _semicircle_section(r=r, d=d, thickness=thickness, width=width,
                                  angle=angle, long=long, rounding=rounding,
                                  chamfer=chamfer, extra=extra, k=k);
@@ -2347,9 +2385,10 @@ module semicircle(r, thickness, width, angle, long=false,
     }
 }
 
-function semicircle(r, thickness, width, angle, long=false,
+function semicircle(r, _named, thickness, width, angle, long=false,
                     rounding=0, chamfer=0, extra=0, k=0.75, d,
                     anchor=CENTER, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     let(
         section = _semicircle_section(r=r, d=d, thickness=thickness, width=width,
                                      angle=angle, long=long, rounding=rounding,
@@ -2686,12 +2725,13 @@ function _semicircle_geom(dims) =
 //   squircle([60,40], 0.5, anchor=(BOTTOM+LEFT), atype="perim", spin=20)
 //       show_anchors();
 
-module squircle(size, squareness=0.5, style="fg", anchor=CENTER, spin=0, atype="box" ) {
+module squircle(size, squareness=0.5, _named, style="fg", anchor=CENTER, spin=0, atype="box" ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     check = assert(squareness >= 0 && squareness <= 1);
     anchorchk = assert(in_list(atype, ["box", "perim"]));
     size = is_num(size) ? [size,size] : point2d(size);
     assert(all_positive(size), "All components of size must be positive.");
-    path = squircle(size, squareness, style, atype="box");
+    path = squircle(size=size, squareness=squareness, style=style, atype="box");
     if (atype == "box") {
         attachable(anchor, spin, two_d=true, size=size, extent=false) {
             polygon(path);
@@ -2706,7 +2746,8 @@ module squircle(size, squareness=0.5, style="fg", anchor=CENTER, spin=0, atype="
 }
 
 
-function squircle(size, squareness=0.5, style="fg", anchor=CENTER, spin=0, atype="box") =
+function squircle(size, squareness=0.5, _named, style="fg", anchor=CENTER, spin=0, atype="box") =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(squareness >= 0 && squareness <= 1)
     assert(is_num(size) || is_vector(size,2))
     assert(in_list(atype, ["box", "perim"]))
@@ -2831,7 +2872,8 @@ function _squircle_bz(size, squareness) =
 // Example(2D): Called as Function
 //   stroke(closed=true, keyhole(l=60, r1=20, r2=40));
 
-function keyhole(l, r1, r2, shoulder_r=0, d1, d2, length, anchor=CTR, spin=0) =
+function keyhole(l, r1, r2, _named, shoulder_r=0, d1, d2, length, anchor=CTR, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     let(
         l = first_defined([l,length,15]),
         r1 = get_radius(r=r1, d=d1, dflt=5),
@@ -2869,7 +2911,8 @@ function keyhole(l, r1, r2, shoulder_r=0, d1, d2, length, anchor=CTR, spin=0) =
     ) reorient(anchor,spin, two_d=true, path=path, extent=true, p=path);
 
 
-module keyhole(l, r1, r2, shoulder_r=0, d1, d2, length, anchor=CTR, spin=0) {
+module keyhole(l, r1, r2, _named, shoulder_r=0, d1, d2, length, anchor=CTR, spin=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     path = keyhole(l=l, r1=r1, r2=r2, shoulder_r=shoulder_r, d1=d1, d2=d2, length=length);
     attachable(anchor,spin, two_d=true, path=path, extent=true) {
         polygon(path);
@@ -2907,7 +2950,8 @@ module keyhole(l, r1, r2, shoulder_r=0, d1, d2, length, anchor=CTR, spin=0) {
 //   reuleaux_polygon(n=3, d=50) show_anchors(custom=false);
 // Examples(2D): Named anchors exist for the tips
 //   reuleaux_polygon(n=3, d=50) show_anchors(std=false);
-module reuleaux_polygon(n=3, r, d, anchor=CENTER, spin=0) {
+module reuleaux_polygon(n=3, r, _named, d, anchor=CENTER, spin=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     check = assert(n>=3 && (n%2)==1);
     r = get_radius(r=r, d=d, dflt=1);
     path = reuleaux_polygon(n=n, r=r);
@@ -2924,7 +2968,8 @@ module reuleaux_polygon(n=3, r, d, anchor=CENTER, spin=0) {
 }
 
 
-function reuleaux_polygon(n=3, r, d, anchor=CENTER, spin=0) =
+function reuleaux_polygon(n=3, r, _named, d, anchor=CENTER, spin=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(n>=3 && (n%2)==1)
     let(
         r = get_radius(r=r, d=d, dflt=1),
@@ -3007,7 +3052,8 @@ function reuleaux_polygon(n=3, r, d, anchor=CENTER, spin=0) =
 // Examples:
 //   linear_extrude(height=0.3, scale=0) supershape(step=1, m1=6, n1=0.4, n2=0, n3=6);
 //   linear_extrude(height=5, scale=0) supershape(step=1, b=3, m1=6, n1=3.8, n2=16, n3=10);
-function supershape(step=0.5, n, m1=4, m2, n1=1, n2, n3, a=1, b, r, d,anchor=CENTER, spin=0, atype="hull") =
+function supershape(step=0.5, _named, n, m1=4, m2, n1=1, n2, n3, a=1, b, r, d,anchor=CENTER, spin=0, atype="hull") =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(in_list(atype, _ANCHOR_TYPES), "Anchor type must be \"hull\" or \"intersect\"")
     let(
         n = first_defined([n, ceil(360/step)]),
@@ -3023,7 +3069,8 @@ function supershape(step=0.5, n, m1=4, m2, n1=1, n2, n3, a=1, b, r, d,anchor=CEN
         path = [for (i=idx(angs)) scale*rvals[i]*[cos(angs[i]), sin(angs[i])]]
     ) reorient(anchor,spin, two_d=true, path=path, p=path, extent=atype=="hull");
 
-module supershape(step=0.5,n,m1=4,m2=undef,n1=1,n2=undef,n3=undef,a=1,b=undef, r=undef, d=undef, anchor=CENTER, spin=0, atype="hull") {
+module supershape(step=0.5,_named, n,m1=4,m2=undef,n1=1,n2=undef,n3=undef,a=1,b=undef, r=undef, d=undef, anchor=CENTER, spin=0, atype="hull") {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     check = assert(in_list(atype, _ANCHOR_TYPES), "Anchor type must be \"hull\" or \"intersect\"");
     path = supershape(step=step,n=n,m1=m1,m2=m2,n1=n1,n2=n2,n3=n3,a=a,b=b,r=r,d=d);
     attachable(anchor,spin,extent=atype=="hull", two_d=true, path=path) {
@@ -3100,7 +3147,8 @@ function _superformula(theta,m1,m2,n1,n2=1,n3=1,a=1,b=1) =
 //   txt = "This is the string";
 //   arc_copies(r=50, n=len(txt), sa=0, ea=180)
 //       text(select(txt,-1-$idx), size=10, anchor=str("baseline",CENTER), spin=-90);
-module text(text, size, font, direction="ltr", language="en", script="latin", halign, valign, spacing=1.0,em,anchor="baseline", spin=0) {
+module text(text, size, font, _named, direction="ltr", language="en", script="latin", halign, valign, spacing=1.0,em,anchor="baseline", spin=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     no_children($children);
     pass_em = version_num() >= 20260314;
     if (!pass_em && num_defined([size,em])==2)
@@ -3185,8 +3233,9 @@ module text(text, size, font, direction="ltr", language="en", script="latin", ha
 //   round2d(or=10) {square([40,100], center=true); square([100,40], center=true);}
 //   round2d(ir=10) {square([40,100], center=true); square([100,40], center=true);}
 //   round2d(or=16,ir=8) {square([40,100], center=true); square([100,40], center=true);}
-module round2d(r, or, ir)
+module round2d(r, _named, or, ir)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     or = get_radius(r1=or, r=r, dflt=0);
     ir = get_radius(r1=ir, r=r, dflt=0);
     offset(or) offset(-ir-or) offset(delta=ir,chamfer=true) children();

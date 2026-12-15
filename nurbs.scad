@@ -135,12 +135,13 @@ function _nurbs_breaks(degree, pinfo) =
 // Example(2D,NoAxes): Show the breakpoints of a curve in parameter space
 //   pts = [[13,43],[30,52],[49,22],[24,3]];
 //   echo(nurbs_curve_breaks(pts, 2));
-function nurbs_curve_breaks(control, degree, mult, type="clamped", knots) =
+function nurbs_curve_breaks(control, degree, _named, mult, type="clamped", knots) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     is_list(control) && in_list(control[0], ["closed","open","clamped"]) ?
        assert(len(control)>=6, "Invalid NURBS parameter list")
        assert(num_defined([degree,mult,knots])==0,
               "Cannot give degree, mult or knots when you provide a NURBS parameter list")
-       nurbs_curve_breaks(control[2], control[1], mult=control[4], type=control[0], knots=control[3])
+       nurbs_curve_breaks(control=control[2], degree=control[1], mult=control[4], type=control[0], knots=control[3])
   : _nurbs_breaks(degree, _nurbs_param_info(control, degree, mult, type, knots));
 
 
@@ -368,7 +369,8 @@ function nurbs_curve_breaks(control, degree, mult, type="clamped", knots) =
 //   color("red") stroke([corner-15*unit(tang[0]), corner], endcap2="arrow2", width=1);
 //   color("blue") stroke([corner, corner+15*unit(tang[1])], endcap2="arrow2", width=1);
                      
-function nurbs_curve(control,degree,splinesteps,u,  mult,weights,type="clamped",knots,deriv=0,two_sided=false,close_loop=false) =
+function nurbs_curve(control,degree,splinesteps,_named, u,  mult,weights,type="clamped",knots,deriv=0,two_sided=false,close_loop=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     let(
         splinesteps = !any_defined([splinesteps,u]) ? 16 : splinesteps
     )
@@ -376,10 +378,10 @@ function nurbs_curve(control,degree,splinesteps,u,  mult,weights,type="clamped",
        assert(len(control)>=6, "Invalid NURBS parameter list")
        assert(num_defined([degree,mult,weights,knots])==0,
               "Cannot give degree, mult, weights or knots when you provide a NURBS parameter list")
-       nurbs_curve(control[2], control[1], splinesteps, u, weights=control[5],mult=control[4], type=control[0], knots=control[3], deriv=deriv, two_sided=two_sided, close_loop=close_loop)
+       nurbs_curve(control=control[2], degree=control[1], splinesteps=splinesteps, u=u, weights=control[5],mult=control[4], type=control[0], knots=control[3], deriv=deriv, two_sided=two_sided, close_loop=close_loop)
   : assert(num_defined([splinesteps,u])==1, "Must define exactly one of u and splinesteps")
     is_finite(u) ?
-        let(r=nurbs_curve(control,degree,u=[u],mult=mult,weights=weights,knots=knots,type=type,deriv=deriv,two_sided=two_sided,close_loop=close_loop))
+        let(r=nurbs_curve(control=control,degree=degree,u=[u],mult=mult,weights=weights,knots=knots,type=type,deriv=deriv,two_sided=two_sided,close_loop=close_loop))
         !is_list(deriv) ? r[0] : [for(d=r) d[0]]
   : assert(is_undef(splinesteps) || (is_int(splinesteps) && splinesteps>0), "splinesteps must be a positive integer")
     let(u=is_range(u) ? list(u) : u)
@@ -391,7 +393,7 @@ function nurbs_curve(control,degree,splinesteps,u,  mult,weights,type="clamped",
                            hctrl = [for(i=idx(control)) [each control[i]*weights[i],weights[i]]]
                       )
                       deriv == 0 ?
-                          let(curve = nurbs_curve(hctrl,degree,u=u,splinesteps=splinesteps, mult=mult, knots=knots, type=type, close_loop=close_loop))
+                          let(curve = nurbs_curve(control=hctrl,degree=degree,u=u,splinesteps=splinesteps, mult=mult, knots=knots, type=type, close_loop=close_loop))
                           [for(pt=curve) select(pt,0,-2)/last(pt)]
                       :
                           assert(is_list(deriv) ? min(deriv)>=0 : deriv>=0, "Derivative orders must be non-negative")
@@ -403,7 +405,7 @@ function nurbs_curve(control,degree,splinesteps,u,  mult,weights,type="clamped",
                                // left/right derivatives can be formed at points where the curve
                                // may not be differentiable.  Entries of hderivs[k] for k>=1 are
                                // singletons [v] or pairs [left,right]; hderivs[0] is plain points.
-                               hderivs = nurbs_curve(hctrl, degree, u=u, splinesteps=splinesteps,
+                               hderivs = nurbs_curve(control=hctrl, degree=degree, u=u, splinesteps=splinesteps,
                                                      mult=mult, knots=knots, type=type,
                                                      deriv=[for(k=[0:1:max_d]) k], two_sided=true, close_loop=close_loop),
                                n_u     = len(hderivs[0]),
@@ -729,7 +731,7 @@ function _calc_mult(knots) =
 // Topics: NURBS, Debugging
 // See Also: nurbs_curve()
 // Usage:
-//   debug_nurbs(control, degree, [width], [splinesteps=], [type=], [mult=], [knots=], [size=], [show_weights=], [show_knots=], [show_index=]);
+//   debug_nurbs(control, degree, [splinesteps], [width=], [type=], [mult=], [knots=], [size=], [show_weights=], [show_knots=], [show_index=]);
 // Description:
 //   Displays a 2D or 3D NURBS and the associated control points to help debug NURBS curves.  You can display the
 //   control point indices and weights, and can also display the knot points.
@@ -738,9 +740,11 @@ function _calc_mult(knots) =
 //   control = list of control points in any dimension or a NURBS parameter list
 //   degree = degree of NURBS
 //   splinesteps = number of segments between each pair of knots.  Default: 16
+//   ---
 //   width = width of the line.  Default: 1
 //   size = size of text annotations.  Default: 3 times the width
 //   mult = multiplicity vector for NURBS
+//   knots = Knot vector for NURBS.
 //   weights = weight vector for NURBS
 //   type = NURBS type, one of "clamped", "open" or "closed".  Default: "clamped"
 //   show_index = if true then display index of each control point vertex.  Default: true
@@ -758,13 +762,14 @@ function _calc_mult(knots) =
 //   debug_nurbs(pts,4,type="closed",weights=weights);
 //
 
-module debug_nurbs(control,degree,splinesteps=16,width=1, size, mult,weights,type="clamped",knots, show_weights, show_knots=false, show_index=true, show_control=true)
+module debug_nurbs(control,degree,splinesteps=16,_named, width=1, size, mult,weights,type="clamped",knots, show_weights, show_knots=false, show_index=true, show_control=true)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
   if (is_list(control) && in_list(control[0], ["closed","open","clamped"])) {
     assert(len(control)>=6, "Invalid NURBS parameter list")
     assert(num_defined([degree,mult,weights,knots])==0,
            "Cannot give degree, mult, weights or knots when you provide a NURBS parameter list")
-    debug_nurbs(control[2], control[1], splinesteps, width, size, weights=control[5],mult=control[4], type=control[0], knots=control[3],
+    debug_nurbs(control=control[2], degree=control[1], splinesteps=splinesteps, width=width, size=size, weights=control[5],mult=control[4], type=control[0], knots=control[3],
                 show_weights=show_weights, show_knots=show_knots, show_index=show_index, show_control=show_control);
   }
   else {
@@ -1203,10 +1208,11 @@ module debug_nurbs(control,degree,splinesteps=16,width=1, size, mult,weights,typ
 //   color("black") move_copies(sharp) circle(r=.6, $fn=16);
 
  
-function nurbs_interp(points, degree, method="centripetal", closed=false,
+function nurbs_interp(points, degree, _named, method="centripetal", closed=false,
                       deriv=undef, start_deriv=undef, end_deriv=undef,
                       curvature=undef, start_curvature=undef, end_curvature=undef,
                       corners=undef, extra_pts=0, smooth=3) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_path(points, undef) && len(points) >= 2,
            "nurbs_interp: points must be a path (list of same-dimension vectors) with at least 2 points")
     assert(is_num(degree) && degree >= 1,
@@ -1335,7 +1341,7 @@ function nurbs_interp(points, degree, method="centripetal", closed=false,
 //   show_curvature  = Show curvature-constraint circles / disks.  Default: `true`
 //
 
-module debug_nurbs_interp(points, degree, splinesteps=16, method="centripetal",
+module debug_nurbs_interp(points, degree, splinesteps=16, _named, method="centripetal",
                           closed=false, deriv=undef,
                           start_deriv=undef, end_deriv=undef,
                           curvature=undef, start_curvature=undef, end_curvature=undef,
@@ -1344,6 +1350,7 @@ module debug_nurbs_interp(points, degree, splinesteps=16, method="centripetal",
                           show_control=false, show_knots=false,
                           show_deriv=true, show_curvature=true,
                           control_index=false, data_index=true) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     result = nurbs_interp(points, degree, method=method,
                           closed=closed, deriv=deriv,
                           start_deriv=start_deriv, end_deriv=end_deriv,
@@ -1483,16 +1490,17 @@ module debug_nurbs_interp(points, degree, splinesteps=16, method="centripetal",
 //   times   = Number of degree-elevation steps.  Default: `1`
 //   weights = Weight at each control point
 
-function nurbs_elevate_degree(control, degree, knots=undef,
+function nurbs_elevate_degree(control, degree, _named, knots=undef,
                               type="clamped", times=1, weights=undef,
                               mult=undef) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     // Accept a NURBS parameter list as the first argument.
     is_list(control) && in_list(control[0], ["closed","open","clamped"]) ?
          assert(len(control)>=6, "Invalid NURBS parameter list")
          assert(num_defined([degree,mult,weights,knots])==0,
                 "Cannot give degree, mult, weights or knots when you provide a NURBS parameter list")
          times == 0 ? control
-         : nurbs_elevate_degree(control[2], control[1], control[3],
+         : nurbs_elevate_degree(control=control[2], degree=control[1], knots=control[3],
                                 type=control[0], times=times,
                                 weights=control[5], mult=control[4])
   : times == 0
@@ -1505,7 +1513,7 @@ function nurbs_elevate_degree(control, degree, knots=undef,
              "nurbs_elevate_degree: weights must have same length as control points")
       let(
           homo      = [for (i = idx(control)) [each control[i]*weights[i],weights[i]]],
-          r         = nurbs_elevate_degree(homo, degree, knots=knots, type=type, times=times, mult=mult),
+          r         = nurbs_elevate_degree(control=homo, degree=degree, knots=knots, type=type, times=times, mult=mult),
           new_w     = [for (pt = r[2]) last(pt)],
           new_ctrl  = [for (pt = r[2]) slice(pt,0,-2)/last(pt) ]
       )
@@ -1599,7 +1607,7 @@ function nurbs_elevate_degree(control, degree, knots=undef,
     )
     times == 1
     ? [type, r[2], new_ctrl, new_knots, undef, undef]
-    : nurbs_elevate_degree(new_ctrl, r[2], new_knots, type=type, times=times-1);
+    : nurbs_elevate_degree(control=new_ctrl, degree=r[2], knots=new_knots, type=type, times=times-1);
 
 
 // Length is the integral of speed ||C'(u)|| over the public u-domain.
@@ -1705,13 +1713,14 @@ function _nurbs_length_range(degree, pinfo, start_u, end_u, tol, maxdepth, dim=u
 // Example(2D,NoAxes): Partial length on a closed curve
 //   pts = [[13,43],[30,52],[49,22],[24,3]];
 //   echo(nurbs_length(pts, 2, type="closed", u=[0.75,0.25]));
-function nurbs_length(control, degree, u=[0,1], mult, weights, type="clamped", knots,
+function nurbs_length(control, degree, _named, u=[0,1], mult, weights, type="clamped", knots,
                       tol=1e-6, maxdepth=10) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     is_list(control) && in_list(control[0], ["closed","open","clamped"]) ?
        assert(len(control)>=6, "Invalid NURBS parameter list")
        assert(num_defined([degree,mult,weights,knots])==0,
               "Cannot give degree, mult, weights or knots when you provide a NURBS parameter list")
-       nurbs_length(control[2], control[1], u=u, mult=control[4], weights=control[5], type=control[0], knots=control[3],
+       nurbs_length(control=control[2], degree=control[1], u=u, mult=control[4], weights=control[5], type=control[0], knots=control[3],
                     tol=tol, maxdepth=maxdepth)
   : assert(is_vector(u,2) && u[0]>=0 && u[0]<=1 && u[1]>=0 && u[1]<=1,
            "u must be a 2-vector [u0,u1] with both entries in the interval [0,1]")
@@ -1819,13 +1828,14 @@ function _nurbs_cut_bisect_dir(degree, pinfo, u0, u1, target, tol, u_tol, maxdep
 //   pt = nurbs_curve(pts, 2, u=u2, type="closed");
 //   stroke(nurbs_curve(pts, 2, splinesteps=16, type="closed"));
 //   color("red") move(pt) circle(r=1.5, $fn=16);
-function nurbs_cut(dist, control, degree, mult, weights, type="clamped", knots,
+function nurbs_cut(dist, control, degree, _named, mult, weights, type="clamped", knots,
                    u=0, tol=1e-6, u_tol=1e-8, maxdepth=10, maxiter=50) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     is_list(control) && in_list(control[0], ["closed","open","clamped"]) ?
        assert(len(control)>=6, "Invalid NURBS parameter list")
        assert(num_defined([degree,mult,weights,knots])==0,
               "Cannot give degree, mult, weights or knots when you provide a NURBS parameter list")
-       nurbs_cut(dist, control[2], control[1], mult=control[4], weights=control[5], type=control[0], knots=control[3],
+       nurbs_cut(dist=dist, control=control[2], degree=control[1], mult=control[4], weights=control[5], type=control[0], knots=control[3],
                 u=u, tol=tol, u_tol=u_tol, maxdepth=maxdepth, maxiter=maxiter)
   : assert(is_num(dist), "dist must be a number")
     assert(is_num(u) && u>=0 && u<=1, "u must be in the interval [0,1]")
@@ -1949,12 +1959,13 @@ function is_nurbs_patch(x) =
 //   pts = nurbs_patch_points(patch, 3, splinesteps=5);
 //   move_copies(flatten(pts)) sphere(r=2,$fn=16);
 
-function nurbs_patch_points(patch, degree, splinesteps, u, v, weights, type=["clamped","clamped"], mult=[undef,undef], knots=[undef,undef]) =
+function nurbs_patch_points(patch, degree, splinesteps, _named, u, v, weights, type=["clamped","clamped"], mult=[undef,undef], knots=[undef,undef]) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     is_list(patch) && _valid_surface_type(patch[0]) ?
        assert(len(patch)>=6, "NURBS parameter list is invalid")
        assert(num_defined([degree,weights])==0 && mult==[undef,undef] && knots==[undef,undef],
               "Cannot give degree, mult, weights or knots when you provide a NURBS parameter list")
-       nurbs_patch_points(patch[2], patch[1], splinesteps, u, v, patch[5], patch[0], knots=patch[3],mult=patch[4])
+       nurbs_patch_points(patch=patch[2], degree=patch[1], splinesteps=splinesteps, u=u, v=v, weights=patch[5], type=patch[0], knots=patch[3],mult=patch[4])
   : assert(is_undef(splinesteps) || !any_defined([u,v]), "Cannot combine splinesteps with u and v")
     is_def(weights) ?
        assert(is_matrix(weights,len(patch),len(patch[0])), "The weights parameter must be a matrix that matches the size of the patch array")
@@ -1988,8 +1999,8 @@ function nurbs_patch_points(patch, degree, splinesteps, u, v, weights, type=["cl
     )
     is_num(u) && is_num(v)? nurbs_curve([for (control=patch) nurbs_curve(control, degree[1], u=v, type=type[1], mult=mult[1], knots=knots[1])],
                                         degree[0], u=u, type=type[0], mult=mult[0], knots=knots[0])
-  : is_num(u) ? nurbs_patch_points(patch, degree, u=[u], v=v, knots=knots, mult=mult, type=type)[0]
-  : is_num(v) ? column(nurbs_patch_points(patch, degree, u=u, v=[v], knots=knots, mult=mult, type=type),0)
+  : is_num(u) ? nurbs_patch_points(patch=patch, degree=degree, u=[u], v=v, knots=knots, mult=mult, type=type)[0]
+  : is_num(v) ? column(nurbs_patch_points(patch=patch, degree=degree, u=u, v=[v], knots=knots, mult=mult, type=type),0)
   :                                      
     let(
         vsplines = [for (i = idx(patch[0])) nurbs_curve(column(patch,i), degree[0], splinesteps=splinesteps[0],u=u, type=type[0],mult=mult[0],knots=knots[0])]
@@ -2102,12 +2113,13 @@ function nurbs_patch_points(patch, degree, splinesteps, u, v, weights, type=["cl
 //           }
 //   }
 
-function nurbs_normals(patch, degree, splinesteps, u, v, weights, type=["clamped","clamped"], mult=[undef,undef], knots=[undef,undef], two_sided=false) =
+function nurbs_normals(patch, degree, splinesteps, _named, u, v, weights, type=["clamped","clamped"], mult=[undef,undef], knots=[undef,undef], two_sided=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     is_list(patch) && _valid_surface_type(patch[0]) ?
        assert(len(patch)>=6, "NURBS parameter list is invalid")
        assert(num_defined([degree,weights])==0 && mult==[undef,undef] && knots==[undef,undef],
               "Cannot give degree, mult, weights or knots when you provide a NURBS parameter list")
-       nurbs_normals(patch[2], patch[1], splinesteps, u, v, patch[5], patch[0], knots=patch[3], mult=patch[4], two_sided=two_sided)
+       nurbs_normals(patch=patch[2], degree=patch[1], splinesteps=splinesteps, u=u, v=v, weights=patch[5], type=patch[0], knots=patch[3], mult=patch[4], two_sided=two_sided)
   : assert(is_undef(splinesteps) || !any_defined([u,v]), "Cannot combine splinesteps with u and v")
     assert(is_bool(two_sided), "two_sided must be a boolean")
     assert(is_nurbs_patch(patch), "Input patch is not a rectangular array of points")
@@ -2288,12 +2300,13 @@ function _nurbs_normal_at(H, hu, hv, rational, two_sided) =
 //   vknots = [0, 1/2, 1/2, 1/2, 1];               
 //   vnf = nurbs_vnf(patch, 3,weights=weights, knots=[undef,vknots]);
 //   vnf_polyhedron(vnf);    
-function nurbs_vnf(patch, degree, splinesteps=16, weights, type="clamped", mult, knots, style="default", reverse=false, triangulate=false, caps,cap1,cap2) =
+function nurbs_vnf(patch, degree, splinesteps=16, _named, weights, type="clamped", mult, knots, style="default", reverse=false, triangulate=false, caps,cap1,cap2) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
    is_list(patch) && _valid_surface_type(patch[0]) ?
       assert(len(patch)>=6, "NURBS parameter list is invalid")
       assert(num_defined([degree,mult,weights,knots])==0,
               "Cannot give degree, mult, weights or knots when you provide a NURBS parameter list")
-      nurbs_vnf(patch[2], patch[1], splinesteps, patch[5], patch[0], knots=patch[3], mult=patch[4], style=style,caps=caps,cap1=cap1,cap2=cap2,
+      nurbs_vnf(patch=patch[2], degree=patch[1], splinesteps=splinesteps, weights=patch[5], type=patch[0], knots=patch[3], mult=patch[4], style=style,caps=caps,cap1=cap1,cap2=cap2,
                                                                reverse=reverse, triangulate=triangulate)
  : assert(is_nurbs_patch(patch),"Input patch is not a rectangular array of points")
    assert(_valid_surface_type(type), "type must be one of or a list of two of: \"closed\", \"clamped\" and \"open\"")
@@ -2318,14 +2331,15 @@ function _valid_surface_type(type) =
   
 
 
-module nurbs_vnf(patch, degree, splinesteps=16, weights, type="clamped", mult, knots, style="default", reverse=false, triangulate=false,
+module nurbs_vnf(patch, degree, splinesteps=16, _named, weights, type="clamped", mult, knots, style="default", reverse=false, triangulate=false,
                  convexity=2, cp="centroid", anchor="origin", spin=0, orient=UP, atype="hull", caps, cap1, cap2) 
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
    if (is_list(patch) && _valid_surface_type(patch[0])){
        assert(len(patch)>=6, "NURBS parameter list is invalid");
        assert(num_defined([degree,mult,weights,knots])==0,
               "Cannot give degree, mult, weights or knots when you provide a NURBS parameter list");
-       nurbs_vnf(patch[2], patch[1], splinesteps, patch[5], patch[0], mult=patch[4], knots=patch[3], style=style, reverse=reverse, triangulate=triangulate,
+       nurbs_vnf(patch=patch[2], degree=patch[1], splinesteps=splinesteps, weights=patch[5], type=patch[0], mult=patch[4], knots=patch[3], style=style, reverse=reverse, triangulate=triangulate,
                  convexity=convexity, cp=cp, anchor=anchor, spin=spin, orient=orient, atype=atype, caps=caps, cap1=cap1, cap2=cap2) children();
    }
    else {
@@ -2475,7 +2489,7 @@ module nurbs_vnf(patch, degree, splinesteps=16, weights, type="clamped", mult, k
 // Usage: As a function, returns a NURBS parameter list:
 //   nurbs_param = nurbs_interp_surface(points, degree, [method=], [row_wrap=], [col_wrap=], [normal1=], [normal2=], [flat_edges=], [flat_end1=], [flat_end2=], [row_edges=], [col_edges=], [extra_pts=], [smooth=], [first_row_deriv=], [last_row_deriv=], [first_col_deriv=], [last_col_deriv=]);
 // Usage: As a module, renders the surface directly:
-//   nurbs_interp_surface(points, degree, [splinesteps=], [row_wrap=], [col_wrap=], [method=], [extra_pts=], [smooth=], ...) CHILDREN;
+//   nurbs_interp_surface(points, degree, [splinesteps], [row_wrap=], [col_wrap=], [method=], [extra_pts=], [smooth=], ...) CHILDREN;
 // Description:
 //   Finds the control points and knot vectors for a NURBS surface of the specified degree that passes
 //   exactly through every data point in a grid of 3D points.  The result has
@@ -2807,7 +2821,7 @@ module nurbs_vnf(patch, degree, splinesteps=16, weights, type="clamped", mult, k
 
 
 
-function nurbs_interp_surface(points, degree, method="centripetal",
+function nurbs_interp_surface(points, degree, _named, method="centripetal",
                               row_wrap=false, col_wrap=false,
                               first_row_deriv=undef, last_row_deriv=undef,
                               first_col_deriv=undef, last_col_deriv=undef,
@@ -2816,6 +2830,7 @@ function nurbs_interp_surface(points, degree, method="centripetal",
                               flat_edges=undef,
                               row_edges=undef, col_edges=undef,
                               extra_pts=0, smooth=3) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     // Preamble: extract shape/edge info needed for closed-direction dispatch.
     let(
         n_rows      = len(points),
@@ -2842,7 +2857,7 @@ function nurbs_interp_surface(points, degree, method="centripetal",
                               if (j > 0) j],
             adj_ve     = len(adj_ve_raw) == 0 ? undef : adj_ve_raw
         )
-        let(inner = nurbs_interp_surface(new_pts, degree, method=method,
+        let(inner = nurbs_interp_surface(points=new_pts, degree=degree, method=method,
                 row_wrap=row_wrap, col_wrap=false,
                 first_row_deriv=first_row_deriv, last_row_deriv=last_row_deriv,
                 first_col_deriv=first_col_deriv, last_col_deriv=last_col_deriv,
@@ -2867,7 +2882,7 @@ function nurbs_interp_surface(points, degree, method="centripetal",
                               if (j > 0) j],
             adj_ue     = len(adj_ue_raw) == 0 ? undef : adj_ue_raw
         )
-        let(inner = nurbs_interp_surface(new_pts, degree, method=method,
+        let(inner = nurbs_interp_surface(points=new_pts, degree=degree, method=method,
                 row_wrap=false, col_wrap=col_wrap,
                 first_row_deriv=first_row_deriv, last_row_deriv=last_row_deriv,
                 first_col_deriv=first_col_deriv, last_col_deriv=last_col_deriv,
@@ -3413,7 +3428,7 @@ function nurbs_interp_surface(points, degree, method="centripetal",
 
 
 module nurbs_interp_surface(points, degree, splinesteps=16,
-                            method="centripetal",
+                            _named, method="centripetal",
                             row_wrap=false, col_wrap=false,
                             style="default", reverse=false, triangulate=false,
                             caps=undef, cap1=undef, cap2=undef,
@@ -3428,7 +3443,8 @@ module nurbs_interp_surface(points, degree, splinesteps=16,
                             atype="hull", convexity=10, cp="centroid", anchor="origin", spin=0, orient=UP
 )
    {
-    result = nurbs_interp_surface(points, degree,
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
+    result = nurbs_interp_surface(points=points, degree=degree,
                  method=method, row_wrap=row_wrap, col_wrap=col_wrap,
                  first_row_deriv=first_row_deriv, last_row_deriv=last_row_deriv,
                  first_col_deriv=first_col_deriv, last_col_deriv=last_col_deriv,
@@ -3447,13 +3463,14 @@ module nurbs_interp_surface(points, degree, splinesteps=16,
                     translate(pt) sphere(r=data_size, $fn=16);
 }
 
-function nurbs_sheet(delta, patch, degree, splinesteps=16, edge="chamfer", style="default",
+function nurbs_sheet(delta, patch, degree, _named, splinesteps=16, edge="chamfer", style="default",
                      weights, type=["clamped","clamped"], mult=[undef,undef], knots=[undef,undef]) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     is_list(patch) && _valid_surface_type(patch[0]) ?
        assert(len(patch)>=6, "NURBS parameter list is invalid")
        assert(num_defined([degree,weights])==0 && mult==[undef,undef] && knots==[undef,undef],
               "Cannot give degree, mult, weights or knots when you provide a NURBS parameter list")
-       nurbs_sheet(delta, patch[2], patch[1], splinesteps=splinesteps, edge=edge,
+       nurbs_sheet(delta=delta, patch=patch[2], degree=patch[1], splinesteps=splinesteps, edge=edge,
                    style=style, weights=patch[5], type=patch[0], mult=patch[4], knots=patch[3])
   : assert(is_vector(delta,2) && delta[0]!=delta[1],
            "delta must be a 2-vector designating two different offset distances")
@@ -4737,7 +4754,7 @@ function _nurbs_interp_clamped_corners(points, p, method, eff_der, eff_curv, cor
         // Degree-elevate short segments to the full degree p.
         segments = [for (seg = raw_segments)
             seg[2] == p ? seg
-            : let(elev = nurbs_elevate_degree(seg[0], seg[2], seg[1],
+            : let(elev = nurbs_elevate_degree(control=seg[0], degree=seg[2], knots=seg[1],
                               type="clamped", times=p - seg[2]))
               [elev[2], elev[3], p]
         ]
@@ -5476,7 +5493,7 @@ function _solve_with_edges(systems, data, params, edge_idxs, p,
         // Degree-elevate short segments to full degree p.
         segments = [for (seg = raw_segments)
             seg[2] == p ? seg
-            : let(elev = nurbs_elevate_degree(seg[0], seg[2], seg[1],
+            : let(elev = nurbs_elevate_degree(control=seg[0], degree=seg[2], knots=seg[1],
                               type="clamped", times=p - seg[2]))
               [elev[2], elev[3], p]
         ]

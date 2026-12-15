@@ -108,7 +108,8 @@ function suffix(str,len) =
 //   n=str_find("abc","",all=true);                  // Returns [0,1,2]
 //   o=str_find("abd{{bz}}fij", "{{b}}", all=true);  // returns []
 
-function str_find(str,pattern,start=undef,last=false,all=false) =
+function str_find(str,pattern,_named, start=undef,last=false,all=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(_is_liststr(str), "\nstr must be a string or list.")
     assert(_is_liststr(pattern), "\npattern must be a string or list.")
     assert(!all || is_undef(start), "\nCannot combine start with all=true.")
@@ -667,7 +668,8 @@ function parse_float(str) =
 //   parse_frac("-2 12/4",mixed=false);    // Returns nan
 //   parse_frac("2 1/4",mixed=false);      // Returns nan
 
-function parse_frac(str,mixed=true,improper=true,signed=true) =
+function parse_frac(str,_named, mixed=true,improper=true,signed=true) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     str==undef ? undef
   : assert(is_str(str))
     str=="" ? 0
@@ -680,7 +682,7 @@ function parse_frac(str,mixed=true,improper=true,signed=true) =
     (!signed && has_sign) || body=="" || len(whole)>2 ? NAN :
     len(whole)==2 ?
         (!mixed || !is_digit(whole[0]) || whole[1]=="" ? NAN :
-         sgn * (parse_int(whole[0]) + parse_frac(whole[1],mixed=false,improper=improper,signed=false))) :
+         sgn * (parse_int(whole[0]) + parse_frac(str=whole[1],mixed=false,improper=improper,signed=false))) :
     let(parts = str_split(body,"/"))
     len(parts)==1 ? (mixed && is_digit(body) ? sgn*parse_int(body) : NAN) :
     len(parts)!=2 || !is_digit(parts[0]) || !is_digit(parts[1]) ? NAN :

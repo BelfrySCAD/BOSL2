@@ -542,14 +542,16 @@ function zmove(z=0, p=_NO_ARG) =
 //   path = square([50,30], center=true);
 //   #stroke(path, closed=true);
 //   stroke(rot(30,p=path), closed=true);
-module rot(a=0, v, cp, from, to, reverse=false)
+module rot(a=0, v, _named, cp, from, to, reverse=false)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);        
     m = rot(a=a, v=v, cp=cp, from=from, to=to, reverse=reverse);
     multmatrix(m) children();
 }
 
-function rot(a=0, v, cp, from, to, reverse=false, p=_NO_ARG) =
+function rot(a=0, v, _named, cp, from, to, reverse=false, p=_NO_ARG) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_undef(from)==is_undef(to), "from and to must be specified together.")
     assert(is_undef(from) || is_vector(from, zero=false), "'from' must be a non-zero vector.")
     assert(is_undef(to) || is_vector(to, zero=false), "'to' must be a non-zero vector.")
@@ -608,8 +610,9 @@ function rot(a=0, v, cp, from, to, reverse=false, p=_NO_ARG) =
 // Example:
 //   #cylinder(h=50, r=10, center=true);
 //   xrot(90) cylinder(h=50, r=10, center=true);
-module xrot(a=0, p, cp)
+module xrot(a=0, p, _named, cp)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     req_children($children);          
     assert(is_undef(p), "Module form `xrot()` does not accept p= argument.");
     if (a==0) {
@@ -621,7 +624,9 @@ module xrot(a=0, p, cp)
     }
 }
 
-function xrot(a=0, p=_NO_ARG, cp) = rot([a,0,0], cp=cp, p=p);
+function xrot(a=0, p=_NO_ARG, _named, cp) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
+    rot([a,0,0], cp=cp, p=p);
 
 
 // Function&Module: yrot()
@@ -653,8 +658,9 @@ function xrot(a=0, p=_NO_ARG, cp) = rot([a,0,0], cp=cp, p=p);
 // Example:
 //   #cylinder(h=50, r=10, center=true);
 //   yrot(90) cylinder(h=50, r=10, center=true);
-module yrot(a=0, p, cp)
+module yrot(a=0, p, _named, cp)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     req_children($children);  
     assert(is_undef(p), "Module form `yrot()` does not accept p= argument.");
     if (a==0) {
@@ -666,7 +672,9 @@ module yrot(a=0, p, cp)
     }
 }
 
-function yrot(a=0, p=_NO_ARG, cp) = rot([0,a,0], cp=cp, p=p);
+function yrot(a=0, p=_NO_ARG, _named, cp) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
+    rot([0,a,0], cp=cp, p=p);
 
 
 // Function&Module: zrot()
@@ -698,8 +706,9 @@ function yrot(a=0, p=_NO_ARG, cp) = rot([0,a,0], cp=cp, p=p);
 // Example:
 //   #cube(size=[60,20,40], center=true);
 //   zrot(90) cube(size=[60,20,40], center=true);
-module zrot(a=0, p, cp)
+module zrot(a=0, p, _named, cp)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     req_children($children);    
     assert(is_undef(p), "Module form `zrot()` does not accept p= argument.");
     if (a==0) {
@@ -711,7 +720,9 @@ module zrot(a=0, p, cp)
     }
 }
 
-function zrot(a=0, p=_NO_ARG, cp) = rot(a, cp=cp, p=p);
+function zrot(a=0, p=_NO_ARG, _named, cp) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
+    rot(a, cp=cp, p=p);
 
 
 // Function&Module: tilt()
@@ -753,8 +764,9 @@ function zrot(a=0, p=_NO_ARG, cp) = rot(a, cp=cp, p=p);
 //   path = square([50,30], center=true);
 //   #stroke(path, closed=true);
 //   stroke(tilt(RIGHT+FWD,path3d(path)), closed=true);
-module tilt(to, p, cp, reverse=false)
+module tilt(to, p, _named, cp, reverse=false)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     assert(is_undef(p), "Module form `tilt()` does not accept p= argument.");
     req_children($children);
     m = rot(from=UP, to=to, cp=cp, reverse=reverse);
@@ -762,7 +774,8 @@ module tilt(to, p, cp, reverse=false)
 }
 
 
-function tilt(to, p=_NO_ARG, cp, reverse=false) =
+function tilt(to, p=_NO_ARG, _named, cp, reverse=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_vector(to, zero=false), "'to' must be a non-zero vector.")
     assert(is_undef(cp) || is_vector(cp), "'cp' must be a vector.")
     assert(is_bool(reverse))
@@ -822,7 +835,8 @@ function tilt(to, p=_NO_ARG, cp, reverse=false) =
 //   path = circle(d=50,$fn=12);
 //   #stroke(path,closed=true);
 //   stroke(scale([1.5,3],path),closed=true);
-function scale(v=1, p=_NO_ARG, cp=[0,0,0],dir) =
+function scale(v=1, p=_NO_ARG, _named, cp=[0,0,0],dir) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_num(v) || is_vector(v),"Invalid scale")
     assert(p==_NO_ARG || is_list(p),"Invalid point list")
     assert(is_undef(dir) || is_vector(dir),"Invalid dir vector")
@@ -876,7 +890,8 @@ function scale(v=1, p=_NO_ARG, cp=[0,0,0],dir) =
 //   path = circle(d=50,$fn=12);
 //   #stroke(path,closed=true);
 //   stroke(xscale(2,path),closed=true);
-module xscale(x=1, p, cp=0) {
+module xscale(x=1, p, _named, cp=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     req_children($children);      
     assert(is_undef(p), "Module form `xscale()` does not accept p= argument.");
     cp = is_num(cp)? [cp,0,0] : cp;
@@ -887,7 +902,8 @@ module xscale(x=1, p, cp=0) {
     }
 }
 
-function xscale(x=1, p=_NO_ARG, cp=0) =
+function xscale(x=1, p=_NO_ARG, _named, cp=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_finite(x))
     assert(p==_NO_ARG || is_list(p))
     assert(is_finite(cp) || is_vector(cp))
@@ -929,7 +945,8 @@ function xscale(x=1, p=_NO_ARG, cp=0) =
 //   path = circle(d=50,$fn=12);
 //   #stroke(path,closed=true);
 //   stroke(yscale(2,path),closed=true);
-module yscale(y=1, p, cp=0) {
+module yscale(y=1, p, _named, cp=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     req_children($children);      
     assert(is_undef(p), "Module form `yscale()` does not accept p= argument.");
     cp = is_num(cp)? [0,cp,0] : cp;
@@ -940,7 +957,8 @@ module yscale(y=1, p, cp=0) {
     }
 }
 
-function yscale(y=1, p=_NO_ARG, cp=0) =
+function yscale(y=1, p=_NO_ARG, _named, cp=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_finite(y))
     assert(p==_NO_ARG || is_list(p))
     assert(is_finite(cp) || is_vector(cp))
@@ -982,7 +1000,8 @@ function yscale(y=1, p=_NO_ARG, cp=0) =
 //   path = xrot(90,path3d(circle(d=50,$fn=12)));
 //   #stroke(path,closed=true);
 //   stroke(zscale(2,path),closed=true);
-module zscale(z=1, p, cp=0) {
+module zscale(z=1, p, _named, cp=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     req_children($children);      
     assert(is_undef(p), "Module form `zscale()` does not accept p= argument.");
     cp = is_num(cp)? [0,0,cp] : cp;
@@ -993,7 +1012,8 @@ module zscale(z=1, p, cp=0) {
     }
 }
 
-function zscale(z=1, p=_NO_ARG, cp=0) =
+function zscale(z=1, p=_NO_ARG, _named, cp=0) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_finite(z))
     assert(is_undef(p) || is_list(p))
     assert(is_finite(cp) || is_vector(cp))
@@ -1303,9 +1323,10 @@ function zflip(p=_NO_ARG, z=0) =
 //      color("green") stroke([[0,0,0],10*[-1,1,0]]);
 //   }
 //
-function frame_map(x,y,z, p=_NO_ARG, reverse=false) =
+function frame_map(x,y,z, p=_NO_ARG, _named, reverse=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     p != _NO_ARG
-    ? apply(frame_map(x,y,z,reverse=reverse), p)
+    ? apply(frame_map(x=x,y=y,z=z,reverse=reverse), p)
     :
     assert(num_defined([x,y,z])>=2, "Must define at least two inputs")
     let(
@@ -1338,11 +1359,12 @@ function frame_map(x,y,z, p=_NO_ARG, reverse=false) =
     ) : [for (r=transpose(map)) [for (c=r) c, 0], [0,0,0,1]];
 
 
-module frame_map(x,y,z,p,reverse=false)
+module frame_map(x,y,z,p,_named, reverse=false)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
    req_children($children);        
    assert(is_undef(p), "Module form `frame_map()` does not accept p= argument.");
-   multmatrix(frame_map(x,y,z,reverse=reverse))
+   multmatrix(frame_map(x=x,y=y,z=z,reverse=reverse))
        children();
 }
 
@@ -1412,8 +1434,9 @@ module frame_map(x,y,z,p,reverse=false)
 // Example(FlatSpin,VPD=175): Calling as a 3D Function
 //   pts = skew(path3d(square(40,center=true)), szx=0.5, szy=0.3);
 //   stroke(pts,closed=true,dots=true,dots_color="blue");
-module skew(p, sxy, sxz, syx, syz, szx, szy, axy, axz, ayx, ayz, azx, azy)
+module skew(p, _named, sxy, sxz, syx, syz, szx, szy, axy, axz, ayx, ayz, azx, azy)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 0 are accepted)");
     req_children($children);          
     assert(is_undef(p), "Module form `skew()` does not accept p= argument.");
     mat = skew(
@@ -1423,7 +1446,8 @@ module skew(p, sxy, sxz, syx, syz, szx, szy, axy, axz, ayx, ayz, azx, azy)
     multmatrix(mat) children();
 }
 
-function skew(p=_NO_ARG, sxy, sxz, syx, syz, szx, szy, axy, axz, ayx, ayz, azx, azy) =
+function skew(p=_NO_ARG, _named, sxy, sxz, syx, syz, szx, szy, axy, axz, ayx, ayz, azx, azy) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(num_defined([sxy,axy]) < 2)
     assert(num_defined([sxz,axz]) < 2)
     assert(num_defined([syx,ayx]) < 2)
@@ -1600,10 +1624,11 @@ module rotate(a,v)
   _rotate(a=a,v=v) children();
 }  
 
-module scale(v,cp=[0,0,0],dir)
+module scale(v,_named, cp=[0,0,0],dir)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
   if (cp!=[0,0,0] || is_def(dir))
-    multmatrix(scale(v,cp=cp,dir=dir)) children();
+    multmatrix(scale(v=v,cp=cp,dir=dir)) children();
   else {
     s3 = is_finite(v) ? affine3d_scale([v,v,v])
        : is_vector(v) ? affine3d_scale(v)
