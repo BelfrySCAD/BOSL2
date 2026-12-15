@@ -2199,7 +2199,7 @@ module show_int(tags)
 //   anchors = If given as a list of anchor points, allows named anchor points.
 //   two_d = If true, the attachable shape is 2D.  If false, 3D.  Default: false (3D)
 //   axis = The vector pointing along the axis of a geometry.  Default: UP
-//   override = Function that takes an anchor and for 3d returns a triple `[position, direction, spin]` or for 2d returns a pair `[position,direction]` to use for that anchor to override the normal one.  You can also supply a lookup table that is a list of `[anchor, [position, direction, spin]]` entries.  If the direction/position/spin that is returned is undef then the default is used.  This option applies only to the "trapezoid", "prismoid", "conoid", "ellipse", and "vnf_*"  geometry types.  
+//   override = Function taking a vector anchor and returning `[position, direction, spin, info]`, or a lookup table of `[anchor, result]` pairs. Trailing fields are optional. Omitted or undefined fields keep their defaults. In 2D, use `[position, direction]` or put `undef` in the spin slot when supplying info. The optional info struct replaces the anchor's computed information, e.g. `[["edge_length",20],["edge_angle",90]]`. Use `[]` to clear it. Supported by trapezoid, prismoid, conoid, ellipse, and both VNF geometry types.
 //   geom = If given, uses the pre-defined geometry produced by {{attach_geom()}}.
 //   parts = List of named attachable parts created with {{define_part()}}. Select a part with {{attach_part()}}. Default: `[]`
 //   expose_tags = If true then delay the decision to display or not display this object to the children, which it possible for tags to respond to operations like {{diff()}} used outside the attachble object. This works correctly only if everything in the attachable is also attachable.  Default: false
@@ -2841,7 +2841,7 @@ module change_anchors(named=undef, alias=undef, remove=undef)
 //   anchors = If given as a list of anchor points, allows named anchor points.
 //   two_d = If true, the attachable shape is 2D.  If false, 3D.  Default: false (3D)
 //   axis = The vector pointing along the axis of a geometry.  Default: UP
-//   override = Function that takes an anchor and returns a pair `[position,direction,spin]` to use for that anchor to override the normal one.  You can also supply a lookup table that is a list of `[anchor, [position, direction,spin]]` entries.  If the direction/position/spin that is returned is undef then the default is used.
+//   override = Function or lookup table overriding vector anchors with `[position, direction, spin, info]`. See {{attachable()}} for supported geometry types and optional fields.
 //
 // Example(NORENDER): Null/Point Shape
 //   geom = attach_geom();
@@ -3409,6 +3409,12 @@ function _three_edge_corner_dir(facevecs,edges) =
        )
        unit(v3,UP);
 
+// Optional fifth field of a resolved anchor. An empty override clears native info.
+function _anchor_info(override, native) =
+    let(info = default(override[3], native))
+    assert(is_undef(override[3]) || is_struct(override[3]), "\nAnchor override info must be a struct.")
+    [if (is_def(info) && info!=[]) info];
+
 function _find_anchor(anchor, geom)=
     is_string(anchor)? (
           anchor=="origin"? [anchor, CENTER, UP, 0]    // Ok that this returns 3d anchor in the 2d case?
@@ -3511,7 +3517,8 @@ function _find_anchor(anchor, geom)=
                                                    edgedir * (approx(unit(cross(UP,edgedir)),unit([final_dir.x,final_dir.y,0])*anchor.z) ? 1 : -1))
                  : _compute_spin(final_dir, final_dir==DOWN || final_dir==UP ? BACK : UP)
         ) [anchor, final_pos, final_dir, default(override[2],spin),
-           if (is_def(edgeang)) [["edge_angle",edgeang],["edge_length",edgelen], ["vec", endvecs]]]
+           each _anchor_info(override, is_undef(edgeang) ? undef :
+                             [["edge_angle",edgeang],["edge_length",edgelen],["vec",endvecs]])]
     ) : type == "conoid"? ( //r1, r2, l, shift, axis
         let(
             rr1=geom[1],
@@ -3566,7 +3573,7 @@ function _find_anchor(anchor, geom)=
                  : anch.z!=0 && (!approx(anch.x,0) || !approx(anch.y,0)) ? _compute_spin(vec2,rot(from=UP,to=axis,p=point3d(tangent)*anch.z))
                  : anch.z==0 && norm(anch)>_EPSILON ? _compute_spin(vec2, (approx(vec2,DOWN) || approx(vec2,UP))?BACK:UP)
                  : oang
-        ) [anchor, default(override[0],pos2), default(override[1],vec2),default(override[2], spin)]
+        ) [anchor, default(override[0],pos2), default(override[1],vec2),default(override[2], spin), each _anchor_info(override)]
     ) : type == "point"? (
         let(
             anchor = unit(point3d(anchor),CENTER),
@@ -3597,8 +3604,8 @@ function _find_anchor(anchor, geom)=
             vnf=geom[1],
             override = geom[2](anchor)
         )                                                   // CENTER anchors anchor on cp, "origin" anchors on [0,0]
-        approx(anchor,CTR)? [anchor, default(override[0],cp),default(override[1],UP),default(override[2], 0)] :     
-        vnf==EMPTY_VNF? [anchor, [0,0,0], unit(anchor), 0] :
+        approx(anchor,CTR)? [anchor, default(override[0],cp),default(override[1],UP),default(override[2], 0), each _anchor_info(override)] :
+        vnf==EMPTY_VNF? [anchor, [0,0,0], unit(anchor), 0, each _anchor_info(override)] :
         let(
             eps = 1/2048,
             points = vnf[0],
@@ -3644,14 +3651,14 @@ function _find_anchor(anchor, geom)=
             n = unit(sum(unorms)),
             oang = approx(point2d(n), [0,0])? 0 : atan2(n.y, n.x) + 90
         )
-        [anchor, default(override[0],pos),default(override[1], n),default(override[2], oang)]
+        [anchor, default(override[0],pos),default(override[1], n),default(override[2], oang), each _anchor_info(override)]
     ) : type == "vnf_extent"? ( //vnf
         let(
             vnf=geom[1],
             override = geom[2](anchor)
         ) // CENTER anchors anchor on cp, "origin" anchors on [0,0]
-        approx(anchor,CTR)? [anchor, default(override[0],cp),default(override[1],UP),default(override[2], 0)] :     
-        vnf==EMPTY_VNF? [anchor, [0,0,0], unit(anchor,UP), 0] :
+        approx(anchor,CTR)? [anchor, default(override[0],cp),default(override[1],UP),default(override[2], 0), each _anchor_info(override)] :
+        vnf==EMPTY_VNF? [anchor, [0,0,0], unit(anchor,UP), 0, each _anchor_info(override)] :
         let(
             rpts = apply(rot(from=anchor, to=RIGHT) * move(point3d(-cp)), vnf[0]),
             maxx = max(column(rpts,0)),
@@ -3750,7 +3757,7 @@ function _find_anchor(anchor, geom)=
            default(override[0],res[0]),
            default(override[1],res[1]),
            default(override[2],res[2]),
-           if (len(res)==4) res[3]
+           each _anchor_info(override, res[3])
           ]        
     ) : type == "trapezoid"? ( //size, size2, shift, override
         let(all_comps_good = [for (c=anchor) if (c!=sign(c)) 1]==[])
@@ -3770,7 +3777,7 @@ function _find_anchor(anchor, geom)=
                 : anchor.y == 0? ( anchor.x == 0? BACK : svec )
                 : anchor.x == 0? [0,anchor.y,0]
                 : unit((svec + [0,anchor.y,0]) / 2, [0,anchor.y,0])
-        ) [anchor, pos, vec, 0]
+        ) [anchor, pos, vec, 0, each _anchor_info(override)]
     ) : type == "ellipse"? ( //r
         let(
             anchor = unit(_force_anchor_2d(anchor),[0,0]),
@@ -3786,7 +3793,7 @@ function _find_anchor(anchor, geom)=
                   [px,m*px],
             vec = approx(min(r),0)? (approx(norm(anchor),0)? BACK : anchor) :
                 unit([r.y/r.x*pos.x, r.x/r.y*pos.y],BACK)
-        ) [anchor, default(override[0],point2d(cp+offset)+pos),default(override[1], vec),default(override[2], 0)]
+        ) [anchor, default(override[0],point2d(cp+offset)+pos),default(override[1], vec),default(override[2], 0), each _anchor_info(override)]
     ) : type == "rgn_isect"? ( //region
         let(
             anchor = _force_anchor_2d(anchor),

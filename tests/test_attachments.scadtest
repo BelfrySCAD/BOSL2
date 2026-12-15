@@ -46,6 +46,42 @@ test_named_anchor();
 '''
 
 [[test]]
+name = "test_vector_anchor_override_info"
+script = '''
+include <../std.scad>
+
+module test_vector_anchor_override_info() {
+    info = [["edge_angle",75],["edge_length",17]];
+    result = [undef,undef,undef,info];
+    mesh = prismoid([10,10],[10,10],h=10,anchor=CENTER);
+    for (table=[false,true]) {
+        a = RIGHT+BACK;
+        over = table ? [[a,result],[CENTER,result]] : function(v) result;
+        for (geom=[attach_geom(size=[10,10,10],override=over),
+                   attach_geom(r=5,l=10,override=over),
+                   attach_geom(vnf=mesh,extent=true,override=over),
+                   attach_geom(vnf=mesh,extent=false,override=over)])
+            for (v=[a,CENTER]) assert(_find_anchor(v,geom)[4]==info);
+        over2 = table ? [[[1,0],result]] : function(v) result;
+        for (geom=[attach_geom(size=[8,6],two_d=true,override=over2),
+                   attach_geom(r=5,two_d=true,override=over2)])
+            assert(_find_anchor(RIGHT,geom)[4]==info);
+    }
+    for (vnf_geom=[false,true]) {
+        geom = function(over) vnf_geom ? attach_geom(vnf=mesh,override=over) :
+                                         attach_geom(size=[10,10,10],override=over);
+        a = RIGHT+BACK;
+        original = _find_anchor(a,geom(undef));
+        assert(is_def(struct_val(original[4],"edge_angle")));
+        assert(_find_anchor(a,geom(function(v) [undef,undef,undef]))==original);
+        assert(_find_anchor(a,geom(function(v) result))==concat(select(original,0,3),[info]));
+        assert(_find_anchor(a,geom(function(v) [undef,undef,undef,[]]))==select(original,0,3));
+    }
+}
+test_vector_anchor_override_info();
+'''
+
+[[test]]
 name = "test_reorient"
 script = '''
 include <../std.scad>

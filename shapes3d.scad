@@ -4117,7 +4117,20 @@ module tube(
 // Topics: Shapes (3D), Attachable, VNF Generators
 // See Also: wedge()
 // Description:
-//   Creates a pie slice shape.
+//   Creates a cylindrical or tapered sector sweeping counterclockwise from RIGHT through `ang` degrees.
+//   CENTER, TOP and BOT are on the cylinder axis. Any XY direction within the sweep, including either
+//   endpoint, uses the normal cylinder/cone anchor. Outside the sweep, directions snap to the nominal
+//   cut faces and longitudinal edges. Snapping uses the angle in plan view, independent of taper.
+//   For a sweep under 180 degrees, the nearest face normal or edge bisector wins. Ties favor faces.
+//   At 180 degrees, the flat face and its two ends follow the {{hemicyl()}} rule.
+//   For larger sweeps, the middle third of the missing angle selects the center edge. On either side,
+//   the sixth nearest the arc selects the outer edge and the next sixth selects the cut face.
+//   A full turn uses ordinary cylinder/cone anchors.
+//   .
+//   Sideways edge anchors point along the outward 3D face-normal bisector, with spin along the edge
+//   toward its top. They supply `$edge_length` and the interior `$edge_angle`. At a reflex center
+//   edge the angle is greater than 180 degrees. Combining a vector with TOP or BOT selects the
+//   corresponding cap edge or vertex. A named edge endpoint keeps the longitudinal edge frame.
 //
 // Usage: As Module
 //   pie_slice(l|h=|height=|length=, r, ang, [center]);
@@ -4133,7 +4146,7 @@ module tube(
 // Arguments:
 //   h / l / height / length = height of pie slice. Default: 1
 //   r = radius of pie slice. Default: 10
-//   ang = pie slice angle in degrees. Default: 30
+//   ang = pie slice angle in degrees, greater than 0 and at most 360. Default: 30
 //   center = A true value sets `anchor=CENTER`, false sets `anchor=DOWN`.  Default: `anchor=BOTTOM`
 //   ---
 //   r1 = bottom radius of pie slice.
@@ -4145,6 +4158,14 @@ module tube(
 //   spin = Rotate this many degrees around the Z axis after anchor.  See [spin](attachments.scad#subsection-spin).  Default: `0`
 //   orient = Vector to rotate top toward, after spin.  See [orient](attachments.scad#subsection-orient).  Default: `UP`
 //
+// Named Anchors:
+//   "start_face" = Midpoint of the radial cut at 0 degrees, facing outward.
+//   "end_face" = Midpoint of the radial cut at `ang` degrees, facing outward.
+//   "start_edge", "end_edge" = Midpoints of the two edges where the cuts meet the curved wall.
+//   "center_edge" = Midpoint of the edge where the cuts meet. At 180 degrees it is the flat-face center and has no edge information.
+//   "start_edge_top", "start_edge_bot" = Endpoints of "start_edge", with its direction, spin and mask dimensions.
+//   "end_edge_top", "end_edge_bot" = Corresponding endpoints of "end_edge".
+//   "center_edge_top", "center_edge_bot" = Corresponding endpoints of "center_edge".
 // Example: Cylindrical Pie Slice
 //   pie_slice(ang=45, l=20, r=30);
 // Example: Conical Pie Slice
@@ -4168,8 +4189,10 @@ module pie_slice(
     r2 = get_radius(r1=r2, r=r, d1=d2, d=d, dflt=10);
     maxd = max(r1,r2)+0.1;
     anchor = get_anchor(anchor, center, BOT, BOT);
-    attachable(anchor,spin,orient, r1=r1, r2=r2, l=l) {
-        difference() {
+    geom = _pie_slice_geom(ang,r1,r2,l);
+    attachable(anchor,spin,orient, geom=geom) {
+        if (ang==360) cyl(r1=r1, r2=r2, h=l);
+        else difference() {
             cyl(r1=r1, r2=r2, h=l);
             if (ang<180) rotate(ang) back(maxd/2) cube([2*maxd, maxd, l+0.1], center=true);
             difference() {
@@ -4190,23 +4213,83 @@ function pie_slice(
         l = one_defined([l, h,height,length],"l,h,height,length",dflt=1),
         r1 = get_radius(r1=r1, r=r, d1=d1, d=d, dflt=10),
         r2 = get_radius(r1=r2, r=r, d1=d2, d=d, dflt=10),
-        maxd = max(r1,r2)+0.1,
+        geom = _pie_slice_geom(ang,r1,r2,l),
         sides = ceil(segs(max(r1,r2))*ang/360),
-        step = ang/sides,
-        vnf = vnf_vertex_array(
+        vnf = ang==360 ? cyl(r1=r1,r2=r2,h=l,anchor=CENTER) : vnf_vertex_array(
             points=[
                 for (u = [0,1]) let(
                     h = lerp(-l/2,l/2,u),
                     r = lerp(r1,r2,u)
                 ) [
-                    for (theta = [0:step:ang+_EPSILON])
-                        cylindrical_to_xyz(r,theta,h),
+                    for (i = [0:1:sides])
+                        cylindrical_to_xyz(r,ang*i/sides,h),
                     [0,0,h]
                 ]
             ],
             col_wrap=true, caps=true, reverse=true
         )
-    ) reorient(anchor,spin,orient, r1=r1, r2=r2, l=l, p=vnf);
+    ) reorient(anchor,spin,orient, geom=geom, p=min(r1,r2)==0 ? vnf_merge_points(vnf) : vnf);
+
+
+// theta is strictly in the missing arc. Work from the nearer cut to make the rule symmetric.
+function _pie_slice_snap(theta, ang) =
+    let(
+        gap = 360-ang,
+        from_end = theta-ang,
+        from_start = 360-theta,
+        start = from_start < from_end,
+        dist = min(from_start,from_end),
+        // For a convex sector the outer edge, cut face and center edge have guide
+        // directions 45, 90 and gap/2 degrees from this end of the arc.
+        edge_limit = ang<=180 ? (45+90)/2 : gap/6,
+        face_limit = ang<180 ? (90+gap/2)/2 : gap/3
+    )
+    dist < edge_limit && !approx(dist,edge_limit) ? (start ? "start_edge" : "end_edge") :
+    ang!=180 && (dist<=face_limit || approx(dist,face_limit)) ? (start ? "start_face" : "end_face") :
+    "center_edge";
+
+
+// One frame definition serves named features and snapped vectors. Only vector anchors
+// combine the lateral frame with the cap normal when their Z component is nonzero.
+function _pie_slice_frame(feature, level, ang, r1, r2, h, cap=false) =
+    let(
+        center = feature=="center_edge",
+        start = feature=="start_face" || feature=="start_edge",
+        rim = feature=="start_edge" || feature=="end_edge",
+        radial = zrot(start ? 0 : ang, p=RIGHT),
+        cut_normal = start ? FWD : zrot(ang,p=BACK),
+        radius = lerp(r1,r2,(level+1)/2),
+        pos = level*h/2*UP + (center ? CENTER : (rim ? radius : radius/2)*radial),
+        slope = r2-r1,
+        edge_axis = rim ? unit(h*UP+slope*radial) : UP,
+        wall_normal = unit(h*radial-slope*UP),
+        side_normal = center ? -zrot(ang/2,p=RIGHT) :
+                      rim ? unit(cut_normal+wall_normal) : cut_normal,
+        dir = cap ? unit(side_normal+level*UP) : side_normal,
+        long_edge = rim || (center && ang!=180),
+        cap_edge = cap && !long_edge,
+        spin_dir = cap_edge ? cross(side_normal,level*UP) : edge_axis,
+        info = cap_edge ? [["edge_angle",90],["edge_length",center ? 2*radius : radius]] :
+               cap || !long_edge ? undef :
+               [["edge_angle",rim ? 90 : ang],["edge_length",rim ? hypot(h,slope) : h]]
+    ) [pos, dir, _compute_spin(dir,spin_dir,BACK), if (is_def(info)) info];
+
+
+function _pie_slice_geom(ang,r1,r2,h) =
+    assert(is_finite(ang) && ang>0 && ang<=360, "\nang must be greater than 0 and at most 360 degrees.")
+    assert(is_finite(h) && h>0, "\nh must be positive.")
+    ang==360 ? attach_geom(r1=r1,r2=r2,l=h) :
+    let(
+        names = [for (feature=["start_face","end_face","start_edge","end_edge","center_edge"])
+                    for (level=(feature=="start_face" || feature=="end_face") ? [0] : [-1,0,1])
+                        concat([str(feature,level<0 ? "_bot" : level>0 ? "_top" : "")],
+                               _pie_slice_frame(feature,level,ang,r1,r2,h))],
+        override = function(a)
+            let(theta=posmod(atan2(a.y,a.x),360))
+            (a.x==0 && a.y==0) || theta<=ang || approx(theta,ang) || approx(theta,360)
+            || (a.z==-1 && r1==0) || (a.z==1 && r2==0) ? undef :
+            _pie_slice_frame(_pie_slice_snap(theta,ang),a.z,ang,r1,r2,h,cap=a.z!=0)
+    ) attach_geom(r1=r1,r2=r2,l=h,anchors=names,override=override);
 
 
 
