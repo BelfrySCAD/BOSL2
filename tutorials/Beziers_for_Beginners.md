@@ -549,7 +549,7 @@ outside =[for(i=[0:steps]) scale([layer_xy_scale(i),layer_xy_scale(i),1],up(i*st
 inside = [for (curve = outside) hstack(offset(path2d(curve), delta = -2, same_length = true), column(curve,2))];
 
 base = path3d(path2d(outside[0]));  //flatten the base but keep as a 3d path
-floor = up(wall, path3d(offset(path2d(outside[0]), -wall)));
+floor = up(wall, path3d(offset(path2d(outside[0]), r=-wall)));
 
 skin([ base, each outside, each reverse(inside), floor ], slices=0, refine=1, method="fast_distance");
 
