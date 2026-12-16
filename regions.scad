@@ -353,8 +353,9 @@ function force_region(poly) = is_path(poly) ? [poly] : poly;
 //       [square([60,10], center=true)]
 //   );
 //   region(rgn);
-module region(r, anchor="origin", spin=0, cp="centroid", atype="hull")
+module region(r, anchor="origin", _named, spin=0, cp="centroid", atype="hull")
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     assert(in_list(atype, _ANCHOR_TYPES), "\nAnchor type must be \"hull\" or \"intersect\".");
     r = force_region(r);
     dummy=assert(is_region(r), "\nInput is not a region.");
@@ -394,8 +395,9 @@ module region(r, anchor="origin", spin=0, cp="centroid", atype="hull")
 // Example(2D,Big):
 //   region = make_region([square(15), move([5,5],square(15))]);
 //   debug_region(region,size=1);
-module debug_region(region, vertices=true, edges=true, convexity=2, size=1)
+module debug_region(region, _named, vertices=true, edges=true, convexity=2, size=1)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
   
   if (is_path(region) || (is_region(region) && len(region)==1))
     debug_polygon(force_path(region), vertices=vertices, edges=edges, convexity=convexity, size=size);
@@ -1021,18 +1023,19 @@ function _point_dist(path,pathseg_unit,pathseg_len,pt) =
 //       stroke([path[i],opath[i]],width=.3,color="red");
 
 function offset(
-    path, r=undef, delta=undef, chamfer=false,
+    path, _named, r=undef, delta=undef, chamfer=false,
     closed=true, check_valid=true,
     quality=1, error=true, return_faces=false, firstface_index=0,
     flip_faces=false, same_length=false, _reduce_output_count=false
 ) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(!(same_length && return_faces), "\nCannot combine return_faces with same_length.")
     is_region(path)?
         assert(closed, "\nCannot set closed=false for a region.")
         assert(!return_faces, "\nParameter return_faces is not supported for regions.")
         let(
             ofsregs = [for(R=region_parts(path))
-                difference([for(i=idx(R)) offset(R[i], r=u_mul(i>0?-1:1,r), delta=u_mul(i>0?-1:1,delta),
+                difference([for(i=idx(R)) offset(path=R[i], r=u_mul(i>0?-1:1,r), delta=u_mul(i>0?-1:1,delta),
                                       chamfer=chamfer, check_valid=check_valid, quality=quality, error=error, same_length=same_length, closed=true)])]
         )
         union(ofsregs)

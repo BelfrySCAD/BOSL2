@@ -48,7 +48,8 @@ _BOSL2_VECTORS = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) || !BOS
 //   is_vector([0,1,0],all_nonzero=true);   // Returns false
 //   is_vector([1,1,1],all_nonzero=true);   // Returns true
 //   is_vector([],zero=false);              // Returns false
-function is_vector(v, length, zero, all_nonzero=false, eps=_EPSILON) =
+function is_vector(v, length, _named, zero, all_nonzero=false, eps=_EPSILON) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     is_list(v) && len(v)>0 && []==[for(vi=v) if(!is_finite(vi)) 0] 
     && (is_undef(length) || (assert(is_num(length))len(v)==length))
     && (is_undef(zero) || ((norm(v) >= eps) == !zero))
@@ -708,6 +709,7 @@ function pointlist_bounds(pts) =
 //   If a requested source coordinate is constant, its target interval must also be constant; otherwise an error is raised.
 // Arguments:
 //   pts = List of points, or a VNF structure.
+//   ---
 //   x = `[min,max]` of rescaled x coordinates. Default: undef
 //   y = `[min,max]` of rescaled y coordinates. Default: undef
 //   z = `[min,max]` of rescaled z coordinates. Default: undef
@@ -728,7 +730,8 @@ function pointlist_bounds(pts) =
 //   vnf_polyhedron(vnf);
 //   vnf_polyhedron(vnf_boxed);
 //   % cuboid(p1=[30,-15,-15],p2=[55,15,5]);
-function fit_to_box(pts, x, y, z) =
+function fit_to_box(pts, _named, x, y, z) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(is_path(pts) || is_vnf(pts), "\npts must be a valid 2D or 3D path, or a VNF structure.")
     assert(any_defined([x,y,z]), "\nAt least one [min,max] range x, y, or z must be defined.")
     assert(is_undef(x) || is_vector(x,2), "\nx must be a 2-vector [min,max].")

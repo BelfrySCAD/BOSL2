@@ -75,7 +75,8 @@ function _is_matrix(list,rank) =
 //   rank = Specify rank (nesting level) of A, a positive integer.  Default: 2
 //   shape = Nonempty list specifying required dimensions of A that may contain undef entries
 //   equal = If true, all dimensions of A must be equal.  Default: false
-function is_matrix(A,m,n,square,rank,shape,equal)=
+function is_matrix(A,m,n,square,_named, rank,shape,equal)=
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     let(
         matrix=!is_undef(m) || !is_undef(n) || !is_undef(square),
         tensor=!is_undef(rank) || !is_undef(shape) || !is_undef(equal)

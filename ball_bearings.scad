@@ -32,6 +32,7 @@ _BOSL2_BALL_BEARINGS = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) |
 //   drawing for a critical fit, particularly flange dimensions. Rounding is independent of the bearing data.
 // Arguments:
 //   trade_size = String name of a standard ball bearing trade size, such as "608", "6902ZZ", or "R8", or a bearing-info struct returned by `ball_bearing_info(..., struct=true)`.
+//   ---
 //   id = Inner diameter of ball bearing assembly.
 //   od = Outer diameter of ball bearing assembly.
 //   width = Width of ball bearing assembly.
@@ -60,7 +61,8 @@ _BOSL2_BALL_BEARINGS = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) |
 // Example: Create bearing data now and use it later.
 //   info = ball_bearing_info("608ZZ", struct=true);
 //   ball_bearing(info, $fn=72);
-module ball_bearing(trade_size, id, od, width, shield=true, flange=false, fd, fw, rounding, anchor=CTR, spin=0, orient=UP) {
+module ball_bearing(trade_size, _named, id, od, width, shield=true, flange=false, fd, fw, rounding, anchor=CTR, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     info = is_undef(trade_size)? [id, od, width, shield, flange, fd, fw] :
         is_struct(trade_size)?
             assert(_is_ball_bearing_info(trade_size), "Invalid ball bearing info struct")
@@ -165,6 +167,7 @@ function _is_ball_bearing_info(info) =
 //   `"flange_width"` | number  | Axial width of the flange.  Zero if unflanged.
 // Arguments:
 //   trade_size = String designation of a supported bearing, such as "608ZZ", "R8", or "MF105ZZ".
+//   ---
 //   struct = If true, return a struct instead of the legacy array.  Default: false
 // Example(NORENDER): Legacy array return
 //   info = ball_bearing_info("608ZZ");
@@ -175,7 +178,8 @@ function _is_ball_bearing_info(info) =
 // Example: Pass the returned struct directly to ball_bearing()
 //   info = ball_bearing_info("608ZZ", struct=true);
 //   ball_bearing(info, $fn=72);
-function ball_bearing_info(trade_size, struct=false) =
+function ball_bearing_info(trade_size, _named, struct=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(is_string(trade_size), "trade_size must be a string")
     assert(is_bool(struct), "struct must be true or false")
     let(

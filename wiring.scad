@@ -75,7 +75,8 @@ function _hex_offsets(n, d, lev=0, arr=[]) =
 //   corner_steps = Use this number of segments on 90 deg corners (e.g. set `$fn` to `4*(corner_steps+1))`.  Default: 15
 // Example:
 //   wire_bundle([[50,0,-50], [50,50,-50], [0,50,-50], [0,0,-50], [0,0,0]], rounding=10, wires=13);
-module wire_bundle(path, wires, wirediam=2, rounding=10, wirenum=0, corner_steps=15) {
+module wire_bundle(path, wires, wirediam=2, rounding=10, _named, wirenum=0, corner_steps=15) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     no_children($children);
     colors = [
         [0.2, 0.2, 0.2], [1.0, 0.2, 0.2], [0.0, 0.8, 0.0], [1.0, 1.0, 0.2],

@@ -39,7 +39,8 @@ _BOSL2_MISCELLANEOUS = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) |
 //   extrude_from_to([0,0,0], [10,20,30], convexity=4, twist=360, scale=3.0, slices=40) {
 //       xcopies(3) circle(3, $fn=32);
 //   }
-module extrude_from_to(pt1, pt2, convexity, twist, scale, slices) {
+module extrude_from_to(pt1, pt2, _named, convexity, twist, scale, slices) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     check =
       assert(is_vector(pt1),"First point must be a vector")
@@ -111,7 +112,8 @@ module extrude_from_to(pt1, pt2, convexity, twist, scale, slices) {
 //   path_extrude2d(spath, caps=true, closed=false)
 //       move_copies([[-3.5,1.5],[0.0,3.0],[3.5,1.5]])
 //           circle(r=1.5);
-module path_extrude2d(path, caps=false, closed=false, s, convexity=10) {
+module path_extrude2d(path, _named, caps=false, closed=false, s, convexity=10) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     req_children($children);
     extra_ang = 0.1; // Extra angle for overlap of joints
     check =
@@ -288,7 +290,8 @@ module path_extrude(path, convexity=10, clipsize=100) {
 // Example(Med): You must give a size argument for this example where the child wraps fully around the cylinder
 //   cylindrical_extrude(or=27, ir=25, size=300, spin=-85)
 //       zrot(-10)text(text="This long text wraps around the cylinder.", size=10, halign="center", valign="center");
-module cylindrical_extrude(ir, or, od, id, size, convexity=10, spin=0, orient=UP) {
+module cylindrical_extrude(ir, or, _named, od, id, size, convexity=10, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     ir = get_radius(r=ir,d=id);
     or = get_radius(r=or,d=od);
@@ -600,11 +603,13 @@ module offset3d(r, size=1000, convexity=10) {
 //   Use this as a last resort.  This is so slow that no example images will be rendered.
 // Arguments:
 //   r = Radius to round all concave and convex corners to.
+//   ---
 //   or = Radius to round only outside (convex) corners to.  Use instead of `r`.
 //   ir = Radius to round only inside (concave) corners to.  Use instead of `r`.
 //   size = size of centered cube that contains the children.  Default: 1000
-module round3d(r, or, ir, size=1000)
+module round3d(r, _named, or, ir, size=1000)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     req_children($children);
     or = get_radius(r1=or, r=r, dflt=0);
     ir = get_radius(r1=ir, r=r, dflt=0);

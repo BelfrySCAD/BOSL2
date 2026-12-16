@@ -330,12 +330,13 @@ function knuckle_hinge(length, segs, offset, inner=false, arm_height=0, arm_angl
              tap_depth, screw_head, screw_tolerance="close", 
              anchor=BOT,orient,spin) = no_function("hinge");
 
-module knuckle_hinge(length, segs, offset, inner=false, arm_height=0, arm_angle=45, gap=0.2,
+module knuckle_hinge(length, segs, offset, inner=false, _named, arm_height=0, arm_angle=45, gap=0.2,
              seg_ratio=1, knuckle_diam=4, pin_diam, fill=true, clear_top=false,
              round_bot=0, round_top=0, pin_fn, clearance=0, teardrop, in_place=false, clip, 
              tap_depth, screw_head, screw_tolerance="close", knuckle_clearance, 
              anchor=BOT,orient,spin)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
   pin_diam = default(pin_diam, in_place==false ? 1.75 : knuckle_diam-1);
   dummy =
     assert(is_str(pin_diam) || all_positive([pin_diam]), "pin_diam must be a screw spec string or a positive number")
@@ -511,8 +512,9 @@ module _knuckle_hinge_profile(offset, arm_height, arm_angle=45, knuckle_diam=4, 
 //        living_hinge_mask(l=100, thick=3,
 //                          foldangle=60);
 
-module living_hinge_mask(l, thick, layerheight=0.2, foldangle=90, hingegap=undef, anchor=CENTER, spin=0, orient=UP)
+module living_hinge_mask(l, thick, _named, layerheight=0.2, foldangle=90, hingegap=undef, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     hingegap = default(hingegap, layerheight)+2*get_slop();
     size = [l, hingegap, 2*thick];
     cut_half_width = hingegap/2 + (thick-2*layerheight)/tan(foldangle/2);
@@ -526,7 +528,7 @@ module living_hinge_mask(l, thick, layerheight=0.2, foldangle=90, hingegap=undef
 module folding_hinge_mask(l, thick, layerheight=0.2, foldangle=90, hingegap=undef, anchor=CENTER, spin=0, orient=UP)
 {
     deprecate("living_hinge_mask");
-    living_hinge_mask(l, thick, layerheight, foldangle, hingegap, anchor, spin, orient);
+    living_hinge_mask(l=l, thick=thick, layerheight=layerheight, foldangle=foldangle, hingegap=hingegap, anchor=anchor, spin=spin, orient=orient);
 }
 
 
@@ -643,8 +645,9 @@ module apply_folding_hinges_and_snaps(thick, foldangle=90, hinges=[], snaps=[], 
 //   orient = Vector to rotate top towards.  See [orient](attachments.scad#subsection-orient).  Default: `UP`
 // Example:
 //   snap_lock(thick=3, foldangle=60);
-module snap_lock(thick, snaplen=5, snapdiam=5, layerheight=0.2, foldangle=90, hingegap=undef, anchor=CENTER, spin=0, orient=UP)
+module snap_lock(thick, _named, snaplen=5, snapdiam=5, layerheight=0.2, foldangle=90, hingegap=undef, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     hingegap = default(hingegap, layerheight)+2*get_slop();
     snap_x = (snapdiam/2) / tan(foldangle/2) + (thick-2*layerheight)/tan(foldangle/2) + hingegap/2;
     size = [snaplen, snapdiam, 2*thick];
@@ -683,8 +686,9 @@ module snap_lock(thick, snaplen=5, snapdiam=5, layerheight=0.2, foldangle=90, hi
 //   orient = Vector to rotate top towards.  See [orient](attachments.scad#subsection-orient).  Default: `UP`
 // Example:
 //   snap_socket(thick=3, foldangle=60);
-module snap_socket(thick, snaplen=5, snapdiam=5, layerheight=0.2, foldangle=90, hingegap=undef, anchor=CENTER, spin=0, orient=UP)
+module snap_socket(thick, _named, snaplen=5, snapdiam=5, layerheight=0.2, foldangle=90, hingegap=undef, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     hingegap = default(hingegap, layerheight)+2*get_slop();
     snap_x = (snapdiam/2) / tan(foldangle/2) + (thick-2*layerheight)/tan(foldangle/2) + hingegap/2;
     size = [snaplen, snapdiam, 2*thick];

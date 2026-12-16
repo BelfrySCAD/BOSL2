@@ -476,7 +476,7 @@ EMPTY_VNF = [[],[]];  // The standard empty VNF with no vertices or faces.
 
 module vnf_vertex_array(
     points,
-    caps, cap1, cap2,
+    _named, caps, cap1, cap2,
     col_wrap=false,
     row_wrap=false,
     reverse=false,
@@ -486,6 +486,7 @@ module vnf_vertex_array(
     tex_depth=1, tex_extra, tex_skip, sidecaps,sidecap1,sidecap2, tex_scaling="default",
     convexity=4, cp="centroid", anchor="origin", spin=0, orient=UP, atype="hull", normals) 
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     vnf = vnf_vertex_array(points=points, caps=caps, cap1=cap1, cap2=cap2,
                            col_wrap=col_wrap, row_wrap=row_wrap, reverse=reverse, style=style,triangulate=triangulate, tex_scaling=tex_scaling, 
                            texture=texture, tex_reps=tex_reps, tex_size=tex_size, tex_samples=tex_samples, tex_inset=tex_inset, tex_rot=tex_rot, 
@@ -497,7 +498,7 @@ module vnf_vertex_array(
 
 function vnf_vertex_array(
     points,
-    caps, cap1, cap2,
+    _named, caps, cap1, cap2,
     col_wrap=false,
     row_wrap=false,
     reverse=false,
@@ -506,6 +507,7 @@ function vnf_vertex_array(
     texture, tex_reps, tex_size, tex_samples, tex_inset=false, tex_rot=0, tex_scaling="default",
     tex_depth=1, tex_extra, tex_skip, sidecaps,sidecap1,sidecap2, normals
 ) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(in_list(style,["default","alt","quincunx", "convex","concave", "max_edge", "min_edge","min_area","flip1","flip2","quad"]))
     assert(is_matrix(points[0], n=3),"\nPoint array has the wrong shape or points are not 3d.")
     assert(is_consistent(points), "\nNon-rectangular or invalid point array (vnf_tri_array() may work).")
@@ -742,13 +744,14 @@ function vnf_vertex_array(
 
 module vnf_tri_array(
     points,
-    caps, cap1, cap2,
+    _named, caps, cap1, cap2,
     col_wrap=false,
     row_wrap=false,
     reverse=false,
     limit_bunching=true,
     convexity=2, cp="centroid", anchor="origin", spin=0, orient=UP, atype="hull") 
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     vnf = vnf_tri_array(points=points, caps=caps, cap1=cap1, cap2=cap2,
         col_wrap=col_wrap, row_wrap=row_wrap, reverse=reverse,
         limit_bunching = limit_bunching);
@@ -757,12 +760,13 @@ module vnf_tri_array(
 
 function vnf_tri_array(
     points,
-    caps, cap1, cap2,
+    _named, caps, cap1, cap2,
     col_wrap=false,
     row_wrap=false,
     reverse=false,
     limit_bunching=true
 ) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(!(any([caps,cap1,cap2]) && row_wrap), "\nCannot combine caps with row_wrap.")
     let(
         plen = len(points),
@@ -1169,7 +1173,8 @@ function _bridge(pt, outer,eps) =
 //   color("gray")down(.125)
 //        linear_extrude(height=.125)region(region);
 //   vnf_wireframe(vnf,width=.25);
-function vnf_from_region(region, transform, reverse=false, triangulate=true) =
+function vnf_from_region(region, transform, reverse=false, _named, triangulate=true) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     let (
         region = [for (path = region) deduplicate(path, closed=true)],
         regions = region_parts(force_region(region)),
@@ -1616,6 +1621,7 @@ function _slice_3dpolygons(polys, dir, cuts) =
 //   computed from the VNF geometry based on the face or edge where that intersection point lies.  
 // Arguments:
 //   vnf = A VNF structure, or list of VNF structures.
+//   ---
 //   convexity = Max number of times a line could intersect a wall of the shape.
 //   cp = Centerpoint for determining intersection anchors or centering the shape.  Determines the base of the anchor vector.  Can be "centroid", "mean", "box" or a 3D point.  Default: "centroid"
 //   anchor = Translate so anchor point is at origin (0,0,0).  See [anchor](attachments.scad#subsection-anchor).  Default: `"origin"`
@@ -1627,7 +1633,8 @@ function _slice_3dpolygons(polys, dir, cuts) =
 //   "intersect" = Anchors to the surface of the shape.
 // Named Anchors:
 //   "origin" = Anchor at the origin, oriented UP.
-module vnf_polyhedron(vnf, convexity=2, cp="centroid", anchor="origin", spin=0, orient=UP, atype="hull") {
+module vnf_polyhedron(vnf, _named, convexity=2, cp="centroid", anchor="origin", spin=0, orient=UP, atype="hull") {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     vnf = is_vnf_list(vnf)? vnf_join(vnf) : vnf;
     assert(in_list(atype, _ANCHOR_TYPES), "\nAnchor type must be \"hull\" or \"intersect\".");
     attachable(anchor,spin,orient, vnf=vnf, extent=atype=="hull", cp=cp) {
@@ -2136,7 +2143,8 @@ function _triangulate_planar_convex_polygons(polys) =
 //   vnf = apply(fwd(5)*yrot(30),cube([100,2,5],center=true));
 //   bent = vnf_bend(vnf, axis="Z");
 //   vnf_polyhedron(bent);
-function vnf_bend(vnf,r,d,axis="Z") =
+function vnf_bend(vnf,r,_named, d,axis="Z") =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(
         chk_axis = assert(in_list(axis,["X","Y","Z"])),
         verts = vnf[0],
@@ -2280,7 +2288,8 @@ function _sort_pairs0(arr) =
 //   vnf_polyhedron(cutvnf);
 //   boundary = vnf_boundary(vnf_merge_points(cutvnf));
 //   stroke(boundary,color="green");
-function vnf_boundary(vnf,merge=true,idx=false) =
+function vnf_boundary(vnf,_named, merge=true,idx=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
    assert(!idx || !merge, "\nCannot request indices unless marge=false and VNF contains no duplicate vertices.")
    let(
        vnf = merge ? vnf_merge_points(vnf) : vnf,
@@ -2337,7 +2346,8 @@ function vnf_boundary(vnf,merge=true,idx=false) =
 //     scale(11)vnf_polyhedron(vnf);
 //     vnf_polyhedron(vnf_small_offset(vnf,125));
 //   }
-function vnf_small_offset(vnf, delta, merge=true) =
+function vnf_small_offset(vnf, delta, _named, merge=true) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
    let(
         vnf = merge ? vnf_merge_points(vnf) : vnf, 
         vertices = vnf[0],
@@ -2439,7 +2449,8 @@ function vnf_small_offset(vnf, delta, merge=true) =
 //   left_half()
 //     vnf_polyhedron(vnf_sheet(vnf,[0,-15]));
 
-function vnf_sheet(vnf, delta, style="default", merge=true, thickness=undef) =
+function vnf_sheet(vnf, delta, _named, style="default", merge=true, thickness=undef) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
   assert(num_defined([delta,thickness])==1, "\nGive either delta or the deprecated thickness parameter, but not both.")
   let(
        dumwarn = is_def(thickness) || is_num(delta) ? echo("\nThe 'thickness' parameter is deprecated and has been replaced by 'delta'. Use the range [0,-thickness] or [-thickness,0] to reproduce the former behavior.") : 0,
@@ -2582,7 +2593,8 @@ module _show_faces(vertices, faces, size=1, filter) {
 //   verts = [for (z=[-10,10], a=[0:120:359.9]) [10*cos(a),10*sin(a),z]];
 //   faces = [[0,1,2], [5,4,3], [0,3,4], [0,4,1], [1,4,5], [1,5,2], [2,5,3], [2,3,0]];
 //   debug_vnf([verts,faces], size=2);
-module debug_vnf(vnf, faces=true, vertices=true, opacity=0.5, size=1, convexity=6, filter ) {
+module debug_vnf(vnf, _named, faces=true, vertices=true, opacity=0.5, size=1, convexity=6, filter ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     no_children($children);
     if (faces)
       _show_faces(vertices=vnf[0], faces=vnf[1], size=size, filter=filter);
@@ -2910,7 +2922,8 @@ function _edge_not_reported(edge, varr, reports) =
     ] == [];
 
 
-module vnf_validate(vnf, size=1, show_warns=true, check_isects=false, big_face=false, opacity=0.67, adjacent=false, label_verts=false, label_faces=false, wireframe=false) {
+module vnf_validate(vnf, size=1, _named, show_warns=true, check_isects=false, big_face=false, opacity=0.67, adjacent=false, label_verts=false, label_faces=false, wireframe=false) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     no_children($children);
     vcount = len(vnf[0]);
     fcount = len(vnf[1]);

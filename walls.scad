@@ -48,8 +48,9 @@ _BOSL2_WALLS = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) || !BOSL2
 //   sparse_wall(h=40, l=100, thick=3, strut=2, maxang=45);
 // Example: Longer max_bridge
 //   sparse_wall(h=40, l=100, thick=3, strut=2, maxang=45, max_bridge=30);
-module sparse_wall(h=50, l=100, thick=4, maxang=30, strut=5, max_bridge=20, anchor=CENTER, spin=0, orient=UP)
+module sparse_wall(h=50, l=100, thick=4, _named, maxang=30, strut=5, max_bridge=20, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     zoff = h/2 - strut/2;
     yoff = l/2 - strut/2;
 
@@ -108,8 +109,9 @@ module sparse_wall(h=50, l=100, thick=4, maxang=30, strut=5, max_bridge=20, anch
 //   sparse_wall2d(size=[40,100], strut=2, maxang=45);
 // Example: Longer max_bridge
 //   sparse_wall2d(size=[40,100], strut=2, maxang=45, max_bridge=30);
-module sparse_wall2d(size=[50,100], maxang=30, strut=5, max_bridge=20, anchor=CENTER, spin=0)
+module sparse_wall2d(size=[50,100], _named, maxang=30, strut=5, max_bridge=20, anchor=CENTER, spin=0)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     h = size.x;
     l = size.y;
 
@@ -184,7 +186,7 @@ module sparse_wall2d(size=[50,100], maxang=30, strut=5, max_bridge=20, anchor=CE
 //   sparse_cuboid([10,20,30], "Y", strut=1);
 //   sparse_cuboid([10,20,30], UP, strut=1);
 //   sparse_cuboid(30, FWD, strut=2, rounding=2, $fn=24);
-module sparse_cuboid(size, dir=RIGHT, strut=5, maxang=30, max_bridge=20,
+module sparse_cuboid(size, dir=RIGHT, _named, strut=5, maxang=30, max_bridge=20,
     chamfer,
     rounding,
     edges=EDGES_ALL,
@@ -194,6 +196,7 @@ module sparse_cuboid(size, dir=RIGHT, strut=5, maxang=30, max_bridge=20,
     teardrop=false,
     anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
   size = force_list(size,3);
   dummy1= assert(is_vector(size,3) && all_positive(size), "size must be a positive number or 3-vector")
           assert(in_list(dir,["X","Y","Z"]) || is_vector(dir,3), "dir must be a 3-vector or one of \"X\", \"Y\", or \"Z\"");
@@ -321,7 +324,7 @@ module hex_panel(
     shape,
     strut,
     spacing,
-    frame,
+    _named, frame,
     bevel_frame,
     h, height, l, length,
     bevel = [],
@@ -330,6 +333,7 @@ module hex_panel(
     orient = UP, cp="centroid", atype="hull",
     spin = 0) 
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     frame = first_defined([frame,strut]);
     bevel_frame = first_defined([bevel_frame, frame]);
     shape = force_path(shape,"shape");
@@ -498,8 +502,9 @@ module _bevelWall(shape, bevel, thickness) {
 //   corrugated_wall(h=50, l=100, strut=8);
 // Example: Thicker Wall
 //   corrugated_wall(h=50, l=100, strut=8, wall=3);
-module corrugated_wall(h=50, l=100, thick=5, strut=5, wall=2, anchor=CENTER, spin=0, orient=UP)
+module corrugated_wall(h=50, l=100, thick=5, _named, strut=5, wall=2, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     amplitude = (thick - wall) / 2;
     period = min(15, thick * 2);
     steps = quantup(segs(thick/2),4);
@@ -563,8 +568,9 @@ module corrugated_wall(h=50, l=100, thick=5, strut=5, wall=2, anchor=CENTER, spi
 //   thinning_wall(h=50, l=[80,50], thick=4);
 // Example: Trapezoidal with Braces
 //   thinning_wall(h=50, l=[80,50], thick=4, strut=4, wall=2, braces=true);
-module thinning_wall(h=50, l=100, thick=5, ang=30, braces=false, strut, wall, anchor=CENTER, spin=0, orient=UP)
+module thinning_wall(h=50, l=100, thick=5, _named, ang=30, braces=false, strut, wall, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     l1 = (l[0] == undef)? l : l[0];
     l2 = (l[1] == undef)? l : l[1];
     strut = is_num(strut)? strut : min(h,l1,l2,thick)/2;
@@ -754,8 +760,9 @@ module thinning_wall(h=50, l=100, thick=5, ang=30, braces=false, strut, wall, an
 //   thinning_triangle(h=50, l=80, thick=4, ang=30, strut=5, wall=2, center=false);
 // Example: Diagonal Brace Only
 //   thinning_triangle(h=50, l=80, thick=4, ang=30, strut=5, wall=2, diagonly=true, center=false);
-module thinning_triangle(h=50, l=100, thick=5, ang=30, strut=5, wall=3, diagonly=false, center, anchor, spin=0, orient=UP)
+module thinning_triangle(h=50, l=100, thick=5, _named, ang=30, strut=5, wall=3, diagonly=false, center, anchor, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     dang = atan(h/l);
     dlen = h/sin(dang);
     size = [thick, l, h];
@@ -815,8 +822,9 @@ module thinning_triangle(h=50, l=100, thick=5, ang=30, strut=5, wall=3, diagonly
 //
 // Example:
 //   narrowing_strut(w=10, l=100, wall=5, ang=30);
-module narrowing_strut(w=10, l=100, wall=5, ang=30, anchor=BOTTOM, spin=0, orient=UP)
+module narrowing_strut(w=10, l=100, wall=5, _named, ang=30, anchor=BOTTOM, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     h = wall + w/2/tan(ang);
     size = [w, l, h];
     attachable(anchor,spin,orient, size=size) {

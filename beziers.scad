@@ -489,7 +489,8 @@ function bezpath_points(bezpath, curveind, u, N=3) =
 //   stroke(path,dots=true,dots_color="red");
 
 
-function bezpath_curve(bezpath, splinesteps=16, N=3, endpoint=true, order=[]) =
+function bezpath_curve(bezpath, splinesteps=16, N=3, endpoint=true, _named, order=[]) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     assert(is_path(bezpath))
     assert(is_int(N) && N>0)
     assert(is_int(splinesteps) && splinesteps>0)
@@ -637,8 +638,9 @@ function bezpath_length(bezpath, N=3, max_deflect=0.001) =
 //   ---
 //   size = absolute size specification for the curve, a number or vector
 //   relsize = relative size specification for the curve, a number or vector.  Default: 0.1. 
-function path_to_bezpath(path, closed, tangents, uniform=false, size, relsize) =
-    is_1region(path) ? path_to_bezpath(path[0], default(closed,true), tangents, uniform, size, relsize) :
+function path_to_bezpath(path, closed, tangents, uniform=false, _named, size, relsize) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
+    is_1region(path) ? path_to_bezpath(path=path[0], closed=default(closed,true), tangents=tangents, uniform=uniform, size=size, relsize=relsize) :
     let(closed=default(closed,false))
     assert(is_bool(closed))
     assert(is_bool(uniform))
@@ -959,7 +961,8 @@ function bezpath_offset(offset, bezier, N=3) =
 //       bez_end  ([ 30,0,0],DOWN,20),
 //   ]);
 //   debug_bezier(bezpath);
-function bez_begin(pt,a,r,p) =
+function bez_begin(pt,a,r,_named, p) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     assert(is_finite(r) || is_vector(a))
     assert(len(pt)==3 || is_undef(p))
     is_vector(a)? [pt, pt+(is_undef(r)? a : r*unit(a))] :
@@ -986,7 +989,8 @@ function bez_begin(pt,a,r,p) =
 //   r2 = Specifies the distance of the departing control point from the fixed point.  Overrides the distance component of the vector if `a` contains a vector.  If `r1` is given and `r2` is not, uses the value of `r1` for `r2`.
 //   ---
 //   p = If given, specifies the number of degrees away from the Z+ axis.
-function bez_tang(pt,a,r1,r2,p) =
+function bez_tang(pt,a,r1,r2,_named, p) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     assert(is_finite(r1) || is_vector(a))
     assert(len(pt)==3 || is_undef(p))
     let(
@@ -1024,7 +1028,8 @@ function bez_tang(pt,a,r1,r2,p) =
 //   ---
 //   p1 = If given, specifies the number of degrees away from the Z+ axis of the approaching control point.
 //   p2 = If given, specifies the number of degrees away from the Z+ axis of the departing control point.
-function bez_joint(pt,a1,a2,r1,r2,p1,p2) =
+function bez_joint(pt,a1,a2,r1,r2,_named, p1,p2) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 5 are accepted)") :
     assert(is_finite(r1) || is_vector(a1))
     assert(is_finite(r2) || is_vector(a2))
     assert(len(pt)==3 || (is_undef(p1) && is_undef(p2)))
@@ -1058,8 +1063,10 @@ function bez_joint(pt,a1,a2,r1,r2,p1,p2) =
 //   pt = The starting endpoint for the bezier path.
 //   a = If given a scalar, specifies the theta (XY plane) angle in degrees from X+.  If given a vector, specifies the direction and possibly distance of the first control point.
 //   r = Specifies the distance of the control point from the endpoint `pt`.
+//   ---
 //   p = If given, specifies the number of degrees away from the Z+ axis.
-function bez_end(pt,a,r,p) =
+function bez_end(pt,a,r,_named, p) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     assert(is_finite(r) || is_vector(a))
     assert(len(pt)==3 || is_undef(p))
     is_vector(a)? [pt+(is_undef(r)? a : r*unit(a)), pt] :
@@ -1103,7 +1110,8 @@ function is_bezier_patch(x) =
 // Example(3D):
 //   patch = bezier_patch_flat(size=[100,100]);
 //   debug_bezier_patches([patch], size=1, showcps=true);
-function bezier_patch_flat(size, N=1, spin=0, orient=UP, trans=[0,0,0]) =
+function bezier_patch_flat(size, _named, N=1, spin=0, orient=UP, trans=[0,0,0]) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(N>0)
     let(size = force_list(size,2))
     assert(is_vector(size,2))
@@ -1345,6 +1353,7 @@ function bezier_vnf(patches=[], splinesteps=16, style="default") =
 //   patch = Patch to process
 //   splinesteps = Number of segments to produce on each side.  Default: 16
 //   reverse = reverse direction of faces.  Default: false
+//   ---
 //   return_edges = if true return the points on the four edges of the array: [left (index zero of rows), right (last index of rows)  , top (first row), bottom (last row)].  Default: false
 // Example(3D,NoAxes): This quartic patch is degenerate at one corner, where a row of control points are equal.  Processing this degenerate patch normally produces excess triangles near the degenerate point. 
 //   splinesteps=8;
@@ -1424,8 +1433,9 @@ function bezier_vnf(patches=[], splinesteps=16, style="default") =
 //           ];
 //   vnf_wireframe(bezier_vnf_degenerate_patch(patch, splinesteps),width=0.1);
 //   color("red")move_copies(flatten(patch)) sphere(r=0.3,$fn=9);
-function bezier_vnf_degenerate_patch(patch, splinesteps=16, reverse=false, return_edges=false) =
-    !return_edges ? bezier_vnf_degenerate_patch(patch, splinesteps, reverse, true)[0] :
+function bezier_vnf_degenerate_patch(patch, splinesteps=16, reverse=false, _named, return_edges=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
+    !return_edges ? bezier_vnf_degenerate_patch(patch=patch, splinesteps=splinesteps, reverse=reverse, return_edges=true)[0] :
     assert(is_bezier_patch(patch), "\nInput is not a Bezier patch.")
     assert(is_int(splinesteps) && splinesteps>0, "\nsplinesteps must be a positive integer.")
     let(
@@ -1479,7 +1489,7 @@ function bezier_vnf_degenerate_patch(patch, splinesteps=16, reverse=false, retur
           ]  :    
     bot_degen ?                                           // only bottom is degenerate
        let(
-           result = bezier_vnf_degenerate_patch(reverse(patch), splinesteps=splinesteps, reverse=!reverse, return_edges=true)
+           result = bezier_vnf_degenerate_patch(patch=reverse(patch), splinesteps=splinesteps, reverse=!reverse, return_edges=true)
        )
        [
           result[0],
@@ -1507,7 +1517,7 @@ function bezier_vnf_degenerate_patch(patch, splinesteps=16, reverse=false, retur
           ] :
       // must have left or right degeneracy, so transpose and recurse
       let(
-          result = bezier_vnf_degenerate_patch(transpose(patch), splinesteps=splinesteps, reverse=!reverse, return_edges=true)
+          result = bezier_vnf_degenerate_patch(patch=transpose(patch), splinesteps=splinesteps, reverse=!reverse, return_edges=true)
       )
       [result[0],
        select(result[1],[2,3,0,1])
@@ -1674,7 +1684,8 @@ function bezier_patch_normals(patch, u, v) =
 //   color("lime") vnf_polyhedron(bezier_vnf(patch));
 //   vnf_polyhedron(bezier_sheet(patch, [10,15]));
 
-function bezier_sheet(patch, delta, splinesteps=16, style="default", thickness=undef) =
+function bezier_sheet(patch, delta, _named, splinesteps=16, style="default", thickness=undef) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
   assert(is_bezier_patch(patch))
     assert(num_defined([delta,thickness])==1, "\nGive either delta or the deprecated thickness parameter, but not both.")
   let(
@@ -1789,11 +1800,12 @@ function bezier_sheet(patch, delta, splinesteps=16, style="default", thickness=u
 //   bezier_sweep(circle(r=2,$fn=32), bez, 6);
 
 
-function bezier_sweep(shape, bezier, splinesteps=16, method="incremental", endpoint=true, normal, closed, twist=0, twist_by_length=true, scale=1, scale_by_length=true, 
+function bezier_sweep(shape, bezier, splinesteps=16, method="incremental", _named, endpoint=true, normal, closed, twist=0, twist_by_length=true, scale=1, scale_by_length=true, 
                       symmetry=1, last_normal, caps, style="min_edge", transforms=false,
                       texture, tex_reps, tex_size, tex_samples, tex_inset=false, tex_rot=0, 
                       tex_depth=1, tex_extra, tex_skip,
                       anchor="origin",cp="centroid",spin=0, orient=UP, atype="hull",_return_scales=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
      let(
           path = bezier_curve(bezier, splinesteps, endpoint),
           tang = bezier_derivative(bezier, lerpn(0,1,splinesteps+1, endpoint))
@@ -1804,12 +1816,13 @@ function bezier_sweep(shape, bezier, splinesteps=16, method="incremental", endpo
                 tex_depth=tex_depth, tex_extra=tex_extra, tex_skip=tex_skip,
                 anchor=anchor, cp=cp, spin=spin, orient=orient, atype=atype, _return_scales=_return_scales);
 
-module bezier_sweep(shape, bezier, splinesteps=16, method="incremental", endpoint=true, normal, closed, twist=0, twist_by_length=true, scale=1, scale_by_length=true,
+module bezier_sweep(shape, bezier, splinesteps=16, method="incremental", _named, endpoint=true, normal, closed, twist=0, twist_by_length=true, scale=1, scale_by_length=true,
                     symmetry=1, last_normal, caps, style="min_edge", convexity=10,
                     anchor="origin",cp="centroid",spin=0, orient=UP, atype="hull",profiles=false,width=1,
                     texture, tex_reps, tex_size, tex_samples, tex_inset=false, tex_rot=0, 
                     tex_depth=1, tex_extra, tex_skip)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
   path = bezier_curve(bezier, splinesteps, endpoint);
   tang = bezier_derivative(bezier, lerpn(0,1,splinesteps+1, endpoint));
   path_sweep(shape, path, method=method, normal=normal, closed=closed, twist=twist, twist_by_length=twist_by_length, scale=scale, scale_by_length=scale_by_length,
@@ -1913,11 +1926,12 @@ module bezier_sweep(shape, bezier, splinesteps=16, method="incremental", endpoin
 //    bezpath_sweep(circle(r=2,$fn=12),
 //                  bezpath);
 
-function bezpath_sweep(shape, bezpath, splinesteps=16, N=3, method="incremental", endpoint=true, normal, closed, twist=0, twist_by_length=true, scale=1, scale_by_length=true, 
+function bezpath_sweep(shape, bezpath, splinesteps=16, N=3, method="incremental", _named, endpoint=true, normal, closed, twist=0, twist_by_length=true, scale=1, scale_by_length=true, 
                       symmetry=1, last_normal, caps, style="min_edge", transforms=false,
                       texture, tex_reps, tex_size, tex_samples, tex_inset=false, tex_rot=0, 
                       tex_depth=1, tex_extra, tex_skip,
                       anchor="origin",cp="centroid",spin=0, orient=UP, atype="hull",_return_scales=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 5 are accepted)") :
      let(
           bezdata = bezpath_curve(bezpath, splinesteps, N, endpoint, order=1),
           path = bezdata[0],
@@ -1929,12 +1943,13 @@ function bezpath_sweep(shape, bezpath, splinesteps=16, N=3, method="incremental"
                 tex_depth=tex_depth, tex_extra=tex_extra, tex_skip=tex_skip,
                 anchor=anchor, cp=cp, spin=spin, orient=orient, atype=atype, _return_scales=_return_scales);
 
-module bezpath_sweep(shape, bezpath, splinesteps=16, N=3, method="incremental", endpoint=true, normal, closed, twist=0, twist_by_length=true, scale=1, scale_by_length=true,
+module bezpath_sweep(shape, bezpath, splinesteps=16, N=3, method="incremental", _named, endpoint=true, normal, closed, twist=0, twist_by_length=true, scale=1, scale_by_length=true,
                     symmetry=1, last_normal, caps, style="min_edge", convexity=10,
                     anchor="origin",cp="centroid",spin=0, orient=UP, atype="hull",profiles=false,width=1,
                     texture, tex_reps, tex_size, tex_samples, tex_inset=false, tex_rot=0, 
                     tex_depth=1, tex_extra, tex_skip)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 5 are accepted)");
   bezdata = bezpath_curve(bezpath, splinesteps, N, endpoint, order=1);
   path = bezdata[0];
   tang = bezdata[1];
@@ -1988,7 +2003,8 @@ module bezpath_sweep(shape, bezpath, splinesteps=16, N=3, method="incremental", 
 //   ];
 //   debug_bezier(bez, N=4, width=0.5);
 
-module debug_bezier(bezpath, width=1, N=3) {
+module debug_bezier(bezpath, width=1, _named, N=3) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     no_children($children);
     check = 
       assert(is_path(bezpath),"bezpath must be a path")
@@ -2057,8 +2073,9 @@ module debug_bezier(bezpath, width=1, N=3) {
 //       [[15,15,0], [33,  0,  0], [ 67,  0,  0], [ 85, 15,0]],
 //   ];
 //   debug_bezier_patches(patches=[patch1, patch2], splinesteps=8, showcps=true);
-module debug_bezier_patches(patches=[], size, splinesteps=16, showcps=true, showdots=false, showpatch=true, convexity=10, style="default")
+module debug_bezier_patches(patches=[], _named, size, splinesteps=16, showcps=true, showdots=false, showpatch=true, convexity=10, style="default")
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     no_children($children);
     assert(is_undef(size)||is_num(size));
     assert(is_int(splinesteps) && splinesteps>0);

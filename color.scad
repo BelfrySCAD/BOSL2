@@ -76,8 +76,9 @@ function _color_pair(c, a) =
 //           attach(TOP,BOT) cuboid([6,6,3])
 //             recolor("cyan")attach(TOP,BOT) cuboid([5,5,2.5])
 //               attach(TOP,BOT) cuboid([4,4,2]);
-module recolor(c="default", a=undef, mutable=true)
+module recolor(c="default", a=undef, _named, mutable=true)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     req_children($children);
     assert(is_bool(mutable), "\nmutable must be a boolean.");
     $color = _color_pair(c,a);
@@ -181,8 +182,9 @@ module color_this(c="default", a=undef)
 //     zrot($item)
 //       stroke([[7,0],[50,0]],width=3);
 
-module rainbow(list, stride, maxhues, shuffle=false, seed, mutable=true)
+module rainbow(list, stride, maxhues, _named, shuffle=false, seed, mutable=true)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     req_children($children);
     assert(is_bool(shuffle), "\nshuffle must be a boolean.");
     assert(is_bool(mutable), "\nmutable must be a boolean.");
@@ -402,8 +404,9 @@ function hsl(h,s=1,l=0.5,a) =
         if (is_def(a)) a
     ];
 
-module hsl(h,s=1,l=0.5,a=1, mutable=true)
+module hsl(h,s=1,l=0.5,a=1, _named, mutable=true)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
   req_children($children);  
   recolor(hsl(h,s,l,a),mutable=mutable) children();
 }
@@ -461,8 +464,9 @@ function hsv(h,s=1,v=1,a) =
     is_def(a) ? point4d(add_scalar(rgbprime,m),a)
               : add_scalar(rgbprime,m);
 
-module hsv(h,s=1,v=1,a=1,mutable=true)
+module hsv(h,s=1,v=1,a=1,_named, mutable=true)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     req_children($children);
     recolor(hsv(h,s,v,a),mutable=mutable) children();
 }    
@@ -566,7 +570,8 @@ function _lab_to_xyz(lab) =
 //   lch(l=50,c=150,h=0,clip=true) sphere(d=60);
 // Example: Apply alpha to the converted color.
 //   lch(l=60,c=45,h=20,a=0.4) cuboid(40);
-function lch(l, c, h, a, clip=false) =
+function lch(l, c, h, a, _named, clip=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     assert(is_finite(l) && l>=0 && l<=100, "\nl must be a finite number between 0 and 100.")
     assert(is_finite(c) && c>=0, "\nc must be a finite nonnegative chroma.")
     assert(is_finite(h), "\nh must be a finite hue angle.")
@@ -584,8 +589,9 @@ function lch(l, c, h, a, clip=false) =
     let(rgb=constrain(rgb,0,1))
     is_def(a) ? point4d(rgb,a) : rgb;
 
-module lch(l, c, h, a, clip=false, mutable=true)
+module lch(l, c, h, a, _named, clip=false, mutable=true)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     req_children($children);
     recolor(lch(l=l,c=c,h=h,a=a,clip=clip), mutable=mutable) children();
 }

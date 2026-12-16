@@ -47,7 +47,8 @@ _BOSL2_TRIGONOMETRY = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) ||
 //   c = The length of the third side.
 //   ---
 //   C = The reference angle in degrees of the corner opposite of the third side.
-function law_of_cosines(a, b, c, C) =
+function law_of_cosines(a, b, c, _named, C) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     // Triangle Law of Cosines:
     //   c^2 = a^2 + b^2 - 2*a*b*cos(C)
     assert(num_defined([c,C]) == 1, "Must give exactly one of c= or C=.")
@@ -89,7 +90,8 @@ function law_of_cosines(a, b, c, C) =
 //   b = The length of the second side.
 //   ---
 //   B = The reference angle in degrees of the corner opposite of the second side.
-function law_of_sines(a, A, b, B) =
+function law_of_sines(a, A, b, _named, B) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     // Triangle Law of Sines:
     //   a/sin(A) = b/sin(B) = c/sin(C)
     assert(num_defined([b,B]) == 1, "Must give exactly one of b= or B=.")

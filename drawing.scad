@@ -224,7 +224,7 @@ function stroke(
 
 module stroke(
     path, width=1, closed,
-    endcaps,       endcap1,        endcap2,        joints,       dots,
+    _named, endcaps,       endcap1,        endcap2,        joints,       dots,
     endcap_width,  endcap_width1,  endcap_width2,  joint_width,  dots_width,
     endcap_length, endcap_length1, endcap_length2, joint_length, dots_length,
     endcap_extent, endcap_extent1, endcap_extent2, joint_extent, dots_extent,
@@ -233,6 +233,7 @@ module stroke(
     trim, trim1, trim2, singleton_scale=2,
     convexity=10, align_faces=false
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     no_children($children);
     module setcolor(clr) {
         if (clr==undef) {
@@ -806,10 +807,11 @@ module _stroke_3d_joint(profile, angle, overlap, steps, convexity) {
 // Example(FlatSpin,VPD=250): 3D Dashed Path
 //   path = [for (a=[-180:5:180]) [a/3, 20*cos(3*a), 20*sin(3*a)]];
 //   dashed_stroke(path, [3,2], width=1);
-function dashed_stroke(path, dashpat=[3,3], closed=false, fit=true, mindash=0.5) =
+function dashed_stroke(path, dashpat=[3,3], _named, closed=false, fit=true, mindash=0.5) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     is_region(path) ? [
         for (p = path)
-        each dashed_stroke(p, dashpat, closed=true, fit=fit, mindash=mindash)
+        each dashed_stroke(path=p, dashpat=dashpat, closed=true, fit=fit, mindash=mindash)
     ] : 
     let(
         path = closed? list_wrap(path) : path,
@@ -839,9 +841,10 @@ function dashed_stroke(path, dashpat=[3,3], closed=false, fit=true, mindash=0.5)
     ) evens;
 
 
-module dashed_stroke(path, dashpat=[3,3], width=1, closed=false, fit=true, roundcaps=true) {
+module dashed_stroke(path, dashpat=[3,3], _named, width=1, closed=false, fit=true, roundcaps=true) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     no_children($children);
-    segs = dashed_stroke(path, dashpat=dashpat*width, closed=closed, fit=fit, mindash=0.5*width);
+    segs = dashed_stroke(path=path, dashpat=dashpat*width, closed=closed, fit=fit, mindash=0.5*width);
     for (seg = segs)
         stroke(seg, width=width, endcaps=roundcaps? "round" : false);
 }
@@ -946,11 +949,12 @@ module dashed_stroke(path, dashpat=[3,3], width=1, closed=false, fit=true, round
 //   arc(r=25, angle=[-30,45], rounding=[0,-12, -27], wedge=true);
 //   stroke(arc(r=25, angle=[-30,45], wedge=true), color="red",closed=true, width=.5);
 
-function arc(n, r, angle, d, cp, points, corner, width, thickness, start, wedge=false, long=false, cw=false, ccw=false, endpoint=true, rounding, _minpts=2) =
+function arc(n, r, angle, _named, d, cp, points, corner, width, thickness, start, wedge=false, long=false, cw=false, ccw=false, endpoint=true, rounding, _minpts=2) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     assert(is_bool(endpoint))
     !endpoint ?
         assert(!wedge, "endpoint cannot be false if wedge is true")
-        list_head(arc(u_add(n,1),r,angle,d,cp,points,corner,width,thickness,start,wedge,long,cw,ccw,true,rounding,_minpts))
+        list_head(arc(n=u_add(n,1),r=r,angle=angle,d=d,cp=cp,points=points,corner=corner,width=width,thickness=thickness,start=start,wedge=wedge,long=long,cw=cw,ccw=ccw,endpoint=true,rounding=rounding,_minpts=_minpts))
   :
     assert(is_undef(start) || is_def(angle), "start requires angle")
     assert(is_undef(angle) || !any_defined([thickness,width,points,corner]), "Cannot give angle with points, corner, width or thickness")
@@ -962,7 +966,7 @@ function arc(n, r, angle, d, cp, points, corner, width, thickness, start, wedge=
         assert(!any_defined([r,cp,points,angle,start]),"Conflicting or invalid parameters to arc")
         assert(width>0, "Width must be postive")
         assert(thickness>0, "Thickness must be positive")
-        arc(n,points=[[width/2,0], [0,thickness], [-width/2,0]],wedge=wedge,rounding=rounding,_minpts=_minpts)
+        arc(n=n,points=[[width/2,0], [0,thickness], [-width/2,0]],wedge=wedge,rounding=rounding,_minpts=_minpts)
   : is_def(angle)? 
         let(
             parmok = !any_defined([points,width,thickness]) &&
@@ -998,7 +1002,7 @@ function arc(n, r, angle, d, cp, points, corner, width, thickness, start, wedge=
                 plane = [corner[2], corner[0], corner[1]],
                 points2d = project_plane(plane, corner)
             )
-            lift_plane(plane,arc(n,corner=points2d,wedge=wedge,r=r, d=d,rounding=rounding,_minpts=_minpts))
+            lift_plane(plane,arc(n=n,corner=points2d,wedge=wedge,r=r, d=d,rounding=rounding,_minpts=_minpts))
         ) :
         assert(is_path(corner) && len(corner) == 3)
         let(col = is_collinear(corner[0],corner[1],corner[2]))
@@ -1016,7 +1020,7 @@ function arc(n, r, angle, d, cp, points, corner, width, thickness, start, wedge=
             ang_range = dir ? [theta_start, theta_start+angle]
                             : [theta_start+angle, theta_start]
         )
-        arc(n,cp=cp,r=r,angle=ang_range,wedge=wedge,rounding=rounding,_minpts=_minpts)
+        arc(n=n,cp=cp,r=r,angle=ang_range,wedge=wedge,rounding=rounding,_minpts=_minpts)
   : assert(is_def(points), "Arc not specified: must give points, angle, or width and thickness")
     assert(is_path(points,[2,3]),"Point list is invalid")
          // If arc is 3D, transform points to 2D and make a recursive call, then remap back to 3D
@@ -1028,7 +1032,7 @@ function arc(n, r, angle, d, cp, points, corner, width, thickness, start, wedge=
             center2d = is_def(cp) ? project_plane(plane,cp) : undef,
             points2d = project_plane(plane, points)
         )
-        lift_plane(plane,arc(n,cp=center2d,points=points2d,wedge=wedge,long=long,rounding=rounding,_minpts=_minpts))
+        lift_plane(plane,arc(n=n,cp=center2d,points=points2d,wedge=wedge,long=long,rounding=rounding,_minpts=_minpts))
   : len(points)==2?  
         // Arc defined by center plus two points, will have radius defined by center and points[0]
         // and extent defined by direction of point[1] from the center
@@ -1051,7 +1055,7 @@ function arc(n, r, angle, d, cp, points, corner, width, thickness, start, wedge=
                 dir*angle,
             sa = atan2(v1.y,v1.x)
         )
-        arc(n,cp=cp,r=r,start=sa,angle=final_angle,wedge=wedge,rounding=rounding,_minpts=_minpts)
+        arc(n=n,cp=cp,r=r,start=sa,angle=final_angle,wedge=wedge,rounding=rounding,_minpts=_minpts)
   : // Final case is arc passing through three points, starting at point[0] and ending at point[3]
         let(col = is_collinear(points[0],points[1],points[2]))
         assert(!col, "Collinear inputs do not define an arc")
@@ -1069,19 +1073,20 @@ function arc(n, r, angle, d, cp, points, corner, width, thickness, start, wedge=
             // generate the proper number of points.
             ang_range = dir ? [theta_start, theta_start+angle]
                             : [theta_start+angle, theta_start],
-            arcpts = is_def(rounding)? arc(n,cp=cp,r=r,angle=ang_range,wedge=wedge,rounding=rounding,_minpts=_minpts)
+            arcpts = is_def(rounding)? arc(n=n,cp=cp,r=r,angle=ang_range,wedge=wedge,rounding=rounding,_minpts=_minpts)
                    : [
                        if (wedge) cp, 
                        points[dir ? 0 : 1],
-                       each slice(arc(n,cp=cp,r=r,angle=ang_range,_minpts=_minpts),1,-2),
+                       each slice(arc(n=n,cp=cp,r=r,angle=ang_range,_minpts=_minpts),1,-2),
                        points[dir ? 1 : 0]
                      ]
         )
         arcpts;
 
 
-module arc(n, r, angle, d, cp, points, corner, width, thickness, start, wedge=false, rounding, anchor=CENTER, spin=0, long=false, cw=false, ccw=false)
+module arc(n, r, angle, _named, d, cp, points, corner, width, thickness, start, wedge=false, rounding, anchor=CENTER, spin=0, long=false, cw=false, ccw=false)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     path = arc(n=n, r=r, angle=angle, d=d, cp=cp, points=points, corner=corner, width=width, thickness=thickness, start=start, wedge=wedge, long=long, cw=cw, ccw=ccw, rounding=rounding, _minpts=3);
     assert(len(path[0])==2 || sum(v_abs(column(path,2)))==0, "Module form of arc() only works with 2D inputs.");
     path2d = path2d(path);
@@ -1179,7 +1184,8 @@ function _rounded_arc(radius, rounding=0, angle, n) =
 // Example(3D): Sweeping a Catenary Path
 //   path = xrot(90, p=path3d(catenary(100, droop=20, n=41)));
 //   path_sweep(circle(r=1.5, $fn=24), path);
-function catenary(width, droop, n=100, angle) =
+function catenary(width, droop, n=100, _named, angle) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     assert(one_defined([droop, angle],"droop,angle"))
     let(
         sgn = is_undef(droop)? sign(angle) : sign(droop),
@@ -1220,146 +1226,14 @@ function catenary(width, droop, n=100, angle) =
     ) out;
 
 
-module catenary(width, droop, n=100, angle, anchor=CTR, spin=0) {
+module catenary(width, droop, n=100, _named, angle, anchor=CTR, spin=0) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     path = catenary(width=width, droop=droop, n=n, angle=angle);
     attachable(anchor,spin, two_d=true, path=path, extent=true) {
         polygon(path);
         children();
     }
 }
-
-
-// Exact arclength of the helix with radii r1,r2 that rotates through T radians and rises H.
-// With s in [0,1], R=r1+dr*s, speed = norm([dr, H, T*R]), which integrates in closed form.
-function _helix_arclength(r1, r2, T, H) =
-    let(
-        dr = r2-r1,
-        b = abs(T),
-        a2 = dr*dr + H*H
-    )
-    b==0 ? sqrt(a2)
-  : dr==0 ? sqrt(a2 + b*b*r1*r1)
-  : let(
-        u1 = b*r1,
-        u2 = b*r2,
-        s1 = sqrt(a2+u1*u1),
-        s2 = sqrt(a2+u2*u2)
-    )
-    (u2*s2 - u1*s1 + a2*ln((u2+s2)/(u1+s1))) / (2*b*dr);
-
-
-// Solve for the unknown helix parameters given arclength.  All inputs are unsigned:
-// turns, angle, length are passed as absolute values (or undef) and A is abs(arclength).
-// Returns [length, turns], both unsigned.
-function _helix_solve_arclength(r1, r2, turns, angle, length, A) =
-    let(
-        dr = r2-r1,
-        ravg = (r1+r2)/2,
-        eps = 1e-9*A
-    )
-    is_def(turns) ?
-        // turns given: solve for length
-        let(
-            T = 2*PI*turns,
-            f = function(H) _helix_arclength(r1,r2,T,H) - A,
-            f0 = f(0)
-        )
-        assert(f0<=eps,
-               str("abs(arclength) is too short: a flat spiral with ",turns," turns already has length ",A+f0))
-        [f0>=-eps ? 0 : root_find(f, 0, A), turns]
-  : is_def(length) ?
-        // length given: solve for turns
-        let(amin = norm([dr,length]))
-        assert(A>amin,
-               str("arclength must exceed ",amin," for this length and radii"))
-        let(
-            Tmax = A/ravg*(1+1e-6),    // A >= T*ravg
-            f = function(T) _helix_arclength(r1,r2,T,length) - A,
-            T = root_find(f, 0, Tmax)
-        )
-        [length, T/(2*PI)]
-  :
-        // angle given: solve for turns and length
-        assert(A>abs(dr),
-               str("arclength must exceed ",abs(dr)," for this change in radius"))
-        angle==90 ?
-            // straight line, no turns
-            [sqrt(A*A-dr*dr), 0]
-      : let(
-            dz = 2*PI*r1*tan(angle),
-            Nmax = A/(2*PI*ravg)*(1+1e-6),    // A >= 2*PI*N*ravg
-            f = function(N) _helix_arclength(r1,r2,2*PI*N,N*dz) - A,
-            N = root_find(f, 0, Nmax)
-        )
-        [N*dz, N];
-
-
-module helix(l,h,turns,angle, r, r1, r2, d, d1, d2, length, height, arclength, cw, ccw) {no_module();}
-function helix(l,h,turns,angle, r, r1, r2, d, d1, d2, length, height, arclength, cw, ccw)=
-    assert(num_defined([l,h,length,height])<=1, "Specify at most one of l, h, length, and height")
-    let(
-        r1=get_radius(r=r,r1=r1,d=d,d1=d1,dflt=1),
-        r2=get_radius(r=r,r1=r2,d=d,d1=d2,dflt=1),
-        length = first_defined([l,h,length,height])
-    )
-    assert(num_defined([length,turns,angle,arclength])==2,
-           "Must define exactly two of l/h/length/height, turns, angle, and arclength")
-    assert(is_undef(cw) || is_bool(cw), "cw must be true or false")
-    assert(is_undef(ccw) || is_bool(ccw), "ccw must be true or false")
-    assert(is_undef(cw) || is_undef(ccw) || cw!=ccw, "cw and ccw contradict each other")
-    assert(is_undef(turns) || (is_undef(cw) && is_undef(ccw)),
-           "Cannot give cw or ccw with turns; the sign of turns sets the rotation direction")
-    assert(is_undef(arclength) || (is_finite(arclength) && arclength!=0),
-           "arclength must be a nonzero finite number")
-    assert(is_undef(turns) || (is_finite(turns) && turns!=0), "turns must be finite and nonzero")
-    assert(is_undef(length) || is_finite(length), "Helix length must be finite")
-    assert(is_undef(angle) || length!=0, "Cannot give length 0 with an angle")
-    assert(is_undef(angle) || (is_finite(angle) && abs(angle)<=90 && r1>0),
-           "angle must be between -90 and 90, with a positive starting radius")
-    assert(angle!=0 || is_undef(length), "Cannot give length with angle=0")
-    assert(is_undef(angle) || abs(angle)<90 || is_undef(turns), "Cannot give turns with angle=±90")
-    assert(is_undef(angle) || is_undef(length) || sign(angle)==sign(length),
-           "angle and length must have the same sign")
-    assert(is_undef(arclength) || arclength>0 || is_def(turns),
-           "arclength can be negative only when turns is given; with length or angle they set the direction")
-    assert(is_undef(arclength) || (r1>0 && r2>=0), "With arclength, r1 must be positive and r2 nonnegative")
-    let(
-        // direction of travel along z
-        up0 = is_def(angle) ? sign(angle)
-            : is_def(length) ? sign(length)
-            : sign(arclength),
-        up = up0==0 ? 1 : up0,
-
-        // rotation direction: sign of turns, else cw/ccw, else counterclockwise
-        rot = is_def(turns) ? sign(turns)
-            : is_def(cw) ? (cw ? -1 : 1)
-            : is_def(ccw) ? (ccw ? 1 : -1)
-            : 1,
-
-        // unsigned length and turns (either may be undef when not needed)
-        sol = is_undef(arclength)
-            ? [is_def(length) ? abs(length) : undef,
-               is_def(turns) ? abs(turns) : undef]
-            : _helix_solve_arclength(r1, r2,
-                                     is_def(turns) ? abs(turns) : undef,
-                                     is_def(angle) ? abs(angle) : undef,
-                                     is_def(length) ? abs(length) : undef,
-                                     abs(arclength)),
-        H = sol[0],
-        Nt = sol[1],
-
-        // unsigned rise per turn, and unsigned number of turns
-        dz = is_def(angle) ? 2*PI*r1*tan(abs(angle)) : H/Nt,
-        nturns = is_def(Nt) ? Nt : H/dz,
-
-        endheight = up*(is_def(H) ? H : Nt*dz),
-        maxtheta = 360*rot*nturns,
-        N = segs(max(r1,r2))
-    )
-    maxtheta==0 ? [[r1,0,0],[r2,0,endheight]]
-  : [for(theta=lerpn(0,maxtheta, max(3,ceil(abs(maxtheta)*N/360))))
-       let(R=lerp(r1,r2,theta/maxtheta))
-       [R*cos(theta), R*sin(theta), theta/maxtheta * endheight]];
 
 
 // Function: helix()
@@ -1495,7 +1369,8 @@ function _helix_solve_arclength(r1, r2, turns, angle, length, A) =
 
 
 module helix(l,h,turns,angle, r, r1, r2, d, d1, d2, length, height, arclength, cw, ccw) {no_module();}
-function helix(l,h,turns,angle, r, r1, r2, d, d1, d2, length, height, arclength, cw, ccw)=
+function helix(l,_named, h,turns,angle, r, r1, r2, d, d1, d2, length, height, arclength, cw, ccw)=
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     assert(num_defined([l,h,length,height])<=1, "Specify at most one of l, h, length, and height")
     let(
         r1=get_radius(r=r,r1=r1,d=d,d1=d1,dflt=1),
@@ -1695,7 +1570,8 @@ function _normal_segment(p1,p2) =
 //   color("black")dashed_stroke(state[0],width=2);
 
 module turtle(commands, state=[[[0,0]],[1,0],90,0], full_state=false, repeat=1) {no_module();}
-function turtle(commands, state=[[[0,0]],[1,0],90,0], full_state=false, repeat=1) =
+function turtle(commands, state=[[[0,0]],[1,0],90,0], _named, full_state=false, repeat=1) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(is_int(repeat) && repeat>=0, "turtle repeat argument must be a nonnegative integer")
     let( state = is_vector(state) ? [[state],[1,0],90,0] : state )
         repeat == 1?
@@ -1872,8 +1748,9 @@ function _turtle_command(command, parm, parm2, state, index) =
 //           [for (i=[15:-1:8]) i]
 //       ]
 //   );
-module debug_polygon(points, paths, vertices=true, edges=true, convexity=2, size=1)
+module debug_polygon(points, paths, _named, vertices=true, edges=true, convexity=2, size=1)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     no_children($children);
     print_paths=is_def(paths);
     echo(points=points);

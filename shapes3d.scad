@@ -60,8 +60,9 @@ use <builtins.scad>
 //   vnf = cube([20,40,50]);
 //   vnf_polyhedron(vnf);
 
-module cube(size=1, center, anchor, spin=0, orient=UP)
+module cube(size=1, center, _named, anchor, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     dummy = assert(num_defined([center,anchor])<2, "\nCannot give both center and anchor");
     anchor = get_anchor(anchor, center, -[1,1,1], -[1,1,1]);
     size = force_list(size,3);
@@ -72,7 +73,8 @@ module cube(size=1, center, anchor, spin=0, orient=UP)
     }
 }
 
-function cube(size=1, center, anchor, spin=0, orient=UP) =
+function cube(size=1, center, _named, anchor, spin=0, orient=UP) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(
         size = force_list(size,3)
     )
@@ -385,7 +387,7 @@ function _cuboid_face_intersections(faces,eps,i=1,out) =
 //   cuboid([30,40,20], rounding=-3, $fn=32, edges=BOT, extra=4);
 module cuboid(
     size,
-    p1, p2,
+    _named, p1, p2,
     chamfer,
     rounding,
     edges=EDGES_ALL,
@@ -399,6 +401,7 @@ module cuboid(
     orient=UP,
     extra=0
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     module trunc_cube(s,corner) {
         multmatrix(
             (corner.x<0? xflip() : ident(4)) *
@@ -1097,13 +1100,14 @@ function cuboid(
 
 module prismoid(
     size1=undef, size2=undef, h, shift=[undef,undef],
-    xang, yang,
+    _named, xang, yang,
     rounding=0, rounding1, rounding2,
     chamfer=0, chamfer1, chamfer2,
     l, height, length, center,
     anchor, spin=0, orient=UP
 )
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     vnf_s1_s2_shift = prismoid(
         size1=size1, size2=size2, h=h, shift=shift,
         xang=xang, yang=yang, 
@@ -1122,13 +1126,14 @@ module prismoid(
 
 function prismoid(
     size1, size2, h, shift=[undef,undef],
-    rounding=0, rounding1, rounding2,
+    _named, rounding=0, rounding1, rounding2,
     chamfer=0, chamfer1, chamfer2,
     l, height, length, center,
     anchor=DOWN, spin=0, orient=UP, xang, yang,
     _return_dim=false
     
 ) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     assert(is_undef(shift) || is_num(shift) || len(shift)==2, "\nshift must be a number or list of length 2.")
     assert(is_undef(size1) || is_num(size1) || len(size1)==2, "\nsize1 must be a number or list of length 2.")
     assert(is_undef(size2) || is_num(size2) || len(size2)==2, "\nsize2 must be a number or list of length 2.")  
@@ -1353,7 +1358,7 @@ function prismoid(
 //   regular_prism(5, side=25, h=50, texture="diamonds", tex_size=[5,5], style="concave");
 module regular_prism(n, 
     h, r, center,
-    l, length, height,
+    _named, l, length, height,
     r1,r2,ir,ir1,ir2,or,or1,or2,side,side1,side2, 
     d, d1, d2,id,id1,id2,od,od1,od2,ang,
     chamfer, chamfer1, chamfer2,
@@ -1369,6 +1374,7 @@ module regular_prism(n,
     anchor, spin=0, orient=UP
 )
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     anchor = assert(is_undef(center) || is_bool(center), "\ncenter must be boolean.")
              assert(num_defined([anchor,center])<2, "\nCannot give both anchor and center.")
              get_anchor(anchor,center,BOT,CENTER);
@@ -1395,7 +1401,7 @@ module regular_prism(n,
 
 function regular_prism(n, 
     h, r, center,
-    l, length, height,
+    _named, l, length, height,
     r1,r2,ir,ir1,ir2,or,or1,or2,side,side1,side2, 
     d, d1, d2,id,id1,id2,od,od1,od2,ang,
     chamfer, chamfer1, chamfer2,
@@ -1409,7 +1415,8 @@ function regular_prism(n,
     tex_depth, tex_samples,
     tex_taper, style,
     anchor, spin=0, orient=UP,_return_anchors=false
-) = 
+) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") : 
     assert(is_integer(n) && n>2, "\nn must be an integer 3 or greater.")
     assert(is_undef(center) || is_bool(center), "\ncenter must be boolean.")
     assert(num_defined([anchor,center])<2, "\nCannot give both anchor and center")
@@ -1683,7 +1690,7 @@ function regular_prism(n,
 module textured_tile(
     texture,
     size,
-    ysize, height, w1, w2, ang, h, shift,
+    _named, ysize, height, w1, w2, ang, h, shift,
     tex_size,
     tex_reps,       
     tex_inset=false,
@@ -1697,6 +1704,7 @@ module textured_tile(
     anchor, spin=0, orient=UP, thickness
 )
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     anchor = default(anchor, atype=="tex" ? BOTTOM : CENTER);
     vnf_data = textured_tile(size=size,
                         ysize=ysize, height=height, w1=w1, w2=w2, ang=ang, h=h, shift=shift, thickness=thickness, 
@@ -1735,7 +1743,7 @@ module textured_tile(
 function textured_tile(
     texture, 
     size,
-    ysize, height, w1, w2, ang, h, shift, thickness,
+    _named, ysize, height, w1, w2, ang, h, shift, thickness,
     tex_size,
     tex_reps,       
     tex_inset=false,
@@ -1748,6 +1756,7 @@ function textured_tile(
     anchor, spin=0, orient=UP,
     _return_anchor=false
 ) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(in_list(atype,["tex","std"]), "\natype must be \"tex\" or \"std\".")
     assert(is_undef(tex_reps) || is_int(tex_reps) || (all_integer(tex_reps) && len(tex_reps)==2), "\ntex_reps must be an integer or list of two integers.")
     assert(is_undef(tex_size) || is_vector(tex_size,2) || is_finite(tex_size))
@@ -2045,7 +2054,7 @@ function _rect_tube_rounding(factor,ir,r,alternative,size,isize) =
     
 module rect_tube(
     h, size, isize, center, shift=[0,0],
-    wall, size1, size2, isize1, isize2,
+    _named, wall, size1, size2, isize1, isize2,
     rounding=0, rounding1, rounding2,
     irounding=undef, irounding1=undef, irounding2=undef,
     chamfer=0, chamfer1, chamfer2,
@@ -2053,6 +2062,7 @@ module rect_tube(
     anchor, spin=0, orient=UP,
     l, length, height
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 5 are accepted)");
     h = one_defined([h,l,length,height],"h,l,length,height");
     checks =
         assert(is_undef(center) || is_bool(center), "\ncenter must be boolean.")
@@ -2231,14 +2241,15 @@ function rect_tube(
 //       attach("top_edge", FWD+LEFT, inside=true)
 //       rounding_edge_mask(r=2, l=$edge_length+1);
 
-module wedge(size=[1, 1, 1], center, anchor, spin=0, orient=UP)
+module wedge(size=[1, 1, 1], center, _named, anchor, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     size = force_list(size,3);
     check=assert(is_vector(size,3) && all_positive(size), "\nsize must be a positive scalar or 3-vector.")
           assert(is_undef(center) || is_bool(center), "\ncenter must be boolean.")
           assert(num_defined([anchor,center])<2, "\nCannot give both anchor and center");
     anchor = get_anchor(anchor, center, -[1,1,1], -[1,1,1]);
-    vnf = wedge(size, anchor="origin");
+    vnf = wedge(size=size, anchor="origin");
     spindir = unit([0,-size.y,size.z]);
     hypot_dir = unit([0,size.z,size.y],UP);
     left_dir = unit(hypot_dir+LEFT);
@@ -2265,7 +2276,8 @@ module wedge(size=[1, 1, 1], center, anchor, spin=0, orient=UP)
 }
 
 
-function wedge(size=[1,1,1], center, anchor, spin=0, orient=UP) =
+function wedge(size=[1,1,1], center, _named, anchor, spin=0, orient=UP) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(
         size = force_list(size,3),
         check=assert(is_vector(size,3) && all_positive(size), "\nsize must be a positive scalar or 3-vector."),
@@ -2324,7 +2336,8 @@ function wedge(size=[1,1,1], center, anchor, spin=0, orient=UP) =
 // Example:
 //   octahedron([10,15,25]);
 
-module octahedron(size=1, anchor=CENTER, spin=0, orient=UP) {
+module octahedron(size=1, _named, anchor=CENTER, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     vnf = octahedron(size=size);
     attachable(anchor,spin,orient, vnf=vnf, extent=true) {
         vnf_polyhedron(vnf, convexity=2);
@@ -2333,7 +2346,8 @@ module octahedron(size=1, anchor=CENTER, spin=0, orient=UP) {
 }
 
 
-function octahedron(size=1, anchor=CENTER, spin=0, orient=UP) =
+function octahedron(size=1, _named, anchor=CENTER, spin=0, orient=UP) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     let(
         s = force_list(size,3)/2,
         dummy=assert(is_vector(s,3) && all_positive(s), "\nsize must be a positive scalar or 3-vector."),
@@ -2401,8 +2415,9 @@ function octahedron(size=1, anchor=CENTER, spin=0, orient=UP) =
 //       cylinder(h=30, d1=25, d2=10) show_anchors();
 //   }
 
-module cylinder(h, r1, r2, center, r, d, d1, d2, anchor, spin=0, orient=UP)
+module cylinder(h, r1, r2, center, _named, r, d, d1, d2, anchor, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     dummy = assert(num_defined([anchor,center])<2, "\nCannot give both center and anchor.");
     anchor = get_anchor(anchor, center, BOTTOM, BOTTOM);
     r1 = get_radius(r1=r1, r=r, d1=d1, d=d, dflt=1);
@@ -2417,7 +2432,8 @@ module cylinder(h, r1, r2, center, r, d, d1, d2, anchor, spin=0, orient=UP)
     }
 }
 
-function cylinder(h, r1, r2, center, r, d, d1, d2, anchor, spin=0, orient=UP) =
+function cylinder(h, r1, r2, center, _named, r, d, d1, d2, anchor, spin=0, orient=UP) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     assert(is_undef(center) || is_bool(center), "\ncenter must be boolean.")
     assert(num_defined([anchor,center])<2, "\nCannot give both center and anchor.")
     let(
@@ -2772,7 +2788,7 @@ function _cyl_path(
 
 function cyl(
     h, r, r2, center,
-    l, r1, 
+    _named, l, r1, 
     d, d1, d2,
     length, height,
     chamfer, chamfer1, chamfer2,
@@ -2788,6 +2804,7 @@ function cyl(
     extra, extra1, extra2, 
     anchor, spin=0, orient=UP
 ) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     let(
         simple = !any_defined([chamfer,chamfer1,chamfer2,rounding,rounding1,rounding2,texture,extra,extra1,extra2]),
         legacy = is_bool(r2) && is_undef(center),
@@ -2905,7 +2922,7 @@ function _clipped_corner(r, corner, ang=45) =
 
 module cyl(
     h, r, r2, center,
-    l, r1, 
+    _named, l, r1, 
     d, d1, d2,
     length, height,
     chamfer, chamfer1, chamfer2,
@@ -2921,6 +2938,7 @@ module cyl(
     extra, extra1, extra2, 
     anchor, spin=0, orient=UP
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     legacy = is_bool(r2) && is_undef(center);
     edummy = !legacy?0:
       echo("You gave a boolean value for r2.  Assuming you gave this value as the 3rd positional parameter.")
@@ -3512,11 +3530,12 @@ module zcyl(
 //           attach(TOP, LEFT, inside=true)
 //               hemicyl(20, 8, rounding=-2, end_rounding=-2, extra=1);
 module hemicyl(h, r,
-               thickness, width, angle, long=false,
+               _named, thickness, width, angle, long=false,
                rounding=0, chamfer=0, end_rounding=0, end_chamfer=0,
                extra=0, k=0.75, convexity=10, d, l, length, height,
                anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     // Share the raw profile and resolved dimensions, then anchor in 3D once.
     section = _semicircle_section(r=r, d=d, thickness=thickness, width=width,
                                  angle=angle, long=long, rounding=rounding,
@@ -3865,7 +3884,7 @@ function tube(
 
 module tube(
     h, or, ir, center,
-    od, id, wall,
+    _named, od, id, wall,
     or1, or2, od1, od2,
     ir1, ir2, id1, id2,
     realign, l, length, height,
@@ -3874,6 +3893,7 @@ module tube(
     teardrop=false, clip_angle=90, shift=[0,0],
     ifn, rounding_fn, circum=false
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     circum_check =
         assert(
             in_list(circum,[false,true,"inner","outer","both"]),
@@ -4178,9 +4198,10 @@ module tube(
 
 module pie_slice(
     h, r, ang=30, center,
-    r1, r2, d, d1, d2, l, length, height,
+    _named, r1, r2, d, d1, d2, l, length, height,
     anchor, spin=0, orient=UP
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     dummy =
       assert(is_undef(center) || is_bool(center), "\ncenter must be boolean.")
       assert(num_defined([anchor,center])<2,"\nCannot give both anchor and center.");
@@ -4206,9 +4227,11 @@ module pie_slice(
 
 function pie_slice(
     h, r, ang=30, center,
-    r1, r2, d, d1, d2, l, length, height,
+    _named, r1, r2, d, d1, d2, l, length, height,
     anchor, spin=0, orient=UP
-) = let(
+) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
+    let(
         anchor = get_anchor(anchor, center, BOT, BOT),
         l = one_defined([l, h,height,length],"l,h,height,length",dflt=1),
         r1 = get_radius(r1=r1, r=r, d1=d1, d=d, dflt=10),
@@ -4331,7 +4354,8 @@ function _pie_slice_geom(ang,r1,r2,h) =
 // Example: Standard Connectors
 //   sphere(d=50) show_anchors();
 
-module sphere(r, d, anchor=CENTER, spin=0, orient=UP) {
+module sphere(r, _named, d, anchor=CENTER, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     r = get_radius(r=r, d=d, dflt=1);
     dummy = assert(is_finite(r) && r>=0, "\nr must be a non-negative number.");
     attachable(anchor,spin,orient, r=r) {
@@ -4340,7 +4364,8 @@ module sphere(r, d, anchor=CENTER, spin=0, orient=UP) {
     }
 }
 
-function sphere(r, d, anchor=CENTER, spin=0, orient=UP) =
+function sphere(r, _named, d, anchor=CENTER, spin=0, orient=UP) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 1 is accepted)") :
     spheroid(r=r, d=d, style="orig", anchor=anchor, spin=spin, orient=orient);
 
 
@@ -4457,8 +4482,9 @@ function sphere(r, d, anchor=CENTER, spin=0, orient=UP) =
 //   color("green")spheroid(r=10.01, $fn=256);
 //   spheroid(r=10, style="icosa", circum=true, $fn=16);
 
-module spheroid(r, style="aligned", d, circum=false, dual=false, anchor=CENTER, spin=0, orient=UP)
+module spheroid(r, style="aligned", _named, d, circum=false, dual=false, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     r = get_radius(r=r, d=d, dflt=1);
     assert((is_finite(r) && r>=0) || (is_vector(r,3) && all_positive(r)),"\nr/d must be a nonnegative value or a positive 3-vector");
     attachable(anchor,spin,orient, r=r) {
@@ -4478,7 +4504,7 @@ module spheroid(r, style="aligned", d, circum=false, dual=false, anchor=CENTER, 
         else if (circum && (style=="octa" || style=="icosa")) {
             minr = min(r);
             scale = r/minr;
-            orig_sphere = spheroid(minr,style,circum=false);
+            orig_sphere = spheroid(r=minr,style=style,circum=false);
             dualvert = _dual_vertices(orig_sphere);
             hull_points(scale(scale,dualvert),fast=true);
         } else {
@@ -4666,7 +4692,8 @@ let(
 ) [verts, faces];
 
 
-function spheroid(r, style="aligned", d, circum=false, anchor=CENTER, spin=0, orient=UP) =
+function spheroid(r, style="aligned", _named, d, circum=false, anchor=CENTER, spin=0, orient=UP) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     assert(in_list(style, ["orig", "aligned", "stagger", "octa", "icosa"]))
     let(
         r = get_radius(r=r, d=d, dflt=1)
@@ -4676,7 +4703,7 @@ function spheroid(r, style="aligned", d, circum=false, anchor=CENTER, spin=0, or
                          scale = r/minr
                      )
                      reorient(anchor,spin,orient, r=r,
-                         p=scale(scale,spheroid(minr, style=style, circum=circum, anchor="origin")))
+                         p=scale(scale,spheroid(r=minr, style=style, circum=circum, anchor="origin")))
   : let(
         hsides = segs(min(r)),
         vsides = max(2,ceil(hsides/2)),
@@ -4685,7 +4712,7 @@ function spheroid(r, style="aligned", d, circum=false, anchor=CENTER, spin=0, or
      )
      circum && style=="orig" ?
          let(
-              orig_sphere = spheroid(r,"aligned",circum=false),
+              orig_sphere = spheroid(r=r,style="aligned",circum=false),
               dualvert = zrot(360/hsides/2,_dual_vertices(orig_sphere)),
               culledvert = [
                               [for(i=[0:2:2*hsides-1]) dualvert[i]],
@@ -4699,7 +4726,7 @@ function spheroid(r, style="aligned", d, circum=false, anchor=CENTER, spin=0, or
      :
      circum && (style=="octa" || style=="icosa") ?
          let(
-              orig_sphere = spheroid(r,style,circum=false),
+              orig_sphere = spheroid(r=r,style=style,circum=false),
               dualvert = _dual_vertices(orig_sphere),
               faces = hull(dualvert)
          )
@@ -4737,10 +4764,10 @@ function spheroid(r, style="aligned", d, circum=false, anchor=CENTER, spin=0, or
          [reorient(anchor,spin,orient, r=r, p=fullvert), fullfaces]
      :
      let(
-        verts = circum && style=="stagger" ? _dual_vertices(spheroid(r,style,circum=false))
+        verts = circum && style=="stagger" ? _dual_vertices(spheroid(r=r,style=style,circum=false))
               : circum && style=="aligned" ?
                      let(
-                         orig_sphere = spheroid(r,"orig",circum=false),
+                         orig_sphere = spheroid(r=r,style="orig",circum=false),
                          dualvert = _dual_vertices(orig_sphere),
                          culledvert = zrot(360/hsides/2,
                                            [dualvert[0],
@@ -4908,10 +4935,11 @@ function spheroid(r, style="aligned", d, circum=false, anchor=CENTER, spin=0, or
 
 module torus(
     r_maj, r_min, center,
-    d_maj, d_min,
+    _named, d_maj, d_min,
     or, od, ir, id,
     anchor, spin=0, orient=UP
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     dummy =
       assert(is_undef(center) || is_bool(center), "\ncenter must be boolean.")
       assert(num_defined([anchor,center])<2,"\nCannot give both anchor and center");
@@ -4942,10 +4970,12 @@ module torus(
 
 function torus(
     r_maj, r_min, center,
-    d_maj, d_min,
+    _named, d_maj, d_min,
     or, od, ir, id,
     anchor, spin=0, orient=UP
-) = assert(num_defined([anchor,center])<2,"\nCannot give both anchor and center")
+) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
+    assert(num_defined([anchor,center])<2,"\nCannot give both anchor and center")
     assert(is_undef(center) || is_bool(center), "\ncenter must be boolean.")
     let(
     _or = get_radius(r=or, d=od, dflt=undef),
@@ -5067,9 +5097,10 @@ function torus(
 //            inside=true, shiftout=.1, spin=90)
 //       tag("remove")teardrop(d=4, l=10);
 
-module teardrop(h, r, ang=45, cap_h, r1, r2, d, d1, d2, cap_h1, cap_h2, l, length, height, circum=false, realign=false,
+module teardrop(h, r, ang=45, cap_h, _named, r1, r2, d, d1, d2, cap_h1, cap_h2, l, length, height, circum=false, realign=false,
                 chamfer, chamfer1, chamfer2,anchor=CENTER, spin=0, orient=UP, bot_corner1, bot_corner2, bot_corner=0)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     length = one_defined([l, h, length, height],"l,h,length,height");
     dummy=assert(is_finite(length) && length>0, "\nlength must be positive.");
     r1 = get_radius(r=r, r1=r1, d=d, d1=d1);
@@ -5095,8 +5126,9 @@ module teardrop(h, r, ang=45, cap_h, r1, r2, d, d1, d2, cap_h1, cap_h2, l, lengt
 }
 
 
-function teardrop(h, r, ang=45, cap_h, r1, r2, d, d1, d2, cap_h1, cap_h2,  chamfer, chamfer1, chamfer2, circum=false, realign=false, bot_corner1, bot_corner2, bot_corner=0,
+function teardrop(h, r, ang=45, cap_h, _named, r1, r2, d, d1, d2, cap_h1, cap_h2,  chamfer, chamfer1, chamfer2, circum=false, realign=false, bot_corner1, bot_corner2, bot_corner=0,
                   l, length, height, anchor=CENTER, spin=0, orient=UP) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     let(
         r1 = get_radius(r=r, r1=r1, d=d, d1=d1, dflt=1),
         r2 = get_radius(r=r, r1=r2, d=d, d1=d2, dflt=1),
@@ -5194,8 +5226,9 @@ function teardrop(h, r, ang=45, cap_h, r1, r2, d, d1, d2, cap_h1, cap_h2,  chamf
 // Example: Standard Connectors
 //   onion(d=30, ang=30, cap_h=20) show_anchors();
 
-module onion(r, ang=45, cap_h, d, circum=false, realign=false, anchor=CENTER, spin=0, orient=UP)
+module onion(r, ang=45, cap_h, _named, d, circum=false, realign=false, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     r = get_radius(r=r, d=d, dflt=1);
     xyprofile = teardrop2d(r=r, ang=ang, cap_h=cap_h, circum=circum, realign=realign);
     uncapped = is_undef(cap_h) ? xyprofile : teardrop2d(r=r, ang=ang, circum=circum, realign=realign);
@@ -5217,7 +5250,8 @@ module onion(r, ang=45, cap_h, d, circum=false, realign=false, anchor=CENTER, sp
 }
 
 
-function onion(r, ang=45, cap_h, d, anchor=CENTER, spin=0, orient=UP, circum=false, realign=false) =
+function onion(r, ang=45, cap_h, _named, d, anchor=CENTER, spin=0, orient=UP, circum=false, realign=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     let(
         r = get_radius(r=r, d=d, dflt=1),
         xyprofile = right_half(p=teardrop2d(r=r, ang=ang, cap_h=cap_h, circum=circum, realign=realign))[0],
@@ -5295,9 +5329,10 @@ function onion(r, ang=45, cap_h, d, anchor=CENTER, spin=0, orient=UP, circum=fal
 //   text3d("Fogmobar", h=2, anchor=CENTER, atype="ycenter");
 //   text3d("Fogmobar", h=2, anchor=RIGHT);
 //   text3d("Fogmobar", h=2, anchor=RIGHT+BOT, atype="ycenter");
-module text3d(text, h, size, font, spacing=1.0, direction="ltr", language="en", script="latin",
+module text3d(text, h, size, font, _named, spacing=1.0, direction="ltr", language="en", script="latin",
               height, thickness, atype, center=false, em,
               anchor, spin=0, orient=UP) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     no_children($children);
     h = one_defined([h,height,thickness],"h,height,thickness",dflt=1);
     checks = 
@@ -5501,9 +5536,10 @@ function _cut_interp(pathcut, path, data) =
 //   kern = [1,1.2,1,1,.3,-.2,1,0,.8,1,1.1];
 //   path_text(path, "Example text", font="Liberation Mono", size=5, lettersize = 5/1.2, kern=kern, normal=UP);
 
-module path_text(path, text, size, thickness, font, lettersize, offset=0, reverse=false, normal, top, center=false,
+module path_text(path, text, size, thickness, font, _named, lettersize, offset=0, reverse=false, normal, top, center=false,
                  textmetrics=false, kern=0, height,h, valign="baseline", language, script)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 5 are accepted)");
   no_children($children);
   dummy2=assert(is_path(path,[2,3]),"\nMust supply a 2d or 3d path.")
          assert(num_defined([normal,top])<=1, "\nCannot define both \"normal\" and \"top\".")
@@ -5690,9 +5726,10 @@ module path_text(path, text, size, thickness, font, lettersize, offset=0, revers
 
 
 function fillet(l, r, ang, r1, r2, d, d1, d2, excess=0.1, anchor=CENTER, spin=0, orient=UP, h,height,length) = no_function("fillet");
-module fillet(l, r, ang, r1, r2, excess=0.01, d1, d2,d,length, h, height, anchor=CENTER, spin=0, orient=UP,
+module fillet(l, r, ang, _named, r1, r2, excess=0.01, d1, d2,d,length, h, height, anchor=CENTER, spin=0, orient=UP,
                                         rounding,rounding1,rounding2,chamfer,chamfer1,chamfer2)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
   ang = first_defined([ang, u_add(u_mul($edge_angle,-1),180), 90]);
   //echo(ang,180-$edge_angle);
   rounding_edge_mask(l=l, r1=r1, r2=r2, ang=ang, excess=excess, d1=d1, d2=d2,d=d,r=r,length=length, h=h, height=height,
@@ -5768,10 +5805,14 @@ module fillet(l, r, ang, r1, r2, excess=0.01, d1, d2,d,length, h, height, anchor
 //   f = function(x,y) 10*(sin(20*x)^2+cos(20*y)^2)/norm([2*x,y]);
 //   plot3d(f, [10:.3:40], [4:.3:37],zspan=[0,25],anchor=BOT);
 
-module plot3d(f,x,y,zclip, zspan, base=1, anchor="origin", orient=UP, spin=0, atype="hull", cp="box", convexity=4, style="default")
-   vnf_polyhedron(plot3d(f,x,y,zclip, zspan,base, style=style), atype=atype, orient=orient, spin=spin, anchor=anchor, cp=cp, convexity=convexity) children();
+module plot3d(f,x,y,_named, zclip, zspan, base=1, anchor="origin", orient=UP, spin=0, atype="hull", cp="box", convexity=4, style="default")
+{
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
+    vnf_polyhedron(plot3d(f=f,x=x,y=y,zclip=zclip, zspan=zspan,base=base, style=style), atype=atype, orient=orient, spin=spin, anchor=anchor, cp=cp, convexity=convexity) children();
+}
    
-function plot3d(f,x,y,zclip, zspan, base=1, anchor="origin", orient=UP, spin=0, atype="hull", cp="box", style="default") =
+function plot3d(f,x,y,_named, zclip, zspan, base=1, anchor="origin", orient=UP, spin=0, atype="hull", cp="box", style="default") =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
    assert(in_list(atype, _ANCHOR_TYPES), "\nAnchor type must be hull or intersect.")
    assert(is_finite(base) && base>=0, "\nbase must be a nonnegative number.")
    assert(is_vector(x) || valid_range(x), "\nx must be a vector or nonempty range.")
@@ -5907,13 +5948,17 @@ function plot3d(f,x,y,zclip, zspan, base=1, anchor="origin", orient=UP, spin=0, 
 //   xcopies(spacing=30)
 //     plot_revolution(g, [0:3:360], path=arc(200, r=10, angle=[-89,89]),style="min_edge", horiz=$idx==1);
 
-module plot_revolution(f,angle,z,arclength, path, rclip, rspan, horiz=false,r1,r2,r,d1,d2,d,convexity=4,
+module plot_revolution(f,angle,z,_named, arclength, path, rclip, rspan, horiz=false,r1,r2,r,d1,d2,d,convexity=4,
                          anchor="origin", orient=UP, spin=0, atype="hull", cp="centroid", style="min_edge", reverse=false)
-  vnf_polyhedron(plot_revolution(f=f,angle=angle,z=z,arclength=arclength,path=path, rclip=rclip, rspan=rspan, horiz=horiz, style=style, reverse=reverse,
+{
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
+    vnf_polyhedron(plot_revolution(f=f,angle=angle,z=z,arclength=arclength,path=path, rclip=rclip, rspan=rspan, horiz=horiz, style=style, reverse=reverse,
                                  r=r,d=d,r1=r1,d1=d1,r2=r2,d2=d2), anchor=anchor, orient=orient, spin=spin, atype=atype, cp=cp, convexity=convexity) children();
+}
  
-function plot_revolution(f,angle,z,arclength, path, rclip, rspan, horiz=false,r1,r2,r,d1,d2,d,
+function plot_revolution(f,angle,z,_named, arclength, path, rclip, rspan, horiz=false,r1,r2,r,d1,d2,d,
                          anchor="origin", orient=UP, spin=0, atype="hull", cp="centroid", style="min_edge", reverse=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
    assert(in_list(atype, _ANCHOR_TYPES), "\nAnchor type must be hull or intersect.")
    assert(num_defined([angle,arclength])==1, "\nMust define exactly one of angle and arclength.")
    assert(is_undef(z) || is_vector(z) || valid_range(z), "\nz must be a vector or nonempty range.")
@@ -6295,9 +6340,10 @@ module cylindrical_heightfield(
 //   ruler(12,width=50,inch=true,labels=true,maxscale=0);
 //   fwd(50)ruler(300,width=50,labels=true);
 
-module ruler(length=100, width, thickness=1, depth=3, labels=false, pipscale=1/3, maxscale,
+module ruler(length=100, width, _named, thickness=1, depth=3, labels=false, pipscale=1/3, maxscale,
              colors=["black","white"], alpha=1.0, unit=1, inch=false, anchor=LEFT+BACK+TOP, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     if ($preview){
         checks =
             assert(depth<=5, "\nCannot render scales smaller than depth=5")

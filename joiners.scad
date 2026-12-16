@@ -36,7 +36,8 @@ _BOSL2_JOINERS = is_undef(_BOSL2_STD) && (is_undef(BOSL2_NO_STD_WARNING) || !BOS
 //   orient = Vector to rotate top towards, after spin.  See [orient](attachments.scad#subsection-orient).  Default: `UP`
 // Example:
 //   half_joiner_clear();
-function half_joiner_clear(l=20, w=10, ang=30, clearance=0, overlap=0.01, anchor=CENTER, spin=0, orient=UP) =
+function half_joiner_clear(l=20, w=10, ang=30, _named, clearance=0, overlap=0.01, anchor=CENTER, spin=0, orient=UP) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     let(
         guide = [w/3-get_slop()*2, ang_adj_to_opp(ang, l/3)*2, l/3],
         path = [
@@ -49,8 +50,9 @@ function half_joiner_clear(l=20, w=10, ang=30, clearance=0, overlap=0.01, anchor
         vnf = linear_sweep(dpath, height=w+clearance*2, center=true, spin=90, orient=RIGHT)
     ) reorient(anchor,spin,orient, vnf=vnf, p=vnf);
 
-module half_joiner_clear(l=20, w=10, ang=30, clearance=0, overlap=0.01, anchor=CENTER, spin=0, orient=UP)
+module half_joiner_clear(l=20, w=10, ang=30, _named, clearance=0, overlap=0.01, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     vnf = half_joiner_clear(l=l, w=w, ang=ang, clearance=clearance, overlap=overlap);
     attachable(anchor,spin,orient, vnf=vnf) {
         vnf_polyhedron(vnf, convexity=2);
@@ -90,7 +92,8 @@ module half_joiner_clear(l=20, w=10, ang=30, clearance=0, overlap=0.01, anchor=C
 //   cuboid(40)
 //       attach([FWD,TOP,RIGHT])
 //           xcopies(20) half_joiner();
-function half_joiner(l=20, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=0, orient=UP) =
+function half_joiner(l=20, w=10, _named, base=10, ang=30, screwsize, anchor=CENTER, spin=0, orient=UP) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(
         guide = [w/3-get_slop()*2, ang_adj_to_opp(ang, l/3)*2, l/3],
         snap_h = 1,
@@ -226,8 +229,9 @@ function half_joiner(l=20, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin
         vnf = xrot(90, p=pvnf)
     ) reorient(anchor,spin,orient, size=[w,l,base*2], p=vnf);
 
-module half_joiner(l=20, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=0, orient=UP)
+module half_joiner(l=20, w=10, _named, base=10, ang=30, screwsize, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     vnf = half_joiner(l=l, w=w, base=base, ang=ang, screwsize=screwsize);
     if (is_list($tags_shown) && in_list(str($tag_prefix,"remove"),$tags_shown)) {
         tag("remove")
@@ -274,7 +278,8 @@ module half_joiner(l=20, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=0
 //   cuboid(40)
 //       attach([FWD,TOP,RIGHT])
 //           xcopies(20) half_joiner2();
-function half_joiner2(l=20, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=0, orient=UP) =
+function half_joiner2(l=20, w=10, _named, base=10, ang=30, screwsize, anchor=CENTER, spin=0, orient=UP) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(
         guide = [w/3, ang_adj_to_opp(ang, l/3)*2, l/3],
         snap_h = 1,
@@ -440,8 +445,9 @@ function half_joiner2(l=20, w=10, base=10, ang=30, screwsize, anchor=CENTER, spi
         vnf = xrot(90, p=pvnf)
     ) reorient(anchor,spin,orient, size=[w,l,base*2], p=vnf);
 
-module half_joiner2(l=20, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=0, orient=UP)
+module half_joiner2(l=20, w=10, _named, base=10, ang=30, screwsize, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     vnf = half_joiner2(l=l, w=w, base=base, ang=ang, screwsize=screwsize);
     if (is_list($tags_shown) && in_list(str($tag_prefix,"remove"),$tags_shown)) {
         tag("remove")
@@ -484,8 +490,9 @@ module half_joiner2(l=20, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=
 // Example:
 //   joiner_clear();
 function joiner_clear(l=40, w=10, ang=30, clearance=0, overlap=0.01, anchor=CENTER, spin=0, orient=UP) = no_function("joiner_clear");
-module joiner_clear(l=40, w=10, ang=30, clearance=0, overlap=0.01, anchor=CENTER, spin=0, orient=UP)
+module joiner_clear(l=40, w=10, ang=30, _named, clearance=0, overlap=0.01, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     half_length = l/2+0.01;
     mask_depth = 2*(half_length/3*tan(ang)+overlap);
     size = [w+2*max(clearance,-0.01), l+0.01, mask_depth];
@@ -531,8 +538,9 @@ module joiner_clear(l=40, w=10, ang=30, clearance=0, overlap=0.01, anchor=CENTER
 //       zrot_copies(n=2,r=15)
 //         joiner();
 function joiner(l=40, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=0, orient=UP) = no_function("joiner");
-module joiner(l=40, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=0, orient=UP)
+module joiner(l=40, w=10, base=10, ang=30, _named, screwsize, anchor=CENTER, spin=0, orient=UP)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     if (is_list($tags_shown) && in_list(str($tag_prefix,"remove"),$tags_shown)) {
         tag("remove")
         attachable(anchor,spin,orient, size=[w,l,base*2], no_children=true) {
@@ -666,8 +674,9 @@ module joiner(l=40, w=10, base=10, ang=30, screwsize, anchor=CENTER, spin=0, ori
 //                                  height=8, slope=2, entry_slot_length=17);
 //   }
 function dovetail(gender, width, height, slide, h, w, angle, slope, thickness, taper, back_width, chamfer, extra=0.01, entry_slot_length=0, r, radius, round=false, anchor=BOTTOM, spin=0, orient) = no_function("dovetail");
-module dovetail(gender, width, height, slide, h, w, angle, slope, thickness, taper, back_width, chamfer, extra=0.01, entry_slot_length=0, r, radius, round=false, anchor=BOTTOM, spin=0, orient)
+module dovetail(gender, width, height, slide, _named, h, w, angle, slope, thickness, taper, back_width, chamfer, extra=0.01, entry_slot_length=0, r, radius, round=false, anchor=BOTTOM, spin=0, orient)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     radius = get_radius(r1=radius,r2=r);
     slide = one_defined([slide,thickness],"slide,thickness");
     h = one_defined([h,height],"h,height");
@@ -898,7 +907,8 @@ function _pin_size(size) =
 // Example: Pins oriented for printing
 //    xcopies(spacing=10, n=4) snap_pin("standard", $fn=40);
 function snap_pin(size,r,radius,d,diameter, l,length, nub_depth, snap, thickness, clearance=0.2, preload, pointed=true, anchor=FRONT, spin=0, orient=FRONT) =no_function("snap_pin");
-module snap_pin(size,r,radius,d,diameter, l,length, nub_depth, snap, thickness, clearance=0.2, preload, pointed=true, anchor=FRONT, spin=0, orient=FRONT) {
+module snap_pin(size,_named, r,radius,d,diameter, l,length, nub_depth, snap, thickness, clearance=0.2, preload, pointed=true, anchor=FRONT, spin=0, orient=FRONT) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
   preload_default = 0.2;
   sizedat = _pin_size(size);
   radius = get_radius(r1=r,r2=radius,d1=d,d2=diameter,dflt=struct_val(sizedat,"diameter")/2);
@@ -981,7 +991,8 @@ module snap_pin(size,r,radius,d,diameter, l,length, nub_depth, snap, thickness, 
 //       position(TOP+FRONT)snap_pin_socket("standard");
 //     }
 function snap_pin_socket(size, r, radius, l,length, d,diameter,nub_depth, snap, fixed=true, pointed=true, fins=false, anchor=BOTTOM, spin=0, orient=DOWN) = no_function("snap_pin_socket");
-module snap_pin_socket(size, r, radius, l,length, d,diameter,nub_depth, snap, fixed=true, pointed=true, fins=false, anchor=BOTTOM, spin=0, orient=DOWN) {
+module snap_pin_socket(size, _named, r, radius, l,length, d,diameter,nub_depth, snap, fixed=true, pointed=true, fins=false, anchor=BOTTOM, spin=0, orient=DOWN) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
   sizedat = _pin_size(size);
   radius = get_radius(r1=r,r2=radius,d1=d,d2=diameter,dflt=struct_val(sizedat,"diameter")/2);
   length = first_defined([l,length,struct_val(sizedat,"length")]);
@@ -1164,9 +1175,10 @@ module snap_pin_socket(size, r, radius, l,length, d,diameter,nub_depth, snap, fi
 function rabbit_clip(type, length, width,  snap, thickness, depth, compression=0.1,  clearance=.1, lock=false, lock_clearance=0,
                    splinesteps=8, anchor, orient, spin=0) = no_function("rabbit_clip");
 
-module rabbit_clip(type, length, width,  snap, thickness, depth, compression=0.1,  clearance=.1, lock=false, lock_clearance=0,
+module rabbit_clip(type, length, width,  snap, thickness, depth, _named, compression=0.1,  clearance=.1, lock=false, lock_clearance=0,
                    splinesteps=8, anchor, orient, spin=0)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 6 are accepted)");
   legal_types = ["pin","socket","male","female","double"];
 
   // TOP, BOTTOM, LEFT, RIGHT, or any corner thereof
@@ -1214,11 +1226,11 @@ module rabbit_clip(type, length, width,  snap, thickness, depth, compression=0.1
   if (type=="double") {
     attachable(size=[width+2*compression, depth, 2*length], anchor=default(anchor,BACK), spin=spin, orient=default(orient,BACK)){
       union(){
-        rabbit_clip("pin", length=length, width=width, snap=snap, thickness=thickness, depth=depth, compression=compression,
+        rabbit_clip(type="pin", length=length, width=width, snap=snap, thickness=thickness, depth=depth, compression=compression,
                     lock=relative_lock_value(TOP), lock_clearance=lock_clearance, splinesteps=splinesteps, anchor=BOTTOM, orient=UP);
         bottom_lock = relative_lock_value(BOTTOM);
         // the bottom pin is rotated when it is attached, so it needs to be flipped when applying LEFT or RIGHT
-        rabbit_clip("pin", length=length, width=width, snap=snap, thickness=thickness, depth=depth, compression=compression,
+        rabbit_clip(type="pin", length=length, width=width, snap=snap, thickness=thickness, depth=depth, compression=compression,
                     lock=is_bool(bottom_lock) ? bottom_lock : xflip(bottom_lock), lock_clearance=lock_clearance, splinesteps=splinesteps, anchor=BOTTOM, orient=DOWN);
         cuboid([width-thickness, depth, thickness]);
       }
@@ -1362,6 +1374,7 @@ module rabbit_clip(type, length, width,  snap, thickness, depth, compression=0.1
 //   n = number of teeth
 //   ir/id = inner radius or diameter
 //   or/od = outer radius or diameter
+//   ---
 //   tooth_angle = nominal tooth angle.  Default: 60
 //   cone_angle = raise or lower the angle of the teeth in the radial direction.  Default: 0
 //   skew = skew the tooth shape.  Default: 0
@@ -1402,8 +1415,9 @@ module rabbit_clip(type, length, width,  snap, thickness, depth, compression=0.1
 // Example(3D,NoScale): If you want to change how tall the teeth are you do that by changing the tooth angle.  Increasing the tooth angle makes the teeth shorter:
 //   hirth(17,20,50,tooth_angle=120,skew=0, base=5, rounding=0.05, crop=true);
 
-module hirth(n, ir, or, id, od, tooth_angle=60, cone_angle=0, chamfer, rounding, base=1, crop=false,skew=0, rot=false, orient,anchor,spin)
+module hirth(n, ir, or, _named, id, od, tooth_angle=60, cone_angle=0, chamfer, rounding, base=1, crop=false,skew=0, rot=false, orient,anchor,spin)
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
   ir = get_radius(r=ir,d=id);
   or = get_radius(r=or,d=od);
   dummy = assert(all_positive([ir]), "ir/id must be a positive value")

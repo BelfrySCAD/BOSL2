@@ -226,7 +226,7 @@ function threaded_rod(
 
 module threaded_rod(
     d, l, pitch,
-    left_handed=false,
+    _named, left_handed=false,
     bevel,bevel1,bevel2,starts=1,
     internal=false,
     d1, d2, length, h, height,
@@ -238,6 +238,7 @@ module threaded_rod(
     teardrop=false,
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     dummy1=
       assert(all_positive(pitch))
       assert(all_positive(d) || (is_undef(d) && all_positive([d1,d2])));
@@ -335,7 +336,7 @@ function threaded_nut(
 )=no_function("threaded_nut");
 module threaded_nut(
     nutwidth, id, h,
-    pitch, starts=1, shape="hex", left_handed=false, bevel, bevel1, bevel2, id1,id2,
+    pitch, _named, starts=1, shape="hex", left_handed=false, bevel, bevel1, bevel2, id1,id2,
     ibevel1, ibevel2, ibevel, bevang=30, thickness, height,
     length, l,
     blunt_start, blunt_start1, blunt_start2,
@@ -345,6 +346,7 @@ module threaded_nut(
     lead_in_shape="default",
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     dummy1=
           assert(all_nonnegative(pitch), "\nNut pitch must be nonnegative.")
           assert(all_positive([first_defined([id1, is_list(id) ? id[2] : id]),
@@ -567,7 +569,7 @@ function trapezoidal_threaded_rod(
 ) = no_function("trapezoidal_threaded_rod");
 module trapezoidal_threaded_rod(
     d, l, pitch,
-    thread_angle,
+    _named, thread_angle,
     thread_depth,
     flank_angle,
     left_handed=false,
@@ -583,6 +585,7 @@ module trapezoidal_threaded_rod(
     teardrop=false,
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     dummy0 = assert(num_defined([thread_angle,flank_angle])<=1, "\nCannot define both flank angle and thread angle.");
     thread_angle = first_defined([thread_angle, u_mul(2,flank_angle), 30]);
     dummy1 = assert(all_nonnegative(pitch),"\nMust give a positive pitch value.")
@@ -695,7 +698,7 @@ module trapezoidal_threaded_nut(
     id,
     h,
     pitch,
-    thread_angle,
+    _named, thread_angle,
     thread_depth, shape="hex",
     flank_angle,
     left_handed=false,
@@ -712,6 +715,7 @@ module trapezoidal_threaded_nut(
     lead_in_shape="default",
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     dummy0 = assert(num_defined([thread_angle,flank_angle])<=1, "\nCannot define both flank angle and thread angle.");
     thread_angle = first_defined([thread_angle, u_mul(2,flank_angle), 30]);
     dummy1 = assert(all_nonnegative(pitch),"\nMust give a positive pitch value.")
@@ -815,7 +819,7 @@ function acme_threaded_rod(
     anchor, spin, orient
 ) = no_function("acme_threaded_rod");
 module acme_threaded_rod(
-    d, l, tpi, pitch,
+    d, l, tpi, _named, pitch,
     starts=1,
     left_handed=false,
     bevel,bevel1,bevel2,
@@ -829,6 +833,7 @@ module acme_threaded_rod(
     teardrop=false,
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     dummy = assert(num_defined([pitch,tpi])==1,"\nMust give exactly one of pitch and tpi.");
     pitch = is_undef(pitch) ? INCH/tpi : pitch;
     trapezoidal_threaded_rod(
@@ -915,7 +920,7 @@ function acme_threaded_nut(
     anchor, spin, orient
 ) = no_function("acme_threaded_nut");
 module acme_threaded_nut(
-    nutwidth, id, h, tpi, pitch,
+    nutwidth, id, h, tpi, _named, pitch,
     starts=1,
     left_handed=false,shape="hex",
     bevel,bevel1,bevel2,bevang=30,
@@ -929,6 +934,7 @@ module acme_threaded_nut(
     lead_in_shape="default",
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     dummy = assert(num_defined([pitch,tpi])==1,"\nMust give exactly one of pitch and tpi.");
     pitch = is_undef(pitch) ? INCH/tpi : pitch;
     dummy2=assert(is_num(pitch) && pitch>=0);
@@ -1015,7 +1021,7 @@ function garden_hose_threaded_rod(
 ) = no_function("garden_hose_threaded_rod");
 module garden_hose_threaded_rod(
     l,
-    bevel,bevel1,bevel2,
+    _named, bevel,bevel1,bevel2,
     internal=false,
     length, h, height,
     blunt_start, blunt_start1, blunt_start2,
@@ -1026,6 +1032,7 @@ module garden_hose_threaded_rod(
     teardrop=false,
     anchor, spin, orient, undersize=0
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     assert(is_finite(undersize), "\nundersize must be a finite number.");
     thread_angle = 60;
     tpi = 11.5;
@@ -1060,13 +1067,14 @@ module garden_hose_threaded_rod(
 // Topics: Threading
 // See Also: garden_hose_female()
 // Usage:
-//   garden_hose_male([wall], [undersize=], ...) [ATTACHMENTS];
+//   garden_hose_male([wall=], [undersize=], ...) [ATTACHMENTS];
 // Description:
 //   Constructs a standard male coupler compatible with a standard North American garden hose, using ANSI-ASME B1.20.7 specifications.
 //   The `wall` thickness default is set to give the coupler an inner diameter of 25/32" according to the spec.
 //   This results in a wall thickness sligtly over 2 mm, creating a ring-shaped surface that compresses a rubber gasket in the mating female coupler.
 //   For structural integrity when 3D printing, you may want to make the wall thickness thicker, which would reduce the inner diameter and flow rate through the coupler.
 // Arguments:
+//   ---
 //   wall = Wall thickness below the thread root. The bore is derived from the undersized thread diameter and this wall thickness. Default: 2.13729
 //   undersize = Amount to decrease the thread diameters, in mm, without changing pitch or thread depth. Negative values enlarge the thread. Default: 0
 //   anchor = Translate so anchor point is at origin (0,0,0). See [anchor](attachments.scad#subsection-anchor).  Default: `BOTTOM`
@@ -1131,7 +1139,7 @@ module _tex_cyl(w, hh, texture, anchor, modname) {
 // Topics: Threading
 // See Also: garden_hose_female()
 // Usage:
-//   garden_hose_female([gasket_seat], [wall=], [texture=], [addl_space=], ...) [ATTACHMENTS];
+//   garden_hose_female([gasket_seat=], [wall=], [texture=], [addl_space=], ...) [ATTACHMENTS];
 // Description:
 //   Constructs a female hose coupler compatible with a standard North American garden hose, using [ANSI-ASME B1.20.7 specifications](https://web.archive.org/web/20170826074605/http://gost-snip.su/download/asme_b1_20_7i991_hose_coupling_screw_threads_inch)
 //   for the threads, with space to accommodate a rubber gasket assuming a standard 25/32" inner diameter.
@@ -1141,6 +1149,7 @@ module _tex_cyl(w, hh, texture, anchor, modname) {
 //   .
 //   This design does not include a slip joint between the rotating collar and the pipe that seals against the gasket. The coupler consists of only a rotating collar that seals against the gasket, which should be lubricated with silicone grease to allow the gasket to slide between the male and female coupler while tightening.
 // Arguments:
+//   ---
 //   gasket_seat = thickness of structure that the rubber sealing gasket rests on. Default: 5
 //   addl_space = Millimeters of additional space between the threads and gasket seat, to accommodate a swivel tube with a brim. Default: 0
 //   wall = wall thickness around the thread outer diameter. Default: 5
@@ -1191,6 +1200,7 @@ module garden_hose_female(gasket_seat=5, addl_space=0, wall=5, texture="none", a
 // Description:
 //   Constructs a garden hose washer that fits inside a female hose coupler compatible with a standard North American garden hose. This would typically be 3D printed using TPU or another waterproof flexible material.
 // Arguments:
+//   ---
 //   od = Outer diameter, normally 1" converted to millimeters. Default: 25.4
 //   id = Inner diameter, normally 5/8" converted to millimeters. Default: 15.875
 //   thickness = Normally 1/8" thick, converted to millimeters. Default: 3
@@ -1276,12 +1286,13 @@ function npt_threaded_rod(
 )=no_function("npt_threaded_rod");
 module npt_threaded_rod(
     size=1/2,
-    left_handed=false,
+    _named, left_handed=false,
     bevel,bevel1,bevel2,
     hollow=false,
     internal=false,
     anchor, spin, orient, undersize=0
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
     assert(is_finite(undersize), "\nundersize must be a finite number.");
     assert(is_finite(size));
     assert(is_bool(left_handed));
@@ -1443,7 +1454,7 @@ function bspp_threaded_rod(
 ) = no_function("bspp_threaded_rod");
 
 module bspp_threaded_rod(
-    size, l, h, 
+    size, l, _named, h, 
     left_handed=false, starts=1,
     bevel,bevel1,bevel2,
     internal=false,
@@ -1456,6 +1467,7 @@ module bspp_threaded_rod(
     anchor, spin, orient, undersize=0
 )
 {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     assert(is_finite(undersize), "\nundersize must be a finite number.");
     assert(!is_undef(size), "\nUndefined size.");
     assert(is_num(size), "\nsize is not a number.");
@@ -1581,7 +1593,7 @@ function buttress_threaded_rod(
 ) = no_function("buttress_threaded_rod");
 module buttress_threaded_rod(
     d, l, pitch,
-    left_handed=false, starts=1,
+    _named, left_handed=false, starts=1,
     bevel,bevel1,bevel2,
     internal=false,
     d1, d2, length, h, height,
@@ -1593,6 +1605,7 @@ module buttress_threaded_rod(
     teardrop=false,
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     profile = [
         [  -1/2, -0.77],
         [ -7/16, -0.75],
@@ -1680,7 +1693,7 @@ function buttress_threaded_nut(
 ) = no_function("buttress_threaded_nut");
 module buttress_threaded_nut(
     nutwidth, id, h,
-    pitch, shape="hex", left_handed=false,
+    pitch, _named, shape="hex", left_handed=false,
     bevel,bevel1,bevel2,bevang=30,starts=1,
     ibevel,ibevel1,ibevel2,height,thickness,
     length, l,
@@ -1691,6 +1704,7 @@ module buttress_threaded_nut(
     lead_in_shape="default",
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     profile = [
         [  -1/2, -0.77],
         [ -7/16, -0.75],
@@ -1795,7 +1809,7 @@ function square_threaded_rod(
 ) = no_function("square_threaded_rod");
 module square_threaded_rod(
     d, l, pitch,
-    left_handed=false,
+    _named, left_handed=false,
     bevel,bevel1,bevel2,
     starts=1,
     internal=false,
@@ -1808,6 +1822,7 @@ module square_threaded_rod(
     teardrop=false,
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 3 are accepted)");
     trapezoidal_threaded_rod(
         d=d, l=l, pitch=pitch,
         thread_angle=0.1,
@@ -1892,7 +1907,7 @@ function square_threaded_nut(
 module square_threaded_nut(
     nutwidth, id, h,
     pitch,
-    left_handed=false,
+    _named, left_handed=false,
     bevel,bevel1,bevel2,bevang=30,
     ibevel,ibevel1,ibevel2,
     height,thickness,    
@@ -1905,6 +1920,7 @@ module square_threaded_nut(
     starts=1, shape="hex",
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     assert(is_num(pitch) && pitch>=0)
     trapezoidal_threaded_nut(
         nutwidth=nutwidth, id=id, h=h, pitch=pitch,
@@ -1994,7 +2010,7 @@ function ball_screw_rod(
 module ball_screw_rod(
     d, l, pitch, 
     ball_diam=5, ball_arc=100,
-    starts=1,
+    _named, starts=1,
     left_handed=false,
     internal=false,
     length, h, height,
@@ -2006,6 +2022,7 @@ module ball_screw_rod(
     lead_in_shape="default",
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 5 are accepted)");
     n = max(3,ceil(segs(ball_diam/2)*ball_arc/2/360));
     depth = ball_diam * (1-cos(ball_arc/2))/2;
     cpy = ball_diam/2/pitch*cos(ball_arc/2);
@@ -2167,7 +2184,7 @@ function generic_threaded_rod(
 ) = no_function("generic_threaded_rod");
 module generic_threaded_rod(
     d, l, pitch, profile,
-    left_handed=false, internal=false,
+    _named, left_handed=false, internal=false,
     bevel, bevel1, bevel2, 
     starts=1,
     d1, d2, length, h, height,
@@ -2179,6 +2196,7 @@ module generic_threaded_rod(
     teardrop=false,
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 4 are accepted)");
     starts = assert(is_int(starts) && starts>0, "\nstarts must be a positive integer.") starts;
     len = one_defined([l,length,h,height],"l,length,h,height");
     bevel1 = first_defined([bevel1,bevel]);
@@ -2515,7 +2533,7 @@ module generic_threaded_nut(
     h,
     pitch,
     profile,
-    shape="hex",
+    _named, shape="hex",
     left_handed=false,
     starts=1,
     bevel,bevel1,bevel2,bevang=30,
@@ -2529,6 +2547,7 @@ module generic_threaded_nut(
     lead_in_shape="default",
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 5 are accepted)");
     
     starts = assert(is_int(starts) && starts>0, "\nstarts must be a positive integer.") starts;
     extra = 0.01;
@@ -2795,7 +2814,7 @@ function thread_helix(
     anchor, spin, orient
 ) = no_function("thread_helix");
 module thread_helix(
-    d, pitch, thread_depth, flank_angle, turns,
+    d, pitch, _named, thread_depth, flank_angle, turns,
     profile, starts=1, left_handed=false, internal=false,
     d1, d2, thread_angle, 
     lead_in_shape,
@@ -2804,6 +2823,7 @@ module thread_helix(
     lead_in_sample=10,
     anchor, spin, orient
 ) {
+    _poscheck = assert(_named==undef, "\nToo many positional arguments (only 2 are accepted)");
     starts = assert(is_int(starts) && starts>0, "\nstarts must be a positive integer.") starts;
     dummy1=assert(num_defined([thread_angle,flank_angle])<=1, "\nCannot define both flank angle and thread angle.")
            assert(is_undef(profile) || !any_defined([thread_depth, flank_angle, thread_angle]),

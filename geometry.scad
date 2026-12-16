@@ -309,7 +309,8 @@ function _general_line_intersection(s1,s2,eps=_EPSILON) =
 //    stroke(line1);
 //    stroke(line2);
 //    isect = line_intersection(line1, line2, bounded=true);  // Returns undef
-function line_intersection(line1, line2, bounded1, bounded2, bounded, eps=_EPSILON) =
+function line_intersection(line1, line2, bounded1, bounded2, _named, bounded, eps=_EPSILON) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     assert( is_finite(eps) && (eps>=0), "\nThe tolerance should be a non-negative value." )
     assert( _valid_line(line1,dim=2,eps=eps), "\nFirst line invalid.")
     assert( _valid_line(line2,dim=2,eps=eps), "\nSecond line invalid.")
@@ -924,8 +925,8 @@ function _pointlist_greatest_distance(points,plane) =
 // Description:
 //   Returns true if the given 3D points are on the given plane.
 // Arguments:
-//   plane = The plane to test the points on.
 //   points = The list of 3D points to test.
+//   plane = The plane to test the points on.
 //   eps = Tolerance in geometric comparisons.  Default: 1e-9
 function are_points_on_plane(points, plane, eps=_EPSILON) =
     assert( _valid_plane(plane), "\nInvalid plane." )
@@ -1042,7 +1043,8 @@ module show_plane(plane, size, offset=0)
 //   color("black") stroke(line, endcaps="arrow2", width=0.5);
 //   isects = circle_line_intersection(r=r, cp=cp, line=line);
 //   color("#f44") move_copies(isects) circle(d=1);
-function circle_line_intersection(r, cp, line, bounded=false, d, eps=_EPSILON) =
+function circle_line_intersection(r, cp, line, bounded=false, _named, d, eps=_EPSILON) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
   assert(_valid_line(line,2), "\nInvalid 2d line.")
   assert(is_vector(cp,2), "\nCircle center must be a 2-vector")
   _circle_or_sphere_line_intersection(r, cp, line, bounded, d, eps);
@@ -1121,7 +1123,8 @@ function _circle_or_sphere_line_intersection(r, cp, line, bounded=false, d, eps=
 //   move(cp1) stroke(circle(r=r1), width=0.2, closed=true);
 //   move(cp2) stroke(circle(r=r2), width=0.2, closed=true);
 //   color("red") move_copies(pts) circle(r=.3);
-function circle_circle_intersection(r1, cp1, r2, cp2, eps=_EPSILON, d1, d2) =
+function circle_circle_intersection(r1, cp1, r2, cp2, eps=_EPSILON, _named, d1, d2) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 5 are accepted)") :
     assert( is_path([cp1,cp2],dim=2), "\nInvalid center point(s)." )
     let(
         r1 = get_radius(r1=r1,d1=d1),
@@ -1217,14 +1220,15 @@ function circle_circle_intersection(r1, cp1, r2, cp2, eps=_EPSILON, d1, d2) =
 //       ci = circle_2tangents(5, crn[0], crn[1], crn[2]);
 //       move(ci[0]) cyl(h=10,r=5,orient=ci[1]);
 //   }
-function circle_2tangents(r, pt1, pt2, pt3, tangents=false, d) =
+function circle_2tangents(r, pt1, pt2, pt3, _named, tangents=false, d) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     let(r = get_radius(r=r, d=d, dflt=undef))
     assert(r!=undef, "\nMust specify either r or d.")
     assert( ( is_path(pt1) && len(pt1)==3 && is_undef(pt2) && is_undef(pt3))
             || (is_matrix([pt1,pt2,pt3]) && (len(pt1)==2 || len(pt1)==3) ),
             str("\nInvalid input points. pt1=",pt1,", pt2=",pt2,", pt3=",pt3))
     is_undef(pt2)
-    ? circle_2tangents(r, pt1[0], pt1[1], pt1[2], tangents=tangents)
+    ? circle_2tangents(r=r, pt1=pt1[0], pt2=pt1[1], pt3=pt1[2], tangents=tangents)
     : is_collinear(pt1, pt2, pt3)? undef :
         let(
             v1 = unit(pt1 - pt2),
@@ -1320,7 +1324,8 @@ function circle_3points(pt1, pt2, pt3) =
 //   recolor("cyan") for(tp=tanpts) stroke([cp,tp,pt]);
 //   recolor("red") move_copies(tanpts) circle(d=3,$fn=12);
 //   recolor("blue") move_copies([cp,pt]) circle(d=3,$fn=12);
-function circle_point_tangents(r, cp, pt, d) =
+function circle_point_tangents(r, cp, pt, _named, d) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     assert(is_finite(r) || is_finite(d), "\nInvalid radius or diameter." )
     assert(is_path([cp, pt],dim=2), "\nInvalid center point or external point.")
     let(
@@ -1396,7 +1401,8 @@ function circle_point_tangents(r, cp, pt, d) =
 //   move(cp1) stroke(circle(r=r1), width=0.2, closed=true);
 //   move(cp2) stroke(circle(r=r2), width=0.2, closed=true);
 //   echo(pts);   // Returns []
-function circle_circle_tangents(r1, cp1, r2, cp2, d1, d2) =
+function circle_circle_tangents(r1, cp1, r2, cp2, _named, d1, d2) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     assert( is_path([cp1,cp2],dim=2), "\nInvalid center point(s)." )
     let(
         r1 = get_radius(r1=r1,d1=d1),
@@ -1487,7 +1493,8 @@ function _noncollinear_triple(points,error=true,eps=_EPSILON) =
 //   color("cyan") stroke(line);
 //   move(cp) sphere(r=r, $fn=72);
 //   color("red") move_copies(isects) sphere(d=3, $fn=12);
-function sphere_line_intersection(r, cp, line, bounded=false, d, eps=_EPSILON) =
+function sphere_line_intersection(r, cp, line, bounded=false, _named, d, eps=_EPSILON) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
   assert(_valid_line(line,3), "\nInvalid 3d line.")
   assert(is_vector(cp,3), "\nSphere center must be a 3-vector")
   _circle_or_sphere_line_intersection(r, cp, line, bounded, d, eps);
@@ -2296,7 +2303,8 @@ function reverse_polygon(poly) =
 //   move_copies(concat(circ,pent)) circle(r=.1,$fn=32);
 //   color("red") move_copies([pent[0],circ[0]]) circle(r=.1,$fn=32);
 //   color("blue") translate(reindexed[0])circle(r=.1,$fn=32);
-function reindex_polygon(reference, poly, return_error=false) =
+function reindex_polygon(reference, poly, _named, return_error=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 2 are accepted)") :
     let(reference=force_path(reference,"reference"),
         poly=force_path(poly,"poly"))
     assert(is_path(reference) && is_path(poly,dim=len(reference[0])),
@@ -2357,7 +2365,8 @@ function reindex_polygon(reference, poly, return_error=false) =
 //   color("white")stroke(tri,width=.5,closed=true);
 //   stroke(ellipse, width=.5, closed=true);
 //   color("blue")stroke(aligned,width=.5,closed=true);
-function align_polygon(reference, poly, angles, cp, trans, return_ind=false) =
+function align_polygon(reference, poly, angles, cp, _named, trans, return_ind=false) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     let(reference=force_path(reference,"reference"),
         poly=force_path(poly,"poly"))
     assert(is_undef(trans) || (is_undef(angles) && is_undef(cp)), "\nCannot give both angles/cp and trans as input.")
