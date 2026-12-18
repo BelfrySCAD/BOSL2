@@ -103,16 +103,17 @@ include <structs.scad>
 // Subsection: SPI Threading
 //   These general purpose single start threadings are widely used on glass and plastic bottles for food, cosmetics,
 //   pharmaceuticals and household products.  The threadings are identified by a nominal thread
-//   diameter and a series number.  
-//   The SPI (Society of the Plastics Industry) SP-400, SP-410, and SP-415 standards in the
-//   [ISBT catalog](https://www.isbt.com/resources/isbt-threadspecs) describe
-//   the threads.  The 400 series has one turn, 410 has one and a half turns, and 415 has two turns.
-//   The longer series have taller necks. Labels such as 28-410 refer to nominal diameter and series.
+//   diameter in millimeters followed by a series number, e.g. 28-410.
+//   The SPI (Society of the Plastics Industry) SP-400, SP-410, and SP-415 drawings are available in the
+//   [ISBT catalog](https://www.isbt.com/resources/isbt-threadspecs). The SP-425 and SP-444 threads
+//   are described in ASTM D2911-94.
+//   The 400 series has one turn, 410 has one and a half turns, and 415 has two turns. The longer series have taller necks.
+//   The 425 series is a compact threading for the 13 mm and 15 mm necks and the 444 series is a taller threading compared
+//   to the 400 series, with 1.125 turns.  The SP-444A series, which has a pouring lip, is not supported.
 //   .
-//   Two thread forms, L and M, are specified by the standard.  The L thread form is symmetric
-//   with 30° flanks.  The M form is a modified buttress form, with a 45° trailing flank and a 10° locking
-//   flank.  It may be possible for caps and necks with mismatched forms to mate, but ideally the
-//   cap and neck should have the same thread form.
+//   The standard specifies two thread forms, L and M.  The L thread form is symmetric with 30° flanks.
+//   The M form is a modified buttress form, with a 45° trailing flank and a 10° locking flank. It may be possible 
+//   for caps and necks with mismatched forms to mate, but ideally the cap and neck should have the same thread form.
 // Subsection: Mason Jars and GPI Glass Threading
 //   The Glass Packaging Institute (GPI) specifies thread forms for glass bottles, including
 //   the home canning Mason Jar thread form.  Like the SPI threading, these threads have
@@ -123,7 +124,7 @@ include <structs.scad>
 //   and wide mouth (86-460) Mason jar threadings.  The 70-450 thread is almost identical to 70-460,
 //   so caps are likely to be interchangeable between these two, and container companies often
 //   list mason jar caps as 70-450 or they add a G somewhere, possibly a reference to glass, and
-//   have 70G-450 or 70-450G cap.  Standards govern necks and caps are proprietary, so the cap
+//   offer 70G-450 or 70-450G cap.  Standards govern necks whereas caps are proprietary, so the cap
 //   makers can do whatever they want.  The wide mouth mason threading has deeper threads than
 //   the 86-450 threading, so caps are less likely to be interchangeable.  
 //   .
@@ -146,49 +147,120 @@ include <structs.scad>
 //   products, particularly coffee.  These are single start threads with symmetric rounded profiles
 //   and one full depth turn plus tapered ends.
 // Subsection: Thread Taper Construction
-//   Several bottle threading standards specify circular tapers at the ends
-//   of the threads.  For a bottle neck, this taper is constructed by clipping
-//   the thread end with an off-center cylinder tangent to the thread crest.
-//   This reduces the thread depth while preserving its width at the root.
-//   The `thread_taper_radius` parameter specifies the radius of this cylinder.
-//   The alternative tapering method, controlled by `lead_in`, progressively
-//   shrinks the thread cross-section so that the thread becomes both shallower
-//   and narrower over a specified circumferential length.
-// Figure(3D,Big,NoAxes,ColorScheme=Tomorrow,VPR=[83.28,0.00,0.00],VPD=155.56,VPT=[0.27,3.50,15.93]): Lead in and circular tapering with the same taper length
+//   Thread ends taper using a circular arc with two different specification methods.
+//   You can give the radius of the circular arc used
+//   for the taper with `lead_in_radius`.  The actual length is determined by the intersection point of the
+//   taper circle with the thread root circle.  Many bottle threading standards specify tapering in this manner.
+//   Alternatively, `lead_in` directly specifies the circumferential length of the taper and
+//   the appropriate radius is computed for you.  
+//   Positive `lead_in`  values extend the run, negative values taper within it, and zero disables tapering.
+// Figure(2D,Big,NoAxes,NoScales,ColorScheme=Tomorrow,VPR=[0,0,0],VPT=[-3.5,2.5,0],VPD=178): The same taper specified by circumferential length (left) or circle radius (right). The yellow arc follows the taper.
+//   $fn = 192;
+//   $vpr = [0,0,0];
+//   $vpt = [-3.5,2.5,0];
+//   $vpd = 178;
+//   
+//   root_r = 30;
+//   crest_r = 34;
+//   taper_r = 12;
+//   join_angle = 15;
+//   cut_x = 20;
+//   panel_spacing = 52;
+//   font = "Arial";
+//   
+//   body_color = "LightSteelBlue";
+//   thread_color = [0.27,0.46,0.65];
+//   edge_color = "black";//[0.12,0.22,0.32];
+//   circle_color = "yellow" ;//[1,1,0];//"yellow";//[1,1,1];
+//   
+//   function polar(r,a) = r*[cos(a),sin(a)];
+//   
+//   // The taper circle is internally tangent to the full-depth crest circle.
+//   center_distance = crest_r-taper_r;
+//   taper_angle = acos((root_r^2+center_distance^2-taper_r^2)
+//                      /(2*root_r*center_distance));
+//   end_angle = join_angle-taper_angle;
+//   circle_center = polar(center_distance,join_angle);
+//   join_point = polar(crest_r,join_angle);
+//   root_crossing = polar(root_r,end_angle);
+//   circle_end_angle = atan2(root_crossing.y-circle_center.y,
+//                            root_crossing.x-circle_center.x);
+//   root_cut_angle = acos(cut_x/root_r);
+//   crest_cut_angle = acos(cut_x/crest_r);
+//   
+//   body_arc = arc(n=121,r=root_r,angle=[-root_cut_angle,root_cut_angle]);
+//   crest_arc = arc(n=101,r=crest_r,angle=[crest_cut_angle,join_angle]);
+//   taper_arc = arc(n=81,r=taper_r,cp=circle_center,
+//                   angle=[join_angle,circle_end_angle]);
+//   thread_edge = concat(crest_arc,taper_arc);
+//   thread_outline = concat(thread_edge,
+//       arc(n=101,r=root_r,angle=[end_angle,root_cut_angle]));
+//   
+//   for(panel=[0:1]) translate([(panel-.5)*panel_spacing-24,0]) {
+//       recolor(body_color) polygon(body_arc);
+//       recolor(thread_color) polygon(thread_outline);
+//       recolor(edge_color) {
+//           stroke(body_arc,width=.25,endcaps="butt");
+//           stroke(thread_edge,width=.48,endcaps="butt");
+//           for(p=[join_point,root_crossing]) translate(p) circle(r=.42);
+//       }
+//       if(panel==0) {
+//           dim_r = root_r-2.6;
+//           recolor("yellow")
+//               for(p=[join_point,root_crossing])
+//                   stroke([unit(p)*(dim_r-.8),p],width=.50,endcaps="butt");
+//           recolor([1,1,0]) {
+//               stroke(arc(n=61,r=dim_r,angle=[end_angle,join_angle]),
+//                      width=.26,endcaps="arrow2",endcap_width=5.4,endcap_length=6.2);
+//               recolor("black")translate([24.6,2.2])
+//                   text("lead_in",size=3,font=font,halign="right",valign="center");
+//           }
+//       } else recolor(circle_color){
+//           // Solid 200-degree arc, with the radius aimed at the taper.
+//           stroke(arc(n=161,r=taper_r,cp=circle_center,angle=[-100,100]),
+//                  width=.32,endcaps="butt");
+//           recolor("black") stroke(taper_arc,width=.65,endcaps="butt");
+//           radius_end = circle_center+polar(taper_r,(join_angle+circle_end_angle)/2);
+//           stroke([circle_center,radius_end],width=.28,
+//                  endcap1="butt",endcap2="arrow3",endcap_width2=5.5,endcap_length2=6.5);
+//           translate(circle_center) circle(r=.46);
+//           translate(circle_center+[-2.8,0])
+//               recolor("black")text("lead_in_radius",size=3,font=font,halign="right",valign="center");
+//       }
+//   }
+// Continues:
+//   Tapering can be done in two ways: recession and scaling.  With `lead_in_shape="recession"` (the default)
+//   the thread recedes progressively into its base without changing its shape.  This means that root rounding
+//   gets buried.  Inspection of threads suggested that this was the typical form because thread crests
+//   stayed the same width all the way to the base.  The alternative is  `lead_in_shape="scaling"` where the section
+//   shrinks in height and width along the taper.  This tend to preserve root roundings and may
+//   give a more attractive thread.  You can select either shape in combination with either length control method. 
+//   .
+// Figure(3D,Big,NoAxes,ColorScheme=Tomorrow,VPR=[75,0,0],VPD=165,VPT=[0,0,12]): Circular scaling (left) and recession (right), using the identical trapezoidal threads.
 //   $fn=144;
-//   root=15;
-//   crest=18;
-//   R=12;
-//   C=crest-R;
-//   angle=acos((root^2+C^2-R^2)/(2*root*C));
-//   overlap=.05;
-//   lead=2*PI*(root-overlap)*angle/360;
-//   left(20)
-//       recolor("LightSteelBlue")
-//           generic_bottle_neck(
-//               wall=2, neck_od=2*root, root_d=2*root,
-//               thread_od=2*crest, height=22,
-//               pitch=10, flank_angle=30,
-//               turn_angle=180, thread_phase=70,
-//               thread_top_gap=2, lip_r=.5,
-//               support_d=0, vents=false,
-//               lead_in=lead, thread_root_overlap=overlap,
-//               anchor=BOTTOM);
-//   right(20)
-//       recolor("LightSteelBlue")
-//           generic_bottle_neck(
-//               wall=2, neck_od=2*root, root_d=2*root,
-//               thread_od=2*crest, height=22,
-//               pitch=10, flank_angle=30,
-//               turn_angle=180, thread_phase=70,
-//               thread_top_gap=2, lip_r=.5,
-//               support_d=0, vents=false,
-//               thread_taper_radius=R,
-//               anchor=BOTTOM);
-//   color("blue"){
-//     up(29)left(26)fwd(20)rotate($vpr) text3d("lead_in",size=3);
-//     up(29)right(2)fwd(20)rotate($vpr) text3d("thread_taper_radius",size=2.8);
-//     }
+//   for (i=[0:1])
+//       right((i-.5)*42)
+//           recolor("LightSteelBlue")
+//               generic_bottle_neck(wall=2,neck_od=30,root_d=30,thread_od=36,
+//                   height=22,pitch=10,flank_angle=30,turn_angle=180,thread_phase=-80,
+//                   thread_top_gap=2,lip_r=.5,support_d=0,vents=false,
+//                   lead_in_radius=12,lead_in_shape=i==0?"scaling":"recession");
+// Figure(3D,Med,NoAxes,NoScales,ColorScheme=Tomorrow,VPR=[72,0,0],VPT=[0,-31,13],VPD=65): Rounded Mason thread ends with recession show the root fillet disappearing at the taper. 
+//   $fn=256;
+//   $vpr=[72,0,0];
+//   $vpt=[0,-31,13];
+//   $vpd=65;
+//   recolor("LightSteelBlue")
+//       zrot(-90) bottle_neck("mason", lead_in_radius=8.5,
+//           lead_in_shape="recession", anchor=BOTTOM);
+// Figure(3D,Med,NoAxes,NoScales,ColorScheme=Tomorrow,VPR=[72,0,0],VPT=[0,-31,13],VPD=65): Rounded Mason thread ends with scaling show the root fillet continuing into the taper.
+//   $fn=256;
+//   $vpr=[72,0,0];
+//   $vpt=[0,-31,13];
+//   $vpd=65;
+//   recolor("LightSteelBlue")
+//       zrot(-90) bottle_neck("mason", lead_in_radius=8.5,
+//           lead_in_shape="scaling", anchor=BOTTOM);
 // Subsection: Supported Types
 //   With so many standards, it may be difficult to determine which ones matches a bottle
 //   in hand.  The tables below may help identify the most likely candidates.
@@ -227,44 +299,49 @@ include <structs.scad>
 //   ‡ PCF-38P-1 and PCF-43P-1 leave the mouth ID to the manufacturer. Their model defaults are
 //   30.00 mm and 34.00 mm respectively, with a cylindrical interior below the rounded lip.
 //   .
-//   The SP selectors below have the form `sp<diam>-<series>` using the nominal diameter and the
+//   The SP thread names have the form `sp<diam>-<series>` using the nominal diameter and the
 //   series number.  For example, "sp20-410" has a nominal 20mm diameter and is series 410.
-//   The series is determined by the length of thread: series 400 has one turn, series 410 has 1.5 turns
-//   and series 415 has two turns.  All SP forms have one start.
-//   You can add L or M to specify the thread form, with L being the default.
-//   The table shows the supported combinations.  
+//   Series 400 defaults to one turn, 410 to 1.5 turns, 415 to two turns, and 444 to 1.125 turns.
+//   Series 425 is specfiied as at least 2 turns with a bead or at least 1.5 turns without a bead.  The library
+//   produces 2 turns by default in either case.  All of the SP forms have one start.  
+//   Append L or M to specify the profile; L is the default.  Series 444 supports L only.
+//   The table lists the supported diameters with their teeth per inch and the supported series.  
 //   .
 //   Nominal OD (mm) | Thread OD (mm) | TPI | Supported Series
 //   --------------- | -------------- | --- | ----------------
-//   13              | 12.90          | 12  | 415
-//   15              | 14.61          | 12  | 415
+//   13              | 12.90          | 12  | 415, 425
+//   15              | 14.61          | 12  | 415, 425
 //   18              | 17.68          | 8   | 400, 410, 415
 //   20              | 19.69          | 8   | 400, 410, 415
 //   22              | 21.69          | 8   | 400, 410, 415
 //   24              | 23.67          | 8   | 400, 410, 415
-//   28              | 27.38          | 6   | 400, 410, 415
+//   24              | 23.67          | 6   | 444
+//   28              | 27.38          | 6   | 400, 410, 415, 444
 //   30              | 28.37          | 6   | 400
-//   33              | 31.83          | 6   | 400, 415
+//   33              | 31.83          | 6   | 400, 415, 444
 //   35              | 34.34          | 6   | 400
-//   38              | 37.19          | 6   | 400
+//   38              | 37.19          | 6   | 400, 444
 //   40              | 39.75          | 6   | 400
-//   43              | 41.63          | 6   | 400
-//   45              | 43.82          | 6   | 400
-//   48              | 47.12          | 6   | 400
-//   51              | 49.56          | 6   | 400
-//   53              | 52.07          | 6   | 400
-//   58              | 56.06          | 6   | 400
-//   60              | 59.06          | 6   | 400
-//   63              | 62.08          | 6   | 400
-//   66              | 65.07          | 6   | 400
-//   70              | 69.06          | 6   | 400
-//   75              | 73.56          | 6   | 400
-//   77              | 76.66          | 6   | 400
-//   83              | 82.58          | 5   | 400
-//   89              | 88.75          | 5   | 400
-//   100             | 99.57          | 5   | 400
-//   110             | 109.58         | 5   | 400
-//   120             | 119.56         | 5   | 400
+//   43              | 41.63          | 6   | 400, 444
+//   45              | 43.82          | 6   | 400, 444
+//   48              | 47.12          | 6   | 400, 444
+//   51              | 49.54          | 6   | 400
+//   53              | 52.06          | 6   | 400, 444
+//   56              | 54.04          | 6   | 444
+//   58              | 56.05          | 6   | 400, 444
+//   60              | 59.04          | 6   | 400
+//   63              | 62.06          | 6   | 400, 444
+//   66              | 65.06          | 6   | 400
+//   70              | 69.05          | 6   | 400
+//   70              | 69.91          | 4   | 444
+//   73              | 72.30          | 6   | 444
+//   75              | 73.55          | 6   | 400, 444
+//   77              | 76.64          | 6   | 400
+//   83              | 82.56          | 5   | 400, 444
+//   89              | 88.73          | 5   | 400
+//   100             | 99.56          | 5   | 400
+//   110             | 109.56         | 5   | 400
+//   120             | 119.55         | 5   | 400
 //   .
 //   The GPI threads all have one start and 4 tpi.   
 //   The  optional profile suffixes supported by each type appear in the table.
@@ -316,7 +393,7 @@ include <structs.scad>
 //       od = round(100*struct_val(spec,"thread_od"))/100;
 //       starts = struct_val(spec,"starts");
 //       translate([p.x,p.y*cos(72),p.y*sin(72)])
-//           recolor([0.86,0.40,0.12])recolor("LightSteelBlue")
+//           recolor("LightSteelBlue")
 //               bottle_neck(types[i],support=undef,anchor=BOTTOM);
 //       rotate([72,0,0]) translate([name_positions[i].x,name_positions[i].y,80])
 //           color("black") linear_extrude(.02)
@@ -349,7 +426,7 @@ include <structs.scad>
 //       od = round(100*struct_val(spec,"thread_od"))/100;
 //       starts = struct_val(spec,"starts");
 //       translate([p.x,p.y*cos(72),p.y*sin(72)])
-//           recolor([0.86,0.40,0.12])recolor("LightSteelBlue")
+//           recolor("LightSteelBlue")
 //               bottle_neck(types[i],support=undef,anchor=BOTTOM);
 //       rotate([72,0,0]) translate([name_positions[i].x,name_positions[i].y,80])
 //           color("black") linear_extrude(.02)
@@ -382,7 +459,7 @@ include <structs.scad>
 //       od = round(100*struct_val(spec,"thread_od"))/100;
 //       starts = struct_val(spec,"starts");
 //       translate([p.x,p.y*cos(72),p.y*sin(72)])
-//           recolor([0.86,0.40,0.12])recolor("LightSteelBlue")
+//           recolor("LightSteelBlue")
 //               zrot(-90)bottle_neck(types[i],support=undef,anchor=BOTTOM);
 //       rotate([72,0,0]) translate([name_positions[i].x,name_positions[i].y,80])
 //           color("black") linear_extrude(.02)
@@ -399,24 +476,39 @@ include <structs.scad>
 //           translate([4.6,-.8]) square([.4,2]);
 //           translate([0,-2.4]) text("10 mm",size=3,font="Arial",halign="center",valign="top");
 //   }
-// Figure(3D,Big,NoAxes,NoScales,ColorScheme=Tomorrow,VPR=[72,0,0],VPT=[0,0,0],VPD=320): SP threading examples with support beads enabled. 
+// Figure(3D,Big,NoAxes,NoScales,ColorScheme=Tomorrow,VPR=[72,0,0],VPT=[0,0,0],VPD=320): SP threading (all but one with support enabled). 
 //   $fn = 128;
 //   $vpr = [72,0,0];
 //   $vpt = [0,0,0];
 //   $vpd = 320;
-//   types = ["sp28-400", "sp28-410", "sp28-415", "sp63-400", "sp83-400"];
-//   positions = [[-54, 21.8612], [0, 21.8612], [54, 21.8612], [-46.5, -36.7774], [36.5, -33.7119]];
-//   name_positions = [[-54, 15.5], [0, 15.5], [54, 15.5], [-46.5, -48.5], [36.5, -48.5]];
-//   meta_positions = [[-54, 9], [0, 9], [54, 9], [-46.5, -55], [36.5, -55]];
+//   types = ["sp28-400", "sp28-410", "sp28-415", "sp15-425", "sp38-444", "sp63-400"];
+//   positions = [[-54,21.8612],[0,21.8612],[54,21.8612],[-54,-44],[-8,-40],[50,-36.7774]];
+//   name_positions = [[-54,15.5],[0,15.5],[54,15.5],[-54,-48.5],[-8,-48.5],[50,-48.5]];
+//   meta_positions = [[-54,9],[0,9],[54,9],[-54,-55],[-8,-55],[50,-55]];
 //   // Placement coordinates are in the image plane; the necks remain upright.
 //   for (i=[0:len(types)-1]) {
 //       p = positions[i];
 //       spec = bottle_neck_spec(types[i],support=true);
 //       od = round(100*struct_val(spec,"thread_od"))/100;
 //       starts = struct_val(spec,"starts");
-//       translate([p.x,p.y*cos(72),p.y*sin(72)])
-//           recolor([0.86,0.40,0.12])recolor("LightSteelBlue")
-//               zrot(-90)bottle_neck(types[i],support=true,anchor=BOTTOM);
+//       if (i==3) {
+//           // The two small SP-425 variants share one cell and the common scale.
+//           for (j=[0:1]) {
+//               q = [-67,-18-22*j];
+//               translate([q.x,q.y*cos(72),q.y*sin(72)])
+//                   recolor("LightSteelBlue")
+//                       zrot(-90) bottle_neck(types[i],support=j==0,
+//                           turns=j==0?2:1.5,anchor=BOTTOM);
+//               for (k=[0:1])
+//                   rotate([72,0,0]) translate([-57,q.y+6-4.5*k,80])
+//                       color("black") linear_extrude(.02)
+//                           text(k==0?(j==0?"beaded":"beadless"):(j==0?"2 turns":"1.5 turns"),
+//                               size=3.5,font="Arial",valign="center");
+//           }
+//       } else
+//           translate([p.x,p.y*cos(72),p.y*sin(72)])
+//               recolor("LightSteelBlue")
+//                   zrot(-90)bottle_neck(types[i],support=true,anchor=BOTTOM);
 //       rotate([72,0,0]) translate([name_positions[i].x,name_positions[i].y,80])
 //           color("black") linear_extrude(.02)
 //               text(types[i],size=4.7,font="Arial:style=Bold",halign="center",valign="top");
@@ -448,7 +540,7 @@ include <structs.scad>
 //       od = round(100*struct_val(spec,"thread_od"))/100;
 //       starts = struct_val(spec,"starts");
 //       translate([p.x,p.y*cos(72),p.y*sin(72)])
-//           recolor([0.86,0.40,0.12])recolor("LightSteelBlue")
+//           recolor("LightSteelBlue")
 //               zrot(-90)bottle_neck(types[i],support=undef,anchor=BOTTOM);
 //       rotate([72,0,0]) translate([name_positions[i].x,name_positions[i].y,80])
 //           color("black") linear_extrude(.02)
@@ -487,6 +579,13 @@ include <structs.scad>
 //   height = Interior `height`. Omit to use the `height` provided for `type`.
 //   top_wall = Thickness of the top of the cap, or zero for an open sleeve.  Default: `wall`
 //   clearance = Radial distance to shift the cap threads outward, in addition to `$slop`. Default: determined by `type` (0 for non-SP threadings).
+//   lead_in = Common circumferential taper length at the thread root. Positive extends the run; negative tapers within it; zero disables it. Alternative to `lead_in_radius`.
+//   lead_in1 = Lower-end length override, before orientation.
+//   lead_in2 = Upper-end length override, before orientation.
+//   lead_in_radius = Common circular taper radius, as an alternative to length. Radius-defined ends extend the run.
+//   lead_in_radius1 = Lower-end circular radius override, before orientation.
+//   lead_in_radius2 = Upper-end circular radius override, before orientation.
+//   lead_in_shape = Section adjustment at both ends: `"recession"` or `"scaling"`. Default: `"recession"`
 //   anchor = Attachment anchor. Default: BOTTOM
 //   spin = Rotation about Z after anchoring. Default: 0
 //   orient = Direction of the opening after anchoring and `spin`. Default: UP
@@ -509,13 +608,18 @@ include <structs.scad>
 //       translate([45*i,0,0])
 //           back_half()
 //               bottle_cap("38/33-3", height=i==0 ? undef : 25);
-module bottle_cap(type, wall, texture, _, height, top_wall, clearance, anchor, spin=0, orient=UP) {
+// Example(3D,NoAxes,NoScales): An SP-425 M cap, shown in cutaway.
+//   $fn=72;
+//   back_half() bottle_cap("sp15-425m",lead_in_shape="scaling");
+module bottle_cap(type, wall, texture, _, height, top_wall, clearance, lead_in, lead_in1, lead_in2, lead_in_radius, lead_in_radius1, lead_in_radius2, lead_in_shape, anchor, spin=0, orient=UP) {
     _poscheck = assert(_==undef, "\nToo many positional arguments (only 3 are accepted)");
-    s=bottle_cap_spec(type,wall=wall,texture=texture,height=height,top_wall=top_wall,clearance=clearance);
+    s=bottle_cap_spec(type,wall=wall,texture=texture,height=height,top_wall=top_wall,clearance=clearance,
+        lead_in=lead_in,lead_in1=lead_in1,lead_in2=lead_in2,lead_in_radius=lead_in_radius,
+        lead_in_radius1=lead_in_radius1,lead_in_radius2=lead_in_radius2,lead_in_shape=lead_in_shape);
     r=_bc_resolve_cap([],s,named_height=_bc_get(_bc_named_spec(type,"cap"),"height"));
     _bc_cap(r,anchor,spin,orient) children();
 }
-function bottle_cap(type, wall, texture, _, height, top_wall, clearance, anchor, spin=0, orient=UP) = no_function("bottle_cap");
+function bottle_cap(type, wall, texture, _, height, top_wall, clearance, lead_in, lead_in1, lead_in2, lead_in_radius, lead_in_radius1, lead_in_radius2, lead_in_shape, anchor, spin=0, orient=UP) = no_function("bottle_cap");
 
 // Module: bottle_neck()
 // Synopsis: Creates a neck for a named bottle threading.
@@ -543,6 +647,14 @@ function bottle_cap(type, wall, texture, _, height, top_wall, clearance, anchor,
 //   vents = List of angles in degrees where vertical vent slots are cut through the threads, with each slot centered on its angle. Set to `false` for no slots. Omit to retain the selected slots.
 //   vent_width = Width of each vent slot in mm at the thread root. Required when slots are requested.
 //   base = Length to extend the neck at its bottom. Negative values shorten the neck without cutting into the threads. Default: 0
+//   lead_in = Common circumferential taper length at the thread root. Positive extends the run; negative tapers within it; zero disables it. Alternative to `lead_in_radius`.
+//   lead_in1 = Lower-end length override, before orientation.
+//   lead_in2 = Upper-end length override, before orientation.
+//   lead_in_radius = Common circular taper radius, as an alternative to length. Radius-defined ends extend the run.
+//   lead_in_radius1 = Lower-end circular radius override, before orientation.
+//   lead_in_radius2 = Upper-end circular radius override, before orientation.
+//   lead_in_shape = Section adjustment at both ends: `"recession"` or `"scaling"`. Default: `"recession"`
+//   turns = Override the selected full-depth thread run. SP-425 defaults to 2.
 //   anchor = Attachment anchor. Default: `BOTTOM`
 //   spin = Rotation about Z after anchoring. Default: 0
 //   orient = Direction of the mouth after anchoring and `spin`. Default: UP
@@ -578,14 +690,28 @@ function bottle_cap(type, wall, texture, _, height, top_wall, clearance, anchor,
 //           color("black") linear_extrude(.02)
 //               text(labels[i],size=3.8,font="Arial",halign="center",valign="top");
 //   }
-module bottle_neck(type, wall, _, id, tamper=true, support, vents, vent_width, base, anchor=BOTTOM, spin=0, orient=UP) {
+// Example(3D,Med,NoAxes,NoScales,VPR=[69.50,0.00,15.00],VPD=80.81,VPT=[10.01,-38.91,20.00]): SP-425 with its two-turn default and a shorter beadless alternative.
+//   $fn=72;
+//   left(12) bottle_neck("sp15-425",support=true);
+//   right(12) bottle_neck("sp15-425",support=false,turns=1.5);
+// Example(3D,Med,NoAxes,NoScales,VPR=[80.50,0.00,117.50],VPD=317.93,VPT=[-16.03,-7.73,7.37]): SP-400 and SP-444 are not interchangeable (SP-400 on the left, SP-444 on the right)
+//   $fn=72;
+//   fwd(45) bottle_neck("sp70-400",support=true);
+//   back(45) bottle_neck("sp70-444",support=true);
+// Example(3D,Med,NoAxes,NoScales): Mason recession (left) and fuller scaling (right) with shorter tapers.
+//   $fn=128;
+//   left(42) bottle_neck("mason",lead_in_radius=8.5);
+//   right(42) bottle_neck("mason",lead_in_radius=8.5,lead_in_shape="scaling");
+module bottle_neck(type, wall, _, id, tamper=true, support, vents, vent_width, base, turns, lead_in, lead_in1, lead_in2, lead_in_radius, lead_in_radius1, lead_in_radius2, lead_in_shape, anchor=BOTTOM, spin=0, orient=UP) {
     _poscheck = assert(_==undef, "\nToo many positional arguments (only 2 are accepted)");
     assert(is_bool(default(tamper,true)) && (is_undef(support) || is_bool(support)), "\ntamper and support must be boolean.");
     s=bottle_neck_spec(type,wall=wall,id=id,tamper=default(tamper,true),
-        support=support,vents=vents,vent_width=vent_width,base=base);
+        support=support,vents=vents,vent_width=vent_width,base=base,turns=turns,
+        lead_in=lead_in,lead_in1=lead_in1,lead_in2=lead_in2,lead_in_radius=lead_in_radius,
+        lead_in_radius1=lead_in_radius1,lead_in_radius2=lead_in_radius2,lead_in_shape=lead_in_shape);
     _bc_neck(_bc_resolve_neck([],s),anchor,spin,orient) children();
 }
-function bottle_neck(type, wall, _, id, tamper=true, support, vents, vent_width, base, anchor=BOTTOM, spin=0, orient=UP) = no_function("bottle_neck");
+function bottle_neck(type, wall, _, id, tamper=true, support, vents, vent_width, base, turns, lead_in, lead_in1, lead_in2, lead_in_radius, lead_in_radius1, lead_in_radius2, lead_in_shape, anchor=BOTTOM, spin=0, orient=UP) = no_function("bottle_neck");
 
 
 // Function: bottle_cap_spec()
@@ -608,7 +734,7 @@ function bottle_neck(type, wall, _, id, tamper=true, support, vents, vent_width,
 //   * `clearance`
 //   * `turns` or `turn_angle` to specify the amount of thread.
 //   * `thread_top_gap` or `thread_helix_offset` to specify where the threads start relative to the inside top surface of the cap. The former measures to the edge of the thread and the latter measures to axial coordinate zero of the profile.
-//   * `lead_in` or `thread_taper_radius`. 
+//   * `lead_in` or `lead_in_radius`. 
 //   .
 //   You can supply `profile` to define the shape of the threads as a list of [axial, radial] point pairs
 //   normalized by `pitch`. Both endpoints must lie at the thread root and bound the axial extent of the
@@ -620,17 +746,11 @@ function bottle_neck(type, wall, _, id, tamper=true, support, vents, vent_width,
 //   is optional. If you override the thread dimensions, pitch, number of starts, profile, flank angle or handedness then
 //   it will not be inherited.
 //   .
-//   You can specify thread end tapers in two ways. Some thread standards specify circular clipping, where
-//   the thread is clipped with an off-center cylinder tangent to the thread crests. To specify circular clipping
-//   you set `thread_taper_radius` to the clipping radius. This form of clipping reduces the thread depth while leaving the threads
-//   at their full width all the way to the root. The taper is added by extending the thread length. The other type of tapering is
-//   controlled by `lead_in` which specifies a taper length.
-//   This tapering progressively shrinks the cross section of the thread so that the thread becomes both shallower and narrower over the
-//   taper length. Positive lengths add transitions beyond the specified thread length; negative
-//   lengths taper within it.
-//   Both controls accept a scalar or a `[top, bottom]` pair, where top is the threading at the top of the cap (which faces downward in
-//   the default cap orientation).
-//   See [Thread Taper Construction](#subsection-thread-taper-construction) for a visual comparison of the two taper types.
+//   Choose `lead_in_shape="recession"` (the default) or `"scaling"` for both thread ends.
+//   Give a circular `lead_in_radius` or a circumferential `lead_in` length, with numbered overrides
+//   for lower end 1 and upper end 2. Positive lengths extend the run; negative lengths taper within it.
+//   Zero length disables that end. A specific end overrides a common or inherited dimension.
+//   See [Thread Taper Construction](#subsection-thread-taper-construction) for the two methods.
 //   .
 //   Without `thread_reference_d`, radial zero in the profile is at `neck_od` before clearance is applied.
 //   A supplied `thread_reference_d` puts radial zero on that diameter instead and permits negative radial coordinates.
@@ -657,10 +777,15 @@ function bottle_neck(type, wall, _, id, tamper=true, support, vents, vent_width,
 //   thread_top_gap = Axial distance from the inside top surface to the nearest edge of the thread profile at the wall.
 //   thread_helix_offset = Axial distance from the inside top surface to the helix reference endpoint. Alternative to `thread_top_gap`.
 //   profile = Normalized `[axial, radial]` thread cross-section. Both endpoints lie at the root.
-//   thread_reference_d = Diameter at radial coordinate zero of a supplied thread profile. Only supported with `lead_in` tapering.
+//   thread_reference_d = Diameter at radial coordinate zero of a supplied thread profile.
 //   flank_angle = Flank angle in degrees from the radial direction for a generated trapezoid. Ignored when a `profile` is supplied or inherited.
-//   lead_in = Circumferential length in mm of a scaled-profile taper, or `[top, bottom]` lengths. Negative lengths taper within the run; positive lengths extend it.
-//   thread_taper_radius = Radius in mm of the off-center circular arc tapering the thread ends, or `[top, bottom]` radii. Alternative to `lead_in`.
+//   lead_in = Common circumferential taper length at the thread root. Positive extends the run; negative tapers within it; zero disables it. Alternative to `lead_in_radius`.
+//   lead_in1 = Lower-end length override, before orientation.
+//   lead_in2 = Upper-end length override, before orientation.
+//   lead_in_radius = Common circular taper radius, as an alternative to length. Radius-defined ends extend the run.
+//   lead_in_radius1 = Lower-end circular radius override, before orientation.
+//   lead_in_radius2 = Upper-end circular radius override, before orientation.
+//   lead_in_shape = Section adjustment at both ends: `"recession"` or `"scaling"`. Default: `"recession"`
 // Example(3D):
 //   s = bottle_cap_spec("38/33-3", wall=3, top_wall=0);
 //   generic_bottle_cap(spec=s);
@@ -688,8 +813,8 @@ function bottle_cap_spec(
     profile,
     thread_reference_d,
     flank_angle,
-    lead_in,
-    thread_taper_radius
+    lead_in, lead_in1, lead_in2, lead_in_shape,
+    lead_in_radius, lead_in_radius1, lead_in_radius2
 ) =
     assert(is_undef(_), "\nToo many positional arguments (only 1 is accepted)")
     _bc_build_spec("cap",type,[
@@ -709,9 +834,9 @@ function bottle_cap_spec(
         ["thread_top_gap",thread_top_gap],
         ["top_wall",top_wall],
         ["left_handed",left_handed],
-        ["lead_in",lead_in],
+        ["lead_in",lead_in],["lead_in1",lead_in1],["lead_in2",lead_in2],["lead_in_shape",lead_in_shape],
         ["profile",profile],
-        ["thread_taper_radius",thread_taper_radius],
+        ["lead_in_radius",lead_in_radius],["lead_in_radius1",lead_in_radius1],["lead_in_radius2",lead_in_radius2],
         ["thread_reference_d",thread_reference_d],
         ["thread_helix_offset",thread_helix_offset],
         ["mate_id",mate_id]
@@ -738,7 +863,7 @@ function bottle_cap_spec(
 //   * `pitch`
 //   * `turns` or `turn_angle` to specify the amount of thread.
 //   * `thread_top_gap` or `thread_helix_offset` to specify where the threads start relative to the mouth. The former measures to the edge of the thread and the latter measures to axial coordinate zero of the profile.
-//   * `lead_in` or `thread_taper_radius`.
+//   * `lead_in` or `lead_in_radius`.
 //   .
 //   You can supply `profile` to define the shape of the threads as a list of [axial, radial] point pairs
 //   normalized by `pitch`. Both endpoints must lie at the thread root and bound the axial extent of the
@@ -786,22 +911,16 @@ function bottle_cap_spec(
 //   The signed `base` adjustment adjusts the neck, extending the bottom as a tube for positive values or
 //   clipping the bottom for negative values. You can clip lower neck features but you cannot clip any threads.
 //   .
-//   You can specify thread end tapers in two ways. Some thread standards specify circular clipping, where
-//   the thread is clipped with an off-center cylinder tangent to the thread crests. To specify circular clipping
-//   you set `thread_taper_radius` to the clipping radius. This form of clipping reduces the thread depth while leaving the threads
-//   at their full width all the way to the root. The taper is added by extending the thread length. The other type of tapering is
-//   controlled by `lead_in` which specifies a taper length.
-//   This tapering progressively shrinks the cross section of the thread so that the thread becomes both shallower and narrower over the
-//   taper length. Positive lengths add transitions beyond the specified thread length; negative
-//   lengths taper within it. Set `lead_in=0` for abrupt ends.
-//   Both controls accept a scalar or a `[top, bottom]` pair, where top is the threading nearest the mouth.
-//   See [Thread Taper Construction](#subsection-thread-taper-construction) for a comparison of the two taper types.
+//   Choose `lead_in_shape="recession"` (the default) or `"scaling"` for both thread ends.
+//   Give a circular `lead_in_radius` or a circumferential `lead_in` length, with numbered overrides
+//   for lower end 1 and upper end 2. Positive lengths extend the run; negative lengths taper within it.
+//   Zero length disables that end. A specific end overrides a common or inherited dimension.
+//   See [Thread Taper Construction](#subsection-thread-taper-construction) for the two methods.
 //   .
 //   The `root_d` parameter gives the thread root diameter. By default, radial zero in a
 //   supplied thread profile is at the thread root. You can instead use `thread_reference_d`
 //   to specify the diameter at radial coordinate zero, in which case `root_d` is
 //   calculated from the profile. If you also supply `root_d`, it must match the calculated value.
-//   This option is only supported with `lead_in` tapering.
 // Arguments:
 //   type = Threading name.
 //   ---
@@ -837,10 +956,15 @@ function bottle_cap_spec(
 //   thread_helix_offset = Axial distance from the mouth to the helix reference endpoint. Alternative to `thread_top_gap`.
 //   thread_top_trim = Clip the threading above this distance below the mouth.
 //   profile = Normalized `[axial, radial]` thread cross-section. Both endpoints lie at the root.
-//   thread_reference_d = Diameter at radial coordinate zero of a supplied thread profile. Determines `root_d` together with `profile`. Only supported with `lead_in` tapering.
+//   thread_reference_d = Diameter at radial coordinate zero of a supplied thread profile. Determines `root_d` together with `profile`.
 //   flank_angle = Flank angle in degrees from the radial direction for a generated trapezoid. Ignored when a `profile` is supplied or inherited.
-//   lead_in = Circumferential length in mm of a scaled-profile taper, or `[top, bottom]` lengths. Negative lengths taper within the run; positive lengths extend it.
-//   thread_taper_radius = Radius in mm of the off-center circular arc tapering the thread ends, or `[top, bottom]` radii. Alternative to `lead_in`.
+//   lead_in = Common circumferential taper length at the thread root. Positive extends the run; negative tapers within it; zero disables it. Alternative to `lead_in_radius`.
+//   lead_in1 = Lower-end length override, before orientation.
+//   lead_in2 = Upper-end length override, before orientation.
+//   lead_in_radius = Common circular taper radius, as an alternative to length. Radius-defined ends extend the run.
+//   lead_in_radius1 = Lower-end circular radius override, before orientation.
+//   lead_in_radius2 = Upper-end circular radius override, before orientation.
+//   lead_in_shape = Section adjustment at both ends: `"recession"` or `"scaling"`. Default: `"recession"`
 // Example(3D):
 //   s = bottle_neck_spec("pcf-33p-1", wall=2, tamper=false);
 //   generic_bottle_neck(spec=s);
@@ -882,8 +1006,8 @@ function bottle_neck_spec(
     profile,
     thread_reference_d,
     flank_angle,
-    lead_in,
-    thread_taper_radius
+    lead_in, lead_in1, lead_in2, lead_in_shape,
+    lead_in_radius, lead_in_radius1, lead_in_radius2
 ) =
     assert(is_undef(_), "\nToo many positional arguments (only 1 is accepted)")
     assert(num_defined([neck_od,neck_d])<=1, "\nGive neck_od or neck_d, not both.")
@@ -903,7 +1027,7 @@ function bottle_neck_spec(
         ["root_d",root_d],
         ["flank_angle",flank_angle],
         ["left_handed",left_handed],
-        ["lead_in",lead_in],
+        ["lead_in",lead_in],["lead_in1",lead_in1],["lead_in2",lead_in2],["lead_in_shape",lead_in_shape],
         ["profile",profile],
         ["support_h",support_h],
         ["support_r",support_r],
@@ -919,7 +1043,7 @@ function bottle_neck_spec(
         ["body_profile",body_profile],
         ["inside_profile",inside_profile],
         ["support_profile",support_profile],
-        ["thread_taper_radius",thread_taper_radius],
+        ["lead_in_radius",lead_in_radius],["lead_in_radius1",lead_in_radius1],["lead_in_radius2",lead_in_radius2],
         ["thread_reference_d",thread_reference_d],
         ["thread_helix_offset",thread_helix_offset],
         ["thread_top_trim",thread_top_trim]
@@ -1191,7 +1315,7 @@ module pco1881_cap(wall=2, texture="none", _named, anchor=BOTTOM, spin=0, orient
 //   Types](#subsection-supported-types).
 // Arguments:
 //   diam = Nominal thread diameter in mm. See [Supported Types](#subsection-supported-types).
-//   type = Thread series: 400, 410, or 415. See [Supported Types](#subsection-supported-types).
+//   type = Thread series: 400, 410, 415, 425, or 444. See [Supported Types](#subsection-supported-types).
 //   wall = Radial `wall` thickness; supply `wall` or `id`.
 //   ---
 //   id = Neck inside diameter in mm, as an alternative to `wall`.
@@ -1225,7 +1349,7 @@ module sp_neck(diam,type,wall,_named, id,style="L",bead=false, anchor=BOTTOM, sp
 //   Types](#subsection-supported-types).
 // Arguments:
 //   diam = Nominal thread diameter in mm. See [Supported Types](#subsection-supported-types).
-//   type = Thread series: 400, 410, or 415. See [Supported Types](#subsection-supported-types).
+//   type = Thread series: 400, 410, 415, 425, or 444. See [Supported Types](#subsection-supported-types).
 //   wall = Radial `wall` thickness. Default: 2
 //   ---
 //   style = Either "L" or "M" to specify the thread `style`.  Default: "L"
@@ -1257,14 +1381,14 @@ module sp_cap(diam,type,wall,_named, style="L",top_adj=0, bot_adj=0, texture="no
 //   combinations and their thread extent are in [Supported Types](#subsection-supported-types).
 // Arguments:
 //   diam = Nominal thread diameter in mm. See [Supported Types](#subsection-supported-types).
-//   type = Thread series: 400, 410, or 415. See [Supported Types](#subsection-supported-types).
+//   type = Thread series: 400, 410, 415, 425, or 444. See [Supported Types](#subsection-supported-types).
 // Example(NORENDER):
 //   echo(sp_diameter(48,400));
 function sp_diameter(diam,type) =
   let(
       table = struct_val(_sp_specs,type)
   )
-  assert(is_def(table),"\nUnknown SP closure type. Must be one of 400, 410, or 415.")
+  assert(is_def(table),"\nUnknown SP closure type. Must be one of 400, 410, 415, 425, or 444.")
   let(
       entry = struct_val(table, diam)
   )
@@ -1370,7 +1494,7 @@ module mason_cap(diam,type,wall=2,_named, style,top_adj=0,bot_adj=0,texture="non
 //   * `pitch`.
 //   * `turns` or `turn_angle` to specify the amount of thread.
 //   * `thread_top_gap` or `thread_helix_offset` to specify where the threads start relative to the mouth. The former measures to the edge of the thread and the latter measures to axial coordinate zero of the profile.
-//   * `lead_in` or `thread_taper_radius`.
+//   * `lead_in` or `lead_in_radius`.
 //   .
 //   You can supply `profile` to define the shape of the threads as a list of [axial, radial] point pairs
 //   normalized by `pitch`. Both endpoints must lie at the thread root and bound the axial extent of the
@@ -1416,25 +1540,20 @@ module mason_cap(diam,type,wall=2,_named, style,top_adj=0,bot_adj=0,texture="non
 //   The signed `base` adjustment adjusts the neck, extending the bottom as a tube for positive values or
 //   clipping the bottom for negative values. You can clip lower neck features but you cannot clip any threads.
 //   .
-//   You can specify thread end tapers in two ways. Some thread standards specify circular clipping, where
-//   the thread is clipped with an off-center cylinder tangent to the thread crests. To specify circular clipping
-//   you set `thread_taper_radius` to the clipping radius. This form of clipping reduces the thread depth while leaving the threads
-//   at their full width all the way to the root. The taper is added by extending the thread length. The other type of tapering is
-//   controlled by `lead_in` which specifies a taper length.
-//   This tapering progressively shrinks the cross section of the thread so that the thread becomes both shallower and narrower over the
-//   taper length. Positive lengths add transitions beyond the specified thread length; negative
-//   lengths taper within it.
-//   Both controls accept a scalar or a `[top, bottom]` pair, where top is the threading nearest the mouth.
-//   See [Thread Taper Construction](#subsection-thread-taper-construction) for a comparison of the two taper types.
+//   Thread shape can be `lead_in_shape="recession"` (the default) or `"scaling"`.
+//   The amount of lead_in is given by the 
+//   `lead_in_radius` or a circumferential `lead_in` length.
+//   Positive lengths extend the run; negative lengths taper within it.
+//   Zero length disables lead in.  
+//   See [Thread Taper Construction](#subsection-thread-taper-construction) for details on the two methods.
 //   Automatic negative `lead_in` lengths are limited to one quarter of the circumferential run
-//   at each end. Explicit lengths are checked rather than shortened. `lead_in=0` creates abrupt ends.
+//   at each end. 
 //   .
 //   Without `thread_reference_d`, radial zero in the profile is at the neck's thread-root diameter `root_d`.
 //   A supplied `thread_reference_d` puts radial zero on that diameter instead and permits negative radial coordinates.
 //   The reference diameter and profile determine `root_d`.
-//   If you also supply `root_d`, it must match the calculated value. The reference diameter also
-//   determines the radial origin for scaling the profile during `lead_in` tapering.
-//   This option is only supported with `lead_in` tapering.
+//   If you also supply `root_d`, it must match the calculated value. Lead-in lengths are measured
+//   around the thread root diameter.
 //   The thread roots must overlap the body throughout the threaded region.
 //   Thread root backing is automatic. Very coarse facet settings may be increased when needed
 //   to fit the backing within the wall.
@@ -1473,10 +1592,15 @@ module mason_cap(diam,type,wall=2,_named, style,top_adj=0,bot_adj=0,texture="non
 //   thread_helix_offset = Axial distance from the mouth to the helix reference endpoint. Alternative to `thread_top_gap`.
 //   thread_top_trim = Clip the threading above this distance below the mouth.
 //   profile = Normalized `[axial, radial]` thread cross-section. Both endpoints lie at the root.
-//   thread_reference_d = Diameter at radial coordinate zero of a supplied thread profile. Determines `root_d` together with `profile`. Only supported with `lead_in` tapering.
+//   thread_reference_d = Diameter at radial coordinate zero of a supplied thread profile. Determines `root_d` together with `profile`.
 //   flank_angle = Flank angle in degrees from the radial direction for a generated trapezoid. Ignored when a `profile` is supplied or inherited. Default: `15`
-//   lead_in = Circumferential length in mm of a scaled-profile taper, or `[top, bottom]` lengths. Negative lengths taper within the run; positive lengths extend it. Default: `-(thread_od - root_d)`, shortened for short runs
-//   thread_taper_radius = Radius in mm of the off-center circular arc tapering the thread ends, or `[top, bottom]` radii. Alternative to `lead_in`.
+//   lead_in = Common circumferential taper length at the thread root. Positive extends the run; negative tapers within it; zero disables it. Alternative to `lead_in_radius`.
+//   lead_in1 = Lower-end length override, before orientation.
+//   lead_in2 = Upper-end length override, before orientation.
+//   lead_in_radius = Common circular taper radius, as an alternative to length. Radius-defined ends extend the run.
+//   lead_in_radius1 = Lower-end circular radius override, before orientation.
+//   lead_in_radius2 = Upper-end circular radius override, before orientation.
+//   lead_in_shape = Section adjustment at both ends: `"recession"` or `"scaling"`. Default: `"recession"`
 //   anchor = Attachment anchor. Default: `BOTTOM`
 //   spin = Rotation about Z after anchoring. Default: `0`
 //   orient = Direction of the opening after anchoring and `spin`. Default: `UP`
@@ -1527,8 +1651,8 @@ module generic_bottle_neck(
     profile,
     thread_reference_d,
     flank_angle,
-    lead_in,
-    thread_taper_radius,
+    lead_in, lead_in1, lead_in2, lead_in_shape,
+    lead_in_radius, lead_in_radius1, lead_in_radius2,
     anchor=BOTTOM,
     spin=0,
     orient=UP
@@ -1551,7 +1675,7 @@ module generic_bottle_neck(
         ["root_d",root_d],
         ["flank_angle",flank_angle],
         ["left_handed",left_handed],
-        ["lead_in",lead_in],
+        ["lead_in",lead_in],["lead_in1",lead_in1],["lead_in2",lead_in2],["lead_in_shape",lead_in_shape],
         ["profile",profile],
         ["support_h",support_h],
         ["support_r",_bc_legacy_rounding(support_r,round_supp)],
@@ -1567,7 +1691,7 @@ module generic_bottle_neck(
         ["body_profile",body_profile],
         ["inside_profile",inside_profile],
         ["support_profile",support_profile],
-        ["thread_taper_radius",thread_taper_radius],
+        ["lead_in_radius",lead_in_radius],["lead_in_radius1",lead_in_radius1],["lead_in_radius2",lead_in_radius2],
         ["thread_reference_d",thread_reference_d],
         ["thread_helix_offset",thread_helix_offset],
         ["thread_top_trim",thread_top_trim]
@@ -1613,8 +1737,8 @@ function generic_bottle_neck(
     profile,
     thread_reference_d,
     flank_angle,
-    lead_in,
-    thread_taper_radius,
+    lead_in, lead_in1, lead_in2, lead_in_shape,
+    lead_in_radius, lead_in_radius1, lead_in_radius2,
     anchor=BOTTOM,
     spin=0,
     orient=UP
@@ -1644,7 +1768,7 @@ function generic_bottle_neck(
 //   * `clearance`.
 //   * `turns` or `turn_angle` to specify the amount of thread.
 //   * `thread_top_gap` or `thread_helix_offset` to specify where the threads start relative to the inside top surface of the cap. The former measures to the edge of the thread and the latter measures to axial coordinate zero of the profile.
-//   * `lead_in` or `thread_taper_radius`.
+//   * `lead_in` or `lead_in_radius`.
 //   .
 //   You can supply `profile` to define the shape of the threads as a list of [axial, radial] point pairs
 //   normalized by `pitch`. Both endpoints must lie at the thread root and bound the axial extent of the
@@ -1656,19 +1780,14 @@ function generic_bottle_neck(
 //   is optional. If you override the thread dimensions, pitch, number of starts, profile, flank angle or handedness then
 //   it will not be inherited.
 //   .
-//   You can specify thread end tapers in two ways. Some thread standards specify circular clipping, where
-//   the thread is clipped with an off-center cylinder tangent to the thread crests. To specify circular clipping
-//   you set `thread_taper_radius` to the clipping radius. This form of clipping reduces the thread depth while leaving the threads
-//   at their full width all the way to the root. The taper is added by extending the thread length. The other type of tapering is
-//   controlled by `lead_in` which specifies a taper length.
-//   This tapering progressively shrinks the cross section of the thread so that the thread becomes both shallower and narrower over the
-//   taper length. Positive lengths add transitions beyond the specified thread length; negative
-//   lengths taper within it.
-//   Both controls accept a scalar or a `[top, bottom]` pair, where top is the threading at the top of the cap (which faces downward in
-//   the default cap orientation).
-//   See [Thread Taper Construction](#subsection-thread-taper-construction) for a visual comparison of the two taper types.
+//   Thread shape can be `lead_in_shape="recession"` (the default) or `"scaling"`.
+//   The amount of lead_in is given by the 
+//   `lead_in_radius` or a circumferential `lead_in` length.
+//   Positive lengths extend the run; negative lengths taper within it.
+//   Zero length disables lead in.  
+//   See [Thread Taper Construction](#subsection-thread-taper-construction) for details on the two methods.
 //   Automatic negative `lead_in` lengths are limited to one quarter of the circumferential run
-//   at each end. Explicit lengths are checked rather than shortened. `lead_in=0` creates abrupt ends.
+//   at each end. 
 //   .
 //   Without `thread_reference_d`, radial zero in the profile is at `neck_od` before clearance is applied.
 //   A supplied `thread_reference_d` puts radial zero on that diameter instead and permits negative radial coordinates.
@@ -1695,10 +1814,15 @@ function generic_bottle_neck(
 //   thread_top_gap = Axial distance from the inside top surface to the nearest edge of the thread profile at the wall. Default: `pitch / 2 + pitch * min(column(profile, 0))`
 //   thread_helix_offset = Axial distance from the inside top surface to the helix reference endpoint. Alternative to `thread_top_gap`.
 //   profile = Normalized `[axial, radial]` thread cross-section. Both endpoints lie at the root.
-//   thread_reference_d = Diameter at radial coordinate zero of a supplied thread profile. Only supported with `lead_in` tapering.
+//   thread_reference_d = Diameter at radial coordinate zero of a supplied thread profile.
 //   flank_angle = Flank angle in degrees from the radial direction for a generated trapezoid. Ignored when a `profile` is supplied or inherited. Default: `15`
-//   lead_in = Circumferential length in mm of a scaled-profile taper, or `[top, bottom]` lengths. Negative lengths taper within the run; positive lengths extend it. Default: `-thread_depth`, shortened for short runs
-//   thread_taper_radius = Radius in mm of the off-center circular arc tapering the thread ends, or `[top, bottom]` radii. Alternative to `lead_in`.
+//   lead_in = Common circumferential taper length at the thread root. Positive extends the run; negative tapers within it; zero disables it. Alternative to `lead_in_radius`.
+//   lead_in1 = Lower-end length override, before orientation.
+//   lead_in2 = Upper-end length override, before orientation.
+//   lead_in_radius = Common circular taper radius, as an alternative to length. Radius-defined ends extend the run.
+//   lead_in_radius1 = Lower-end circular radius override, before orientation.
+//   lead_in_radius2 = Upper-end circular radius override, before orientation.
+//   lead_in_shape = Section adjustment at both ends: `"recession"` or `"scaling"`. Default: `"recession"`
 //   anchor = Attachment anchor. Default: `BOTTOM`
 //   spin = Rotation about Z after anchoring. Default: `0`
 //   orient = Direction of the opening after anchoring and `spin`. Default: `UP`
@@ -1732,8 +1856,8 @@ module generic_bottle_cap(
     profile,
     thread_reference_d,
     flank_angle,
-    lead_in,
-    thread_taper_radius,
+    lead_in, lead_in1, lead_in2, lead_in_shape,
+    lead_in_radius, lead_in_radius1, lead_in_radius2,
     anchor,
     spin=0,
     orient=UP,
@@ -1759,9 +1883,9 @@ module generic_bottle_cap(
         ["thread_top_gap",thread_top_gap],
         ["top_wall",top_wall],
         ["left_handed",left_handed],
-        ["lead_in",lead_in],
+        ["lead_in",lead_in],["lead_in1",lead_in1],["lead_in2",lead_in2],["lead_in_shape",lead_in_shape],
         ["profile",profile],
-        ["thread_taper_radius",thread_taper_radius],
+        ["lead_in_radius",lead_in_radius],["lead_in_radius1",lead_in_radius1],["lead_in_radius2",lead_in_radius2],
         ["thread_reference_d",thread_reference_d],
         ["thread_helix_offset",thread_helix_offset],
         ["mate_id",mate_id]
@@ -1792,8 +1916,8 @@ function generic_bottle_cap(
     profile,
     thread_reference_d,
     flank_angle,
-    lead_in,
-    thread_taper_radius,
+    lead_in, lead_in1, lead_in2, lead_in_shape,
+    lead_in_radius, lead_in_radius1, lead_in_radius2,
     anchor,
     spin=0,
     orient=UP,
@@ -1885,12 +2009,35 @@ _sp_specs = [
          [ 24, [ 23.67, 13.11, 24.31, 1.17, 8, 14.25, 2.13]],
          [ 28, [ 27.38, 15.60, 27.48, 1.17, 6, 16.64, 2.39]],
          [ 33, [ 31.83, 20.09, 32.36, 1.17, 6, 19.61, 2.39]],
-         ]]
+         ]],
+  [425, [
+    [13, [(0.514+0.502)/2*INCH, 0.218*INCH, (0.325+0.295)/2*INCH, (0.052+0.022)/2*INCH, 12]],
+    [15, [(0.581+0.569)/2*INCH, 0.258*INCH, (0.325+0.295)/2*INCH, (0.052+0.022)/2*INCH, 12]]
+  ]],
+  [444, [
+    [24, [(0.94+0.924)/2*INCH, 0.516*INCH, (0.587+0.557)/2*INCH, (0.19+0.16)/2*INCH, 6]],
+    [28, [(1.088+1.068)/2*INCH, 0.614*INCH, (0.602+0.572)/2*INCH, (0.19+0.16)/2*INCH, 6]],
+    [33, [(1.265+1.241)/2*INCH, 0.791*INCH, (0.62+0.59)/2*INCH, (0.19+0.16)/2*INCH, 6]],
+    [38, [(1.476+1.452)/2*INCH, 0.987*INCH, (0.671+0.641)/2*INCH, (0.19+0.16)/2*INCH, 6]],
+    [43, [(1.654+1.624)/2*INCH, 1.165*INCH, (0.678+0.648)/2*INCH, (0.19+0.16)/2*INCH, 6]],
+    [45, [(1.74+1.71)/2*INCH, 1.251*INCH, (0.678+0.648)/2*INCH, (0.19+0.16)/2*INCH, 6]],
+    [48, [(1.87+1.84)/2*INCH, 1.381*INCH, (0.678+0.648)/2*INCH, (0.19+0.16)/2*INCH, 6]],
+    [53, [(2.067+2.032)/2*INCH, 1.578*INCH, (0.678+0.648)/2*INCH, (0.19+0.16)/2*INCH, 6]],
+    [56, [(2.145+2.11)/2*INCH, 1.656*INCH, (0.678+0.648)/2*INCH, (0.19+0.16)/2*INCH, 6]],
+    [58, [(2.224+2.189)/2*INCH, 1.735*INCH, (0.678+0.648)/2*INCH, (0.19+0.16)/2*INCH, 6]],
+    [63, [(2.461+2.426)/2*INCH, 1.972*INCH, (0.678+0.648)/2*INCH, (0.19+0.16)/2*INCH, 6]],
+    [70, [(2.77+2.735)/2*INCH, 2.247*INCH, (0.678+0.648)/2*INCH, (0.109+0.079)/2*INCH, 4]],
+    [73, [(2.864+2.829)/2*INCH, 2.375*INCH, (0.678+0.648)/2*INCH, (0.19+0.16)/2*INCH, 6]],
+    [75, [(2.913+2.878)/2*INCH, 2.424*INCH, (0.678+0.648)/2*INCH, (0.19+0.16)/2*INCH, 6]],
+    [83, [(3.268+3.233)/2*INCH, 2.753*INCH, (0.678+0.648)/2*INCH, (0.155+0.125)/2*INCH, 5]]
+  ]]
 ];
 
 _sp_twist = [ [400, 360],
               [410, 540],
-              [415, 720]
+              [415, 720],
+              [425, 720],
+              [444, 405]
             ];
 
 // profile data: tpi, total width, depth,
@@ -1954,12 +2101,12 @@ function _bc_list(spec) = is_undef(spec) ? [] :
 function _bc_get(spec,key,dflt=undef) = default(struct_val(default(spec,[]),key),dflt);
 function _bc_has(spec,key) = !is_undef(_bc_get(spec,key));
 function _bc_body_dim_keys() = ["neck_od","height","support_d","support_h","support_r","support_chamfer","lip_r","lip_chamfer"];
-function _bc_neck_groups() = [["thread_top_gap","thread_helix_offset"],["wall","id"],["turns","turn_angle"],["lip_r","lip_chamfer"],["support_r","support_chamfer"],["lead_in","thread_taper_radius"]];
-function _bc_cap_groups() = [["thread_top_gap","thread_helix_offset"],["thread_od","neck_od","thread_depth"],["turns","turn_angle"],["lead_in","thread_taper_radius"]];
+function _bc_neck_groups() = [["thread_top_gap","thread_helix_offset"],["wall","id"],["turns","turn_angle"],["lip_r","lip_chamfer"],["support_r","support_chamfer"],["lead_in1","lead_in_radius1"],["lead_in2","lead_in_radius2"]];
+function _bc_cap_groups() = [["thread_top_gap","thread_helix_offset"],["thread_od","neck_od","thread_depth"],["turns","turn_angle"],["lead_in1","lead_in_radius1"],["lead_in2","lead_in_radius2"]];
 
 // Ordinary values use struct_set(). Clear a coupled group only when this layer replaces it.
 function _bc_merge(base,updates,groups=[]) =
-    let(u0=_bc_list(updates),
+    let(u0=_bc_expand_tapers(_bc_list(updates)),
         // true preserves an inherited bead; false is an explicit removal.
         u=[for(e=u0) if(!(e[0]=="tamper" && e[1]==true)) e],
         remove=concat([for(group=groups) if(len([for(k=group) if(_bc_has(u,k)) 1])) each group],
@@ -1971,10 +2118,34 @@ function _bc_merge(base,updates,groups=[]) =
             groups==_bc_neck_groups() && _bc_has(u,"thread_reference_d") ? ["root_d"] : [],
             len([for(k=["thread_od","neck_od","thread_depth","pitch","starts","profile","flank_angle","left_handed"])
                 if(_bc_has(u,k)) 1]) ? ["mate_id"] : []),
-        kept=struct_remove(_bc_list(base),remove))
+        kept=struct_remove(_bc_expand_tapers(_bc_list(base)),remove))
     struct_set(kept,[for(e=u) each e]);
+
+function _bc_taper_keys() = ["lead_in","lead_in1","lead_in2","lead_in_radius","lead_in_radius1","lead_in_radius2"];
+function _bc_expand_tapers(s) =
+    let(v=[_bc_get(s,"lead_in"),_bc_get(s,"lead_in_radius")],
+        ends=[for(i=[1:2]) _ss_end_dimension(v[0],undef,v[1],
+            _bc_get(s,str("lead_in",i)),undef,_bc_get(s,str("lead_in_radius",i)))])
+    concat([for(e=s) if(!in_list(e[0],_bc_taper_keys())) e],
+        [for(i=[0:1]) each concat(is_def(ends[i][0])?[[str("lead_in",i+1),ends[i][0]]]:[],
+                                is_def(ends[i][2])?[[str("lead_in_radius",i+1),ends[i][2]]]:[])]);
+function _bc_taper_shape(s) =
+    let(shape=_bc_get(s,"lead_in_shape","recession"))
+    assert(in_list(shape,["scaling","recession"]),
+           "\nBottle lead_in_shape must be scaling or recession.") shape;
+// Plans are lower/upper, in the un-oriented construction frame.
+// Bottle taper lengths use the nominal root, independently of profile placement.
+function _bc_taper_plan(s,automatic,tip,root,turns,internal=false) =
+    let(run=2*PI*root*turns,
+        plans=[for(i=[1:2]) let(L=_bc_get(s,str("lead_in",i)),R=_bc_get(s,str("lead_in_radius",i)),
+            request=is_def(R)?[undef,undef,R]:[default(L,max(automatic,-run/4)),undef,undef])
+            _ss_circle_end(request,root,tip,root,internal)])
+    assert(sum([for(p=plans) max(0,-p[0])])<360*turns,
+           "\nThe inward lead-ins must total less than the thread run.") plans;
+
 function _bc_check_spec(spec,keys) =
     let(s=_bc_list(spec), unknown=[for(e=s) if(!in_list(e[0],keys)) e[0]])
+    assert(!_bc_has(s,"thread_taper_radius"), "\nthread_taper_radius has been renamed lead_in_radius.")
     assert(!_bc_has(s,"support_z"), "\nUse support_anchor_z instead of support_z.")
     assert(!_bc_has(s,"base_h"), "\nbase_h has been replaced by the signed base adjustment; update the specification.")
     assert(!in_list("clearance",keys) || !_bc_has(s,"tolerance"),
@@ -1985,17 +2156,15 @@ function _bc_check_spec(spec,keys) =
         struct_remove(s,"thread_root_overlap") : s;
 function _bc_nkeys() = ["wall","neck_od","id","thread_od","height","support_d","pitch",
     "starts","turns","turn_angle","thread_phase","thread_top_gap","root_d","flank_angle","left_handed",
-    "lead_in","profile","support_h","support_r","lip_r","tamper","vents","vent_width","base","support","support_anchor_z",
-    "support_chamfer","lip_chamfer","body_profile","inside_profile","support_profile","thread_taper_radius","thread_reference_d","thread_helix_offset","thread_top_trim"];
+    "lead_in","lead_in1","lead_in2","lead_in_shape","lead_in_radius1","lead_in_radius2","profile","support_h","support_r","lip_r","tamper","vents","vent_width","base","support","support_anchor_z",
+    "support_chamfer","lip_chamfer","body_profile","inside_profile","support_profile","lead_in_radius","thread_reference_d","thread_helix_offset","thread_top_trim"];
 function _bc_ckeys() = ["wall","texture","height","thread_depth","thread_od","neck_od","clearance",
     "flank_angle","pitch","starts","turns","turn_angle","thread_phase","thread_top_gap","left_handed",
-    "lead_in","profile","top_wall","thread_taper_radius","thread_reference_d","thread_helix_offset","mate_id"];
+    "lead_in","lead_in1","lead_in2","lead_in_shape","lead_in_radius1","lead_in_radius2","profile","top_wall","lead_in_radius","thread_reference_d","thread_helix_offset","mate_id"];
 function _bc_common(a,s,keys,groups) =
-    let(args=_bc_list(a),spec=_bc_check_spec(s,keys))
+    let(args=_bc_expand_tapers(_bc_list(a)),spec=_bc_expand_tapers(_bc_check_spec(s,keys)))
     assert(!(_bc_has(args,"turns") && _bc_has(args,"turn_angle")), "\nCannot give both turns and turn_angle.")
     assert(!(_bc_has(spec,"turns") && _bc_has(spec,"turn_angle")), "\nspec cannot define both turns and turn_angle.")
-    assert(!(_bc_has(args,"lead_in") && _bc_has(args,"thread_taper_radius")), "\nGive lead_in or thread_taper_radius, not both.")
-    assert(!(_bc_has(spec,"lead_in") && _bc_has(spec,"thread_taper_radius")), "\nspec cannot define both lead_in and thread_taper_radius.")
     assert(!(_bc_has(args,"thread_top_gap") && _bc_has(args,"thread_helix_offset")), "\nGive thread_top_gap or thread_helix_offset, not both.")
     assert(!(_bc_has(spec,"thread_top_gap") && _bc_has(spec,"thread_helix_offset")), "\nspec cannot define both thread_top_gap and thread_helix_offset.")
     assert(!(_bc_has(args,"support_r") && _bc_get(args,"support_chamfer",0)>0 && _bc_support_active(_bc_get(args,"support_r"))),
@@ -2046,15 +2215,6 @@ function _bc_cap_tip(profile,amount) = amount==0 ? profile :
     let(q=amount/_bc_max(profile,1))
     [profile[0], lerp(profile[1],profile[0],q), lerp(profile[2],profile[3],q), profile[3]];
 
-// A lead-in length is circumferential, not axial. Automatic inward tapers are
-// shortened for short threads; an explicit taper is checked instead of changed.
-function _bc_lead(s, automatic, radius, turns) =
-    let(explicit=_bc_has(s,"lead_in"), v=_bc_get(s,"lead_in",automatic),
-        vv=is_list(v)?v:[v,v], run=2*PI*radius*turns)
-    assert(len(vv)==2 && _bc_finite(vv[0]) && _bc_finite(vv[1]), "\nlead_in must be finite or a pair of finite lengths.")
-    assert(!explicit || max(0,-vv[0])+max(0,-vv[1])<run,
-           str("\nThe inward lead-ins must total less than the thread run (",run," mm). Reduce lead_in or increase turns."))
-    explicit ? v : max(v,-run/4);
 function _bc_pair(x) = is_list(x)?x:[x,x];
 function _bc_extra(lead,pitch,starts,r) = max(0,lead)*pitch*starts/(2*PI*r);
 function _bc_arc(c,r,a,b) = r==0 ? [c] :
@@ -2211,10 +2371,9 @@ function _bc_resolve_neck_nominal(s,a,spec) =
            "\nThe reference diameter and profile must reproduce root_d.")
     let(turns=_bc_turns(s,((is_undef(custom)?hh:hnom)-pitch-lr)*.6167/pitch/starts),
         thread_d=raw?reference:root,
-        endrad=_bc_get(s,"thread_taper_radius"),
-        ends=is_undef(endrad)?[0,0]:_bc_end_angles(root/2,tod/2,_bc_end_radii(endrad)),
-        lead=is_undef(endrad)?_bc_lead(s,-2*depth,thread_d/2,turns):0,
-        extra=is_undef(endrad)?[for(v=_bc_pair(lead)) _bc_extra(v,pitch,starts,thread_d/2)]:ends*pitch*starts/360,
+        taper=_bc_taper_plan(s,-2*depth,tod/2,root/2,turns),
+        shape=_bc_taper_shape(s),
+        extra=[max(0,taper[1][0]),max(0,taper[0][0])]*pitch*starts/360,
         offset=_bc_get(s,"thread_helix_offset"),
         gap=is_def(offset)?offset-pitch*_bc_max(nominal,0)-extra[0]:
                             _bc_get(s,"thread_top_gap",pitch/2+lr-pitch*_bc_max(nominal,0)),
@@ -2227,7 +2386,6 @@ function _bc_resolve_neck_nominal(s,a,spec) =
     assert(root/2>_bc_max(inside,0), "\nThread roots must remain outside the neck interior.")
     assert(is_undef(offset) || _bc_finite(offset), "\nthread_helix_offset must be finite.")
     assert(is_undef(trim) || (_bc_nonnegative(trim) && trim<h && ztop>zbot), "\nthread_top_trim must leave a nonempty thread below the neck top.")
-    assert(is_undef(endrad) || !raw, "\nthread_reference_d is only used with lead_in thread ends.")
     assert((raw && is_def(offset)) ? _bc_finite(gap) : _bc_nonnegative(gap), "\nthread_top_gap must be nonnegative.")
     assert(zbot>=floor_z-1e-7,
            str("\nThread is too long for the neck. Use turn_angle <= ",max(0,floor(maxturns*3600)/10),
@@ -2248,7 +2406,7 @@ function _bc_resolve_neck_nominal(s,a,spec) =
         ["neck_od",n],["id",id],["wall",(n-id)/2],["thread_od",tod],["root_d",root],
         ["pitch",pitch],["starts",starts],["turns",turns],["thread_phase",phase],["left_handed",hand],
         ["height",hh],["support_d",sd],["support_h",sh],["support_r",sr],
-        ["base",0],["support",support],["lip_r",lr],["lead_in",lead],["thread_taper_radius",endrad],["thread_top_gap",gap],
+        ["base",0],["support",support],["lip_r",lr],["_taper",taper],["lead_in_shape",shape],["thread_top_gap",gap],
         ["profile",nominal],["vents",vents],["vent_width",vw],
         ["_kind","neck"],["_height",h],["_body",body],["_inside",inside],["_support_profile",support_profile],["_support_poly",support_poly],["_tamper",tamper],
         ["_support",datum],["_integral_ring",integral_ring],
@@ -2298,10 +2456,11 @@ function _bc_resolve_cap(a=[],spec=undef,named_height=undef) =
         tip_profile=_bc_cap_tip(nominal,tip_allow/pitch),
         actual=[for(p=tip_profile) [p.x,p.y-tip_allow/pitch]],
         thread_root=raw?thread_d/2+pitch*_bc_max(nominal,1):id/2,
-        endrad=_bc_get(s,"thread_taper_radius"),
-        ends=is_undef(endrad)?[0,0]:_bc_end_angles(id/2,id/2-depth,_bc_end_radii(endrad),true),
-        lead=is_undef(endrad)?_bc_lead(s,-depth,thread_d/2,turns):0,
-        extra=is_undef(endrad)?[for(v=_bc_pair(lead)) _bc_extra(v,pitch,starts,thread_d/2)]:ends*pitch*starts/360,
+        thread_tip=thread_d/2+pitch*_bc_min(actual,1),
+        // Retain the short automatic cap taper, expressed on the root circumference.
+        taper=_bc_taper_plan(s,-depth*thread_root/thread_tip,thread_tip,thread_root,turns,true),
+        shape=_bc_taper_shape(s),
+        extra=[max(0,taper[0][0]),max(0,taper[1][0])]*pitch*starts/360,
         offset=_bc_get(s,"thread_helix_offset"),
         gap=is_def(offset)?offset+pitch*_bc_min(nominal,0)-extra[0]:
                             _bc_get(s,"thread_top_gap",pitch/2+pitch*_bc_min(nominal,0)),
@@ -2314,7 +2473,6 @@ function _bc_resolve_cap(a=[],spec=undef,named_height=undef) =
         maxturns=(h-gap-span-extra[0]-extra[1])/(pitch*starts))
     assert(!raw || (_bc_positive(reference) && is_def(prof)), "\nthread_reference_d needs a positive diameter and an explicit profile.")
     assert(is_undef(offset) || _bc_finite(offset), "\nthread_helix_offset must be finite.")
-    assert(is_undef(endrad) || !raw, "\nthread_reference_d is only used with lead_in thread ends.")
     assert(!raw || (_bc_positive(thread_d) && thread_root>id/2-min(.1,wall/4) && thread_root<id/2+wall &&
                    thread_d/2+pitch*_bc_min(nominal,1)>0),
            "\nThe reference diameter and profile must leave a positive thread tip radius and room for backing within the cap wall.")
@@ -2329,7 +2487,7 @@ function _bc_resolve_cap(a=[],spec=undef,named_height=undef) =
     [
         ["wall",wall],["top_wall",top],["height",h],["id",id],["thread_od",tod],["neck_od",nod],["thread_depth",depth],
         ["clearance",clearance],["pitch",pitch],["starts",starts],["turns",turns],["profile",nominal],
-        ["thread_phase",phase],["left_handed",hand],["lead_in",lead],["thread_taper_radius",endrad],["thread_top_gap",gap],["texture",texture],
+        ["thread_phase",phase],["left_handed",hand],["_taper",taper],["lead_in_shape",shape],["thread_top_gap",gap],["texture",texture],
         ["mate_id",_bc_get(s,"mate_id")],["_kind","cap"],["_height",total],["_extent_d",id+2*wall],["_bottom_od",id+2*wall],
         ["thread_reference_d",reference],["thread_helix_offset",offset],
         ["_thread_tip_d",raw?thread_d+2*pitch*_bc_min(nominal,1):thread_d],
@@ -2357,7 +2515,7 @@ module _bc_neck(r,anchor,spin,orient) {
     attachable(aa,default(spin,0),default(orient,UP),d=_bc_get(r,"neck_od"),l=h,anchors=anchors) {
         down(h/2) union() {
             // Union the coaxial sections before revolving: fewer coincident 3D faces.
-            rotate_extrude(convexity=10) union() {
+            rotate_extrude(angle=360,convexity=10) union() {
                 polygon(concat(body,_bc_reverse(_bc_get(r,"_inside"))));
                 if(len(_bc_get(r,"_support_poly"))) polygon(_bc_get(r,"_support_poly"));
                 if(len(tamper)) polygon(tamper);
@@ -2442,19 +2600,11 @@ function _bc_standard_thread(depth,upper,lower,root_upper,root_lower,
                        [depth,-depth*tan(upper)],[0,0],[0,10]],
                        [0,root_lower,tip_lower,tip_upper,root_upper,0],true);
 
-// Circle tangent to the full-depth crest, in the horizontal plane.
-function _bc_end_angles(root,tip,radii,internal=false) = [for(R=radii)
-    let(c=internal ? tip+R : tip-R)
-    assert(R>0 && c>0 && (internal ? R>(root-tip)/2 : R>(tip-root)/2),
-           "\nThread-end radius cannot connect the crest to the root.")
-    acos(_bc_clamp((root*root+c*c-R*R)/(2*root*c),-1,1))];
-function _bc_end_radii(x) = is_num(x) ? [x,x] :
-    assert(is_list(x) && len(x)==2 && _bc_positive(x[0]) && _bc_positive(x[1]),
-           "\nthread_taper_radius must be positive or a pair of positive radii.") x;
-function _bc_circle_limit(root,tip,R,angle,internal) =
-    let(c=internal?tip+R:tip-R,disc=max(0,R*R-c*c*sin(angle)*sin(angle)),
-        q=c*cos(angle)+(internal?-1:1)*sqrt(disc))
-    _bc_clamp(q,min(root,tip),max(root,tip));
+// Nominal dimensional helpers are also used when preparing standard specifications.
+function _bc_end_angles(root,tip,radii,internal=false) =
+    [for(R=radii) _ss_circle_angle(tip,root,R,internal)];
+function _bc_end_radii(x) = is_num(x) ? [x,x] : x;
+
 // Prepare the original flanks once, in clockwise contour order. A pointed
 // crest belongs to both flanks so they can separate at a radial cutoff.
 // Only the two root endpoints are extended into the buried backing strip.
@@ -2477,50 +2627,57 @@ function _bc_project_flank(flank,limit,internal) =
         cut=[limit,a.y+(b.y-a.y)*(limit-a.x)/(b.x-a.x)])
     [for(j=[0:len(flank)-1]) outside[j]?cut:flank[j]];
 
-function _bc_rounded_thread_vnf(r,internal=false,start=0) =
-    let(P=_bc_get(r,"pitch"), starts=_bc_get(r,"starts"), L=P*starts, A=360*_bc_get(r,"turns"),
-        root=internal?_bc_get(r,"id")/2:_bc_get(r,"root_d")/2,
-        tip=internal?root-_bc_get(r,"thread_depth"):_bc_get(r,"thread_od")/2,
-        radii=_bc_end_radii(_bc_get(r,"thread_taper_radius")),
-        ends=_bc_end_angles(root,tip,radii,internal),
-        nominal=_bc_get(r,"profile"),
-        p=[for(q=nominal) [(internal?tip:root)+P*q.y,P*q.x]],
-        radial_steps=[for(i=[0:len(p)-2]) if(abs(p[i+1].x-p[i].x)>1e-8) sign(p[i+1].x-p[i].x)],
-        changes=len([for(i=[1:len(radial_steps)-1]) if(radial_steps[i]!=radial_steps[i-1]) 1]))
-    assert(changes==1,"\nCircular thread ends require a profile with one radial crest.")
-    let(plan=_bc_round_plan(r),n=plan[0],eps=plan[1],
-        flanks=_bc_thread_flanks(p,root,eps,internal),
-        handed=_bc_get(r,"left_handed")?-1:1,
-        phase=_bc_get(r,"thread_phase")+360*start/starts,
-        // The sweep runs from bottom to top for both external and internal threads.
-        // Full-depth sections reuse the prepared profile without intersection work.
-        full=concat(flanks[0],flanks[1]),
-        section=function(profile,z,ref_r)
-            let(t=internal?360*z/L:A-360*z/L,
-                limit=t<0?_bc_circle_limit(root,tip,radii[0],-t,internal):
-                      t>A?_bc_circle_limit(root,tip,radii[1],t-A,internal):tip,
-                points=t>=0 && t<=A ? full :
-                    concat(_bc_project_flank(flanks[0],limit,internal),
-                           _bc_project_flank(flanks[1],limit,internal)))
-            [for(q=points) [q.x-ref_r,q.y]],
-        vnf=spiral_sweep([for(q=full) [q.x-root,q.y]],
-                h=L*A/360,r=root,turns=handed*A/360,phase=phase,
-                lead_in_ang1=ends[internal?0:1],lead_in_ang2=ends[internal?1:0],
-                lead_in_sample=max(1,(360/n)/1.5),profile_map=section,anchor=CENTER,$fn=n))
-    up(_bc_get(r,"_thread_z")+(internal?1:-1)*L*A/720,p=vnf);
 
-module _bc_rounded_thread(r,internal=false) {
+// Only the hidden roots are clipped after recession; exposed flank slopes are unchanged.
+function _bc_taper_section(flanks,back,tip,center,limit,internal,shape) =
+    let(full=concat(flanks[0],flanks[1]),k=_ss_taper_coeff(shape,back,tip,center,limit))
+    shape=="scaling" ? [for(q=full) [k[0]*q.x+k[2],k[1]*q.y+k[3]]] :
+    concat(_bc_project_flank([for(q=flanks[0]) q+[k[2],0]],back,!internal),
+           _bc_project_flank([for(q=flanks[1]) q+[k[2],0]],back,!internal));
+function _bc_taper_limit(tip,root,end,taper,extra,a,internal) =
+    a<=abs(taper[0]) ? _ss_circle_limit(tip,taper[1],a,internal) :
+    lerp(root,end,min(1,(a-abs(taper[0]))/extra));
+function _bc_taper_thread_vnf(r,internal=false,start=0) =
+    let(P=_bc_get(r,"pitch"),starts=_bc_get(r,"starts"),L=P*starts,A=360*_bc_get(r,"turns"),
+        root=_bc_get(r,"_thread_root_d")/2,ref=_bc_get(r,"_thread_d")/2,
+        p=[for(q=_bc_get(r,"_thread_profile")) [ref+P*q.y,P*q.x]],
+        tip=internal?_bc_min(p,0):_bc_max(p,0),
+        steps=[for(i=[0:len(p)-2]) if(abs(p[i+1].x-p[i].x)>1e-8) sign(p[i+1].x-p[i].x)],
+        changes=len([for(i=[1:len(steps)-1]) if(steps[i]!=steps[i-1]) 1]))
+    assert(changes==1,"\nCircular thread ends require a profile with one radial crest.")
+    let(plan=_bc_round_plan(r),n=plan[0],back=root+(internal?plan[1]:-plan[1]),c=cos(180/n),
+        inner=_bc_get(r,"_thread_wall_inner"),outer=_bc_get(r,"_thread_wall_outer"),
+        margin=min(.005,(outer-inner)/100),
+        hidden=internal?max(root,inner)/c+margin/2:min(root,outer)*c-margin/2,
+        end=(back+hidden)/2,flanks=_bc_thread_flanks(p,root,plan[1],internal),
+        full=concat(flanks[0],flanks[1]),center=_ss_crest_center(p,internal),
+        shape=_bc_get(r,"lead_in_shape"),tapers=_bc_get(r,"_taper"),
+        // After the nominal wall crossing only buried material remains. A short
+        // hidden continuation need not stay on a circle that may end at tangency.
+        extra=[for(t=tapers) t[0]==0?0:min(1.5,abs(t[0])/10)],
+        angles=[for(i=[0:1]) abs(tapers[i][0])+extra[i]],
+        lo=max(0,-tapers[0][0]),hi=A-max(0,-tapers[1][0]),D=hi-lo,
+        hand=_bc_get(r,"left_handed")?-1:1,
+        phase=_bc_get(r,"thread_phase")+360*start/starts+hand*lo,
+        mapper=function(profile,z,ref_r)
+            let(t=360*z/L,
+                limit=t<0?_bc_taper_limit(tip,root,end,tapers[0],extra[0],-t,internal):
+                      t>D?_bc_taper_limit(tip,root,end,tapers[1],extra[1],t-D,internal):tip,
+                points=t>=0 && t<=D?full:
+                    _bc_taper_section(flanks,back,tip,center,min(max(limit,min(end,tip)),max(end,tip)),internal,shape))
+            [for(q=points) [q.x-ref_r,q.y]],
+        v=spiral_sweep([for(q=full) [q.x-root,q.y]],h=L*D/360,r=root,
+            turns=hand*D/360,phase=phase,lead_in_ang1=angles[0],lead_in_ang2=angles[1],
+            lead_in_sample=max(1,(360/n)/1.5),profile_map=mapper,anchor=CENTER,$fn=n),
+        zbase=_bc_get(r,"_thread_z")-(internal?0:L*A/360)+L*lo/360)
+    up(zbase+L*D/720,p=v);
+module _bc_taper_thread(r,internal=false) {
     starts=_bc_get(r,"starts");
-    // Reuse one mesh only when the start rotations are exact body facet rotations.
     if(_bc_round_plan(r)[0]%starts==0) {
-        v=_bc_rounded_thread_vnf(r,internal);
-        for(i=[0:starts-1]) rotate([0,0,i*360/starts]) polyhedron(v[0],v[1],convexity=12);
-    } else {
-        for(i=[0:starts-1]) {
-            v=_bc_rounded_thread_vnf(r,internal,i);
-            polyhedron(v[0],v[1],convexity=12);
-        }
-    }
+        v=_bc_taper_thread_vnf(r,internal);
+        for(i=[0:starts-1]) zrot(i*360/starts) vnf_polyhedron(v,convexity=12);
+    } else for(i=[0:starts-1])
+        vnf_polyhedron(_bc_taper_thread_vnf(r,internal,i),convexity=12);
 }
 
 // Nominal drawing data, transcribed from the cited pages; not commercial cap dimensions.
@@ -2536,7 +2693,7 @@ function _bc_standard_dimensions(type) =
         ["inner_lip_r",0.3],
         ["starts",3],
         ["full_angle",180],
-        ["thread_taper_radius",7.5],
+        ["lead_in_radius",7.5],
         ["upper_flank",40],
         ["lower_flank",15],
         ["root_radius_upper",0.2],
@@ -2585,7 +2742,7 @@ function _bc_standard_dimensions(type) =
         ["inner_lip_r",0.3],
         ["starts",2],
         ["full_angle",180],
-        ["thread_taper_radius",8.5],
+        ["lead_in_radius",8.5],
         ["upper_flank",45],
         ["lower_flank",10],
         ["root_radius_upper",0.76],
@@ -2636,7 +2793,7 @@ function _bc_standard_dimensions(type) =
         ["inner_lip_r",0.3],
         ["starts",2],
         ["full_angle",180],
-        ["thread_taper_radius",9.5],
+        ["lead_in_radius",9.5],
         ["upper_flank",30],
         ["lower_flank",10],
         ["root_radius_upper",0.6],
@@ -2692,7 +2849,7 @@ function _bc_standard_dimensions(type) =
         ["inner_lip_r",0.3],
         ["starts",2],
         ["full_angle",180],
-        ["thread_taper_radius",9],
+        ["lead_in_radius",9],
         ["upper_flank",30],
         ["lower_flank",10],
         ["root_radius_upper",0.6],
@@ -2743,7 +2900,7 @@ function _bc_standard_dimensions(type) =
     type=="gme30.39" ? [
         ["base_h",3.5],["inside_draft",8/60],["parting_height",.40],
         ["lip_r",.15],["inner_lip_r",.25],
-        ["starts",3],["full_angle",180],["thread_taper_radius",6],
+        ["starts",3],["full_angle",180],["lead_in_radius",6],
         ["upper_flank",20],["lower_flank",5],
         ["root_radius_upper",.40],["root_radius_lower",.40],["tip_radius",.25],
         ["vents",false],["vent_width",2],
@@ -2770,7 +2927,7 @@ function _bc_standard_dimensions(type) =
         ["inner_lip_r",0.3],
         ["starts",1],
         ["full_angle",678],
-        ["thread_taper_radius",6.5],
+        ["lead_in_radius",6.5],
         ["upper_flank",32.5],
         ["lower_flank",5],
         ["root_radius_upper",0.4],
@@ -2821,7 +2978,7 @@ function _bc_standard_dimensions(type) =
         ["inner_lip_r",0.25],
         ["starts",3],
         ["full_angle",148],
-        ["thread_taper_radius",9.53],
+        ["lead_in_radius",9.53],
         ["upper_flank",45],
         ["lower_flank",10],
         ["root_radius_upper",0.8],
@@ -2874,7 +3031,7 @@ function _bc_standard_dimensions(type) =
         ["inner_lip_r",0.5],
         ["starts",3],
         ["full_angle",180],
-        ["thread_taper_radius",6.25],
+        ["lead_in_radius",6.25],
         ["upper_flank",20],
         ["lower_flank",5],
         ["root_radius_upper",0.4],
@@ -2927,7 +3084,7 @@ function _bc_standard_dimensions(type) =
         ["inner_lip_r",0.5],
         ["starts",3],
         ["full_angle",180],
-        ["thread_taper_radius",6.25],
+        ["lead_in_radius",6.25],
         ["upper_flank",20],
         ["lower_flank",5],
         ["root_radius_upper",0.5],
@@ -2979,7 +3136,7 @@ function _bc_standard_dimensions(type) =
         ["inner_lip_r",0.3],
         ["starts",3],
         ["full_angle",180],
-        ["thread_taper_radius",6.25],
+        ["lead_in_radius",6.25],
         ["upper_flank",20],
         ["lower_flank",5],
         ["root_radius_upper",0.4],
@@ -3188,7 +3345,7 @@ function _bc_pet_specs(s) =
         support=pcf?[]:_bc_standard_support(s),
         body=pcf?_bc_pcf_body(s,bead):_bc_standard_body(s,bead,support),inner=_bc_standard_inside(s),
         np=bottle_thread_profile(p,P),
-        rad=_bc_d(s,"thread_taper_radius"),
+        rad=_bc_d(s,"lead_in_radius"),
         nends=pco1810?[0,0]:_bc_end_angles(e,t,[rad,rad]),
         ngap=S-_bc_max(p,1)-L*nends[0]/360,
         cp=_bc_standard_cap_profile(s,p),cr=t+.10,ct=cr+_bc_min(cp,0),capR=3,
@@ -3205,12 +3362,12 @@ function _bc_pet_specs(s) =
             ["inside_profile",_bc_reverse(_bc_from_top([for(i=[0:len(inner)-2])inner[i]],H))],
             ["support_profile",_bc_from_top(support,H)],
             ["tamper",[for(v=bead) [v.x,H-v.y]]],["vents",_bc_d(s,"vents")],["vent_width",_bc_d(s,"vent_width")]],
-            pco1810 ? [["lead_in",[-PI*(2*e)*90/360,-PI*(2*e)*30/360]],
-                        ["thread_top_trim",1.7]] : [["thread_taper_radius",rad]]),
+            pco1810 ? [["lead_in1",-PI*(2*e)*30/360],["lead_in2",-PI*(2*e)*90/360],
+                        ["thread_top_trim",1.7]] : [["lead_in_radius",rad]]),
         cap=[["thread_od",2*cr],["thread_depth",cr-ct],
             ["profile",bottle_thread_profile(cp,P,internal=true)],
             ["pitch",P],["starts",starts],["turns",ca/360],["thread_phase",0],
-            ["thread_top_gap",cg],["thread_taper_radius",capR],["height",ch],["clearance",0]])
+            ["thread_top_gap",cg],["lead_in_radius",capR],["height",ch],["clearance",0]])
     assert(ngap>=0 && cg>=0 && ca>30,"\nThreading geometry does not fit the available neck/cap height.")
     [["neck",neck],["cap",cap]];
 
@@ -3279,15 +3436,38 @@ function _bc_sp_selector(t) =
     [_bc_number(parts[0]),series,hasform?_bc_lower(last):"l"];
 function _bc_sp_entry(diam,type) =
     let(table=struct_val(_sp_specs,type))
-    assert(is_def(table),"\nUnknown SP series. Use 400, 410, or 415.")
+    assert(is_def(table),"\nUnknown SP series. Use 400, 410, 415, 425, or 444.")
     let(e=struct_val(table,diam))
     assert(is_def(e),str("\nUnknown nominal diameter. Supported sizes for ","SP ",type,": ",struct_keys(table))) e;
 function _bc_sp_style(style) =
     assert(is_string(style) && in_list(_bc_lower(style),["l","m"]),"\nstyle must be L or M.")
     _bc_lower(style)=="l"?"L":"M";
-function _bc_sp_width(tpi,style) =
+function _bc_sp_width(tpi,style,type=undef) =
+    type==425 ? (style=="M"?.051:.045)*INCH :
+    type==444 ? (tpi==4?.125:tpi==5?.120:.094)*INCH :
     style=="M" && tpi==12 ? 1.3 : struct_val(_sp_thread_width,tpi);
-function _bc_sp_depth(tpi,style) = tpi==12 ? .75 : _bc_sp_width(tpi,style)/2;
+function _bc_sp_depth(tpi,style,type=undef) =
+    type==425?.030*INCH:type==444?_bc_sp_width(tpi,style,type)/2:
+    tpi==12?.75:_bc_sp_width(tpi,style)/2;
+function _bc_sp_cutter_radius(diam,type) = (diam<=24?.375:.500)*INCH/2;
+function _bc_sp_profile(tpi,a,S,style,type,flip=false) =
+    !in_list(type,[425,444]) ? _sp_thread_profile(tpi,a,S,style,flip) :
+    assert(type!=444 || style=="L", "\nSP-444 supports only the L thread form.")
+    let(P=INCH/tpi,b=_bc_sp_depth(tpi,style,type),
+        // SP-425 L has one rounded nose, not SP-415's two-corner flat crown.
+        p=type==425 && style=="L" ?
+            let(q=_bc_standard_thread(b,30,30,.015*INCH,.015*INCH,tip_radius=.005*INCH))
+            [for(v=q) [v.y,v.x-b]] :
+          type==425 ?
+            let(c=.016*INCH,x0=-c,x1=0,
+                q=[[x0-b*tan(10)-2,-b],[x0-b*tan(10),-b],[x0,0],[x1,0],
+                   [x1+b,-b],[x1+b+2,-b]])
+            _bc_round_path(q,[0,.010*INCH,.010*INCH,.008*INCH,.020*INCH,0],true) :
+            let(c=a-2*b*tan(30))
+            _bc_round_path([[-P/2,-b],[-a/2,-b],[-c/2,0],[c/2,0],[a/2,-b],[P/2,-b]],
+                          [0,.020*INCH,.020*INCH,.020*INCH,.020*INCH,0],true),
+        q=flip?reverse(xflip(p)):p,top=max([for(v=q) v.x]))
+    [for(v=q) [v.x-top-S,v.y]/P];
 function _bc_sp12_section(style) =
     let(L=style=="L",b=.75,c=L?.28:.41,
         x0=L?-c/2:-c,x1=L?c/2:0,
@@ -3308,15 +3488,15 @@ function _bc_sp_specs(t) =
 function _bc_sp_neck_data(diam,type,style="L",bead=false,id=undef) =
     let(e=_bc_sp_entry(diam,type),form=_bc_sp_style(style),
         T=e[0],I=default(id,e[1]),H=e[2],S=e[3],P=INCH/e[4],
-        a=_bc_sp_width(e[4],form),depth=_bc_sp_depth(e[4],form),
+        a=_bc_sp_width(e[4],form,type),depth=_bc_sp_depth(e[4],form,type),
         A=struct_val(_sp_twist,type),
-        raw=_sp_thread_profile(e[4],a,S,form),
-        br=type==400 ? (T/2-depth)+depth*1.25 : diam<=15?(T-.15)/2:(T-.05)/2,
-        W=type==400 ? a*1.5 : e[6],
+        raw=_bc_sp_profile(e[4],a,S,form,type),
+        br=in_list(type,[400,425,444]) ? (T/2-depth)+depth*1.25 : diam<=15?(T-.15)/2:(T-.05)/2,
+        W=in_list(type,[400,425,444]) ? a*1.5 : e[6],
         curve=arc(16,points=[[T/2-depth,-W/2],[br,0],[T/2-depth,W/2]]),
         isect=[for(seg=pair(curve)) let(p=line_intersection([[T/2,0],[T/2,1]],seg,LINE,SEGMENT)) if(is_def(p))p.y],
-        extra=type==400 && bead ? W/2+max(isect) : 0,
-        center=type==400?-max(isect):H-e[5]-W/2,
+        extra=in_list(type,[400,425,444]) && bead ? W/2+max(isect) : 0,
+        center=in_list(type,[400,425,444])?-max(isect):H-e[5]-W/2,
         r=T/2-depth, ring=[for(p=curve) [p.x,p.y+center]],
         // Use the same separate ring for named necks and the compatibility
         // wrapper. It may extend below the nominal body or have an overhang.
@@ -3326,16 +3506,16 @@ function _bc_sp_neck_data(diam,type,style="L",bead=false,id=undef) =
               ["support",bead],["support_profile",ring],
               ["pitch",P],["starts",1],["turns",A/360],["profile",raw],
               ["thread_reference_d",T-.01],
-              ["thread_helix_offset",0],["lead_in",2*a],["thread_phase",0],
+              ["thread_helix_offset",0],["lead_in_radius",_bc_sp_cutter_radius(diam,type)],["thread_phase",0],
               ["tamper",false],["vents",false]])
     assert(is_bool(bead),"\nbead must be boolean.")
     assert(I>0 && I<2*r,"\nThe inside diameter must leave positive neck wall thickness.")
     [spec,bead?2*br:T,H+extra];
 function _bc_sp_cap_spec(diam,type,style="L",top_adj=0,bot_adj=0) =
     let(e=_bc_sp_entry(diam,type),form=_bc_sp_style(style),
-        T=e[0],H=e[2]-.5,S=e[3],P=INCH/e[4],a=_bc_sp_width(e[4],form),depth=_bc_sp_depth(e[4],form),
+        T=e[0],H=e[2]-.5,S=e[3],P=INCH/e[4],a=_bc_sp_width(e[4],form,type),depth=_bc_sp_depth(e[4],form,type),
         A=struct_val(_sp_twist,type),
-        original=_sp_thread_profile(e[4],a,S+.75*a-top_adj,form,flip=true),
+        original=_bc_sp_profile(e[4],a,S+.75*a-top_adj,form,type,flip=true),
         bounds=pointlist_bounds(original),
         inward=fwd(-bounds[0].y,yflip(original)),
         raw=_bc_reverse([for(p=inward)[-p.x,p.y]]))
@@ -3346,12 +3526,12 @@ function _bc_sp_cap_spec(diam,type,style="L",top_adj=0,bot_adj=0) =
      ["thread_reference_d",T],["thread_helix_offset",0],["thread_phase",-A],
      // Put the nominal rounded root on the cavity wall. Backing is added only
      // after sweeping the nominal profile, so it cannot move the taper pivot.
-     ["lead_in",2*a]];
+     ["lead_in_radius",_bc_sp_cutter_radius(diam,type)]];
 module _bc_sp_neck_wrapper(diam,type,wall,id,style,bead,anchor,spin,orient) {
     assert(num_defined([wall,id])==1,"\nMust define exactly one of wall and id.");
     e=_bc_sp_entry(diam,type);
-    a=_bc_sp_width(e[4],_bc_sp_style(style));
-    inner=is_def(id)?id:e[0]-2*_bc_sp_depth(e[4],_bc_sp_style(style))-2*wall;
+    a=_bc_sp_width(e[4],_bc_sp_style(style),type);
+    inner=is_def(id)?id:e[0]-2*_bc_sp_depth(e[4],_bc_sp_style(style),type)-2*wall;
     data=_bc_sp_neck_data(diam,type,style,bead,inner);
     r=_bc_resolve_neck([],data[0]);
     attachable(default(anchor,BOTTOM),default(spin,0),default(orient,UP),d=data[1],l=data[2]) {
@@ -3370,127 +3550,7 @@ module _bc_thread_trim(r) {
             cube([2*_bc_get(r,"_extent_d"),2*_bc_get(r,"_extent_d"),_bc_get(r,"_height")-trim+1]);
     }
 }
-// Bounds on the nominal radius of the backed root. At a sweep vertex the
-// faceted reference cylinder can lose reference*(1-c) of radius, and a mesh
-// edge can lose another factor c. The body's minimum outer radius is outer*c.
-// These bounds do not assume the thread and body facets have the same phase.
-function _bc_lead_backing_bounds(inner,outer,reference,n,margin) =
-    let(c=cos(180/n)) [(inner+margin)/c+reference*(1-c),outer*c-margin];
-function _bc_lead_backing_target(root,bounds,preferred,internal) =
-    internal?max(root+preferred,bounds[0]):min(root-preferred,bounds[1]);
-
-// The original imported cap sweep follows the cavity polygon exactly when
-// both its root and reference are on the cavity and the phases coincide.
-// A small buried strip is then sufficient without a chordal allowance.
-function _bc_raw_cap_aligned(r,n) =
-    let(phase=_bc_get(r,"thread_phase")+(_bc_get(r,"left_handed")?-1:1)*360*_bc_get(r,"turns"),
-        root=_bc_get(r,"_thread_root_d")/2,reference=_bc_get(r,"_thread_d")/2)
-    is_def(_bc_get(r,"thread_reference_d")) &&
-    abs(root-_bc_get(r,"_thread_wall_inner"))<1e-8 && abs(root-reference)<1e-8 &&
-    abs(phase*n/360-round(phase*n/360))<1e-8 && n%_bc_get(r,"starts")==0;
-
-// Keep the requested shared facet count if the buried backing fits. Increase
-// it only when necessary to leave material on both sides of the backed root.
-function _bc_lead_backing_plan(r) =
-    let(internal=_bc_get(r,"_kind")=="cap",root=_bc_get(r,"_thread_root_d")/2,
-        reference=_bc_get(r,"_thread_d")/2,
-        inner=_bc_get(r,"_thread_wall_inner"),outer=_bc_get(r,"_thread_wall_outer"),
-        available=min(outer-inner,internal?outer-root:root-inner))
-    assert(available>0, "\nThe thread root must leave room for backing within the wall.")
-    let(margin=min(.005,available/100),preferred=min(.1,available/4),
-        requested=quantup(segs(_bc_get(r,"_facets_d")/2),2))
-    internal && _bc_raw_cap_aligned(r,requested) ? [requested,min(.015,available/4)] :
-    let(bounds0=_bc_lead_backing_bounds(inner,outer,reference,requested,margin),
-        target0=_bc_lead_backing_target(root,bounds0,preferred,internal),
-        // A sufficient angular resolution: both chord losses are small
-        // compared with the available wall. Only used if requested is too low.
-        safe=max(.5,1-available/(8*max(outer,2*inner+reference))),
-        n=target0>=bounds0[0] && target0<=bounds0[1]?requested:
-            quantup(max(requested,ceil(180/acos(safe))),2),
-        bounds=_bc_lead_backing_bounds(inner,outer,reference,n,margin),
-        target=_bc_lead_backing_target(root,bounds,preferred,internal))
-    assert(target>=bounds[0] && target<=bounds[1], "\nCannot fit thread backing within the wall.")
-    [n,abs(target-root)];
-
-// If an imported external profile already lies inside the matching body
-// facets, no extra backing is needed. This retains the original SPI neck
-// sweep and its lead-in scaling at the ordinary aligned placement.
-function _bc_raw_neck_embedded(r,n) =
-    is_def(_bc_get(r,"thread_reference_d")) &&
-    _bc_get(r,"_thread_d")>=_bc_get(r,"root_d") &&
-    _bc_get(r,"_thread_wall_outer")>_bc_get(r,"root_d")/2+1e-7 &&
-    abs(_bc_get(r,"thread_phase")*n/360-round(_bc_get(r,"thread_phase")*n/360))<1e-8 &&
-    n%_bc_get(r,"starts")==0;
-
-// Extend a section behind its root without tilting the full-depth flanks.
-function _bc_root_overlap(profile,overlap,internal=false) =
-    let(root=internal?_bc_max(profile,1)+overlap:_bc_min(profile,1)-overlap)
-    overlap==0 ? profile : concat([[profile[0].x,root]],profile,[[profile[len(profile)-1].x,root]]);
-
-module _bc_thread_solid(r,internal=false) {
-    if(is_def(_bc_get(r,"thread_taper_radius"))) _bc_rounded_thread(r,internal);
-    else {
-        leads=_bc_pair(_bc_get(r,"lead_in"));
-        raw=is_def(_bc_get(r,"thread_reference_d"));
-        back=internal && raw;
-        P=_bc_get(r,"_thread_profile");
-        pitch=_bc_get(r,"pitch");
-        d=_bc_get(r,"_thread_d");
-        plan=_bc_lead_backing_plan(r);
-        overlap=!internal && _bc_raw_neck_embedded(r,plan[0])?0:plan[1];
-        // Imported internal profiles retain their taper pivot by adding the
-        // backing after the sweep. Other profiles use the buried root strip
-        // in the section itself, avoiding coincident root surfaces at unions.
-        shifted=!internal && !raw;
-        path=back?_bc_reverse([for(p=P)[-p.x,p.y]]):
-            [for(p=_bc_root_overlap(P,overlap/pitch,internal)) p+[0,shifted?overlap/pitch:0]];
-        phase=_bc_get(r,"thread_phase")+(back?(_bc_get(r,"left_handed")?-1:1)*360*_bc_get(r,"turns"):0);
-        h=pitch*_bc_get(r,"starts")*_bc_get(r,"turns");
-        // Lengths are measured on the nominal reference, not the buried one.
-        angles=360*leads/(PI*d);
-        up(_bc_get(r,"_thread_z")) zrot(phase) xrot(back?180:0)
-            if(back) down(h/2) zrot_copies(n=_bc_get(r,"starts"))
-                vnf_polyhedron(_bc_backed_cap_helix_vnf(r,path,leads,overlap),convexity=ceil(2*(_bc_get(r,"turns")+1)));
-            else thread_helix(d=shifted?d-2*overlap:d,pitch=pitch,profile=path,
-                turns=_bc_get(r,"turns"),starts=_bc_get(r,"starts"),left_handed=_bc_get(r,"left_handed"),
-                lead_in1=shifted?undef:leads[internal?0:1],lead_in2=shifted?undef:leads[internal?1:0],
-                lead_in_ang1=shifted?angles[internal?0:1]:undef,lead_in_ang2=shifted?angles[internal?1:0]:undef,
-                internal=internal,anchor=internal?BOTTOM:TOP);
-    }
-}
-
-// Sweep the nominal imported internal profile first. Extend only the swept root surface
-// afterward: neither full-depth curves nor lead-in scaling depends on backing.
-// The radius test follows spiral_sweep's faceted reference cylinder; no assumption
-// is made about its vertex order or its cap/side triangulation.
-function _bc_cap_root_backing(vnf,radius,root,overlap) =
-    overlap==0 ? vnf :
-    let(v=vnf[0],f=vnf[1],n=segs(radius),step=360/n,
-        isroot=[for(p=v) let(a=atan2(p.y,p.x),
-            rr=radius*cos(step/2)/cos(posmod(a,step)-step/2)+root)
-            abs(norm([p.x,p.y])-rr)<1e-8],
-        outer_index=[for(i=0,j=len(v);i<len(v);j=j+(isroot[i]?1:0),i=i+1)
-            isroot[i]?j:-1],
-        rootface=[for(face=f) len([for(i=face) if(!isroot[i]) 1])==0],
-        vertices=concat(v,[for(i=[0:len(v)-1]) if(isroot[i])
-            let(p=v[i],rr=norm([p.x,p.y]))
-            [p.x*(1+overlap/rr),p.y*(1+overlap/rr),p.z]]),
-        faces=concat(
-            [for(k=[0:len(f)-1]) rootface[k]?[for(i=f[k])outer_index[i]]:f[k]],
-            [for(k=[0:len(f)-1]) if(!rootface[k])
-                for(j=[0:len(f[k])-1]) let(a=f[k][j],b=f[k][(j+1)%len(f[k])])
-                if(isroot[a] && isroot[b]) each
-                    [[b,a,outer_index[a]],[b,outer_index[a],outer_index[b]]]]))
-    [vertices,faces];
-
-function _bc_backed_cap_helix_vnf(r,path,leads,overlap) =
-    let(pitch=_bc_get(r,"pitch"),turns=_bc_get(r,"turns"),
-        h=pitch*_bc_get(r,"starts")*turns,radius=_bc_get(r,"_thread_d")/2,
-        pline=mirror([-1,1],p=path*pitch),
-        nominal=spiral_sweep(pline,h=h,r=radius,
-            turns=turns*(_bc_get(r,"left_handed")?-1:1),internal=true,
-            lead_in1=leads[1],lead_in2=leads[0],anchor=CENTER))
-    _bc_cap_root_backing(nominal,radius,_bc_max(path,1)*pitch,overlap);
+module _bc_thread_solid(r,internal=false) { _bc_taper_thread(r,internal); }
 
 // Resolve a shared facet count and buried root backing together. The entire
 // full-depth run can then use the body grid, even with a thin cap wall.
@@ -3508,8 +3568,7 @@ function _bc_round_plan(r) =
     assert(wall>0 && eps>=needed-1e-9,"\nCannot fit circular thread backing within the wall.")
     [n,eps];
 
-function _bc_thread_fn(r) = is_def(_bc_get(r,"thread_taper_radius")) ?
-    _bc_round_plan(r)[0] : _bc_lead_backing_plan(r)[0];
+function _bc_thread_fn(r) = _bc_round_plan(r)[0];
 
 // ISBT PCO nominal mating geometry. Local mould split, vent fillets and the
 // PCO1810 initial 165-degree blend remain simplified (see identification notes).
@@ -3518,7 +3577,7 @@ function _bc_pco_dimensions(type) =
     [["pco",old?1810:1881],["base_h",5],
      ["inside_draft",old?0:atan(.0025)],["parting_height",1],
      ["lip_r",.58],["inner_lip_r",.30],
-     ["starts",1],["full_angle",old?720:650],["thread_taper_radius",5],
+     ["starts",1],["full_angle",old?720:650],["lead_in_radius",5],
      ["upper_flank",20],["lower_flank",old?20:10],
      ["root_radius_upper",old?.64:.50],["root_radius_lower",old?.64:.50],
      ["tip_radius",undef],["tip_width",old?1.04:.80],
@@ -3602,7 +3661,7 @@ function _bc_pcf_dimensions(type) =
         crestwidth=rootwidth-depth*(tan(upper)+tan(lower)))
     [["pcf",true],["pcf_type",type],["base_h",3.8],
      ["inside_draft",0],["parting_height",1.0],["lip_r",lip],["inner_lip_r",lip],
-     ["starts",count],["full_angle",single?360:wide?144:180],["thread_taper_radius",9.53],
+     ["starts",count],["full_angle",single?360:wide?144:180],["lead_in_radius",9.53],
      ["upper_flank",upper],["lower_flank",lower],
      ["root_radius_upper",buttress?.75:.64],["root_radius_lower",.25],
      ["tip_width",crestwidth],["tip_upper",buttress?.75:.64],["tip_lower",.25],
@@ -3683,7 +3742,7 @@ function _bc_gp_dimensions(size,series,form) =
      ["source",series==460?"GPI 4614, 2001-06-21":"GPI 4536, 2001-06-21"],
      ["thread_od",T],["root_d",E],["upper_ring_d",E],["lower_ring_d",E],
      ["id",E-4],["pitch",INCH/4],["starts",1],["full_angle",360],
-     ["thread_start",.098*INCH],["thread_taper_radius",.750*INCH],
+     ["thread_start",.098*INCH],["lead_in_radius",.750*INCH],
      ["shape",circle?"circle":modified?"flat":"nose"],
      ["upper_flank",angle],["lower_flank",angle],["tip_radius",R],
      ["root_radius_upper",root],["root_radius_lower",root],
@@ -3719,7 +3778,7 @@ function _bc_gme21_dimensions(size) =
      ["E_min",_bc_get(row,"E_min")],["E_max",_bc_get(row,"E_max")],
      ["thread_od",T],["root_d",E],["upper_ring_d",E],["lower_ring_d",E],
      ["id",E-5.6],["pitch",large?5.10:4.25],["starts",1],["full_angle",360],
-     ["thread_start",S],["thread_taper_radius",6.35],["shape","flat"],
+     ["thread_start",S],["lead_in_radius",6.35],["shape","flat"],
      ["upper_flank",30],["lower_flank",30],["tip_radius",R],
      ["root_radius_upper",root],["root_radius_lower",root],["crest_flat",flat],
      ["H",H],["F",F],["N",_bc_get(row,"N")],["base_h",3],["total_h",F+3],
@@ -3765,7 +3824,7 @@ function _bc_glass_specs(type) =
     let(q=_bc_glass_selector(type),s=_bc_glass_dimensions(q),P=_bc_d(s,"pitch"),
         e=_bc_d(s,"root_d")/2,t=_bc_d(s,"thread_od")/2,H=_bc_d(s,"total_h"),
         p=_bc_glass_profile(s),S=_bc_d(s,"thread_start"),A=360,
-        R=_bc_d(s,"thread_taper_radius"),end=_bc_end_angles(e,t,[R,R]),
+        R=_bc_d(s,"lead_in_radius"),end=_bc_end_angles(e,t,[R,R]),
         ngap=S-_bc_max(p,1)-P*end[0]/360,
         body=_bc_glass_body(s),inside=_bc_glass_inside(s),bead=_bc_glass_bead(s),
         cp=_bc_standard_cap_profile(s,p),cr=t+.10,ct=cr+_bc_min(cp,0),capR=3,
@@ -3779,11 +3838,11 @@ function _bc_glass_specs(type) =
             ["support_profile",_bc_from_top(bead,H)],
             ["tamper",false],["vents",false],
             ["profile",bottle_thread_profile(p,P)],["pitch",P],["starts",1],["turns",1],
-            ["thread_phase",-A],["thread_top_gap",ngap],["thread_taper_radius",R]],
+            ["thread_phase",-A],["thread_top_gap",ngap],["lead_in_radius",R]],
         cap=[["thread_od",2*cr],["thread_depth",cr-ct],["height",ch],
             ["profile",bottle_thread_profile(cp,P,internal=true)],
             ["pitch",P],["starts",1],["turns",ca/360],["thread_phase",0],
-            ["thread_top_gap",cg],["thread_taper_radius",capR],["clearance",0]])
+            ["thread_top_gap",cg],["lead_in_radius",capR],["clearance",0]])
     assert(ngap>=0 && cg>=0 && ca>30,"\nGlass threading does not fit the selected neck/cap envelope.")
     assert(_bc_d(s,"family")!="gme21" || S-_bc_min(p,1)+P+P*end[1]/360<=_bc_d(s,"H")+1e-7,
            "\nGF316 thread extends below its H reference.")
@@ -3811,7 +3870,8 @@ function _bc_spec_definition(kind,s) =
         a=_bc_require(s,["pitch"],"pitch is required."),
         b=_bc_require(a,["turns","turn_angle"],"turns or turn_angle is required."),
         c=_bc_require(b,["thread_top_gap","thread_helix_offset"],"thread_top_gap or thread_helix_offset is required."),
-        d=_bc_require(c,["lead_in","thread_taper_radius"],"lead_in or thread_taper_radius is required."),
+        d=_bc_require(_bc_require(c,["lead_in1","lead_in_radius1"],"A lower lead_in or lead_in_radius is required."),
+            ["lead_in2","lead_in_radius2"],"An upper lead_in or lead_in_radius is required."),
         e=_bc_require(d,["profile","flank_angle"],"profile or flank_angle is required."),
         f=neck ? _bc_require(e,["height","body_profile"],"height or body_profile is required.") :
                  _bc_require(e,["height"],"height is required."),
@@ -3827,7 +3887,7 @@ function _bc_spec_definition(kind,s) =
         vents=_bc_get(k,"vents",false),
         q=neck && is_list(vents) && len(vents)>0 ?
             _bc_require(k,["vent_width"],"vent_width is required when vents are requested.") : k,
-        neutral=concat([["starts",1],["left_handed",false],["thread_phase",0]],
+        neutral=concat([["starts",1],["left_handed",false],["thread_phase",0],["lead_in_shape","recession"]],
             neck ? concat(_bc_has(q,"body_profile")?[]:
                         [["support_d",0],["support_r",0],["support_chamfer",0],["lip_r",0],["lip_chamfer",0]],
                         [["base",0],["tamper",false],["vents",false]]) :
@@ -3844,7 +3904,7 @@ function _bc_build_spec(kind,type,args,spec) =
         // to redefine its threads. A customized threading retains generic validation.
         fixed_thread=kind=="cap" && is_def(type) &&
             len([for(k=["pitch","starts","turns","turn_angle","thread_od","neck_od","thread_depth",
-                        "profile","flank_angle","lead_in","thread_taper_radius","thread_top_gap",
+                        "profile","flank_angle","lead_in","lead_in_radius","thread_top_gap",
                         "thread_helix_offset","thread_reference_d"])
                 if(_bc_get(result,k)!=_bc_get(base,k)) 1])==0,
         named_height=fixed_thread?_bc_get(base,"height"):undef,
