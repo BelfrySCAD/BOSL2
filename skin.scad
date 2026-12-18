@@ -1524,10 +1524,17 @@ module rotate_sweep(
 //   If you give a positive value, the extrusion is lengthenend by the specified distance or angle; if you give a negative
 //   value then the scaled end is included in the extrusion length specified by `turns`.  If the value is zero then no scaled ends
 //   are produced.  The shape of the scaled ends can be controlled with the lead_in_shape parameter.  Supported options are "sqrt", "linear"
-//   "smooth" and "cut".  
+//   "smooth" and "cut". The extended "scaling" and "recession" methods use a circular radial descent.
+//   The former scales about the crown center, with axial scale `0.25+0.75*sqrt(radial_scale)`;
+//   the latter translates the profile radially without changing its shape.
+//   Both require a cylindrical sweep and accept either length, angle, or `lead_in_radius`.
+//   The general sweep retains 5% radial height at the terminal section; it does not know a supporting wall.
+//   Recession can carry the root below its original level. The caller must provide suitable supporting material.
+//   Bottle constructors separately bound hidden material and close their ends inside the wall.
+//   A specific end dimension replaces the common dimension, including its dimension type.
 //   .
 //   The inside argument changes how the extrusion lead-in sections are formed.  If it is true then they scale
-//   toward the outside, like would be needed for internal threading.  If internal is fale then the lead-in sections scale
+//   toward the outside, like would be needed for internal threading.  If internal is false then the lead-in sections scale
 //   toward the inside, like would be appropriate for external threads.  
 //   .
 //   A `profile_map` function changes the cross section at each sample. It receives the original profile
@@ -1541,7 +1548,7 @@ module rotate_sweep(
 //   .
 //   Remapping replaces lead-in scaling. The lead-in lengths or angles still specify extensions and
 //   the regions refined by `lead_in_sample`. Do not combine a remapper with any `lead_in_shape` option.
-//   The `internal` switch does not change the remapper. Increase angular resolution for rapidly changing
+//   Do not supply radius controls with an explicit remapper. The `internal` switch does not change the remapper. Increase angular resolution for rapidly changing
 //   profiles elsewhere along the sweep. The attachment envelope is not recalculated from mapped sections.
 //   .
 //   Unlike `spin`, `phase` changes the starting angle while preserving alignment with the unrotated
@@ -1561,6 +1568,9 @@ module rotate_sweep(
 //   lead_in_ang = Specify angular  length of the lead-in scaled section of the spiral
 //   lead_in_ang1 = Specify angular length of the lead-in scaled section of the spiral at the bottom
 //   lead_in_ang2 = Specify angular length of the lead-in scaled section of the spiral at the top
+//   lead_in_radius = Circular radius for the extended scaling/recession methods; alternative to length or angle.
+//   lead_in_radius1 = Lower-end circular radius override.
+//   lead_in_radius2 = Upper-end circular radius override.
 //   lead_in_shape = Specify the shape of the thread lead in by giving a text string or function.  Default: "sqrt"
 //   lead_in_shape1 = Specify the shape of the thread lead-in at the bottom by giving a text string or function.  
 //   lead_in_shape2 = Specify the shape of the thread lead-in at the top by giving a text string or function.
@@ -1579,6 +1589,12 @@ module rotate_sweep(
 //   spiral_sweep(p, h=20, r=12, turns=1.2, phase=17,
 //       profile_map=function(profile,z,ref_r)
 //           [for(q=profile) [q.x, q.y*(1+.3*sin(18*z))]], $fn=72);
+// Example(3D,NoAxes,NoScales): Crown-centered circular scaling.
+//   p=[[0,-1],[1,-.3],[1,.3],[0,1]];
+//   spiral_sweep(p,h=10,r=12,turns=2,lead_in_radius=4,lead_in_shape="scaling",$fn=72);
+// Example(3D,NoAxes,NoScales): Recession with a specified circumferential length.
+//   p=[[0,-1],[1,-.3],[1,.3],[0,1]];
+//   spiral_sweep(p,h=10,r=12,turns=2,lead_in=4,lead_in_shape="recession",$fn=72);
 _leadin_ogive=function (x,L) 
      let( minscale = .05,
           r=(L^2+(1-minscale^2))/2/(1-minscale),
@@ -1606,15 +1622,94 @@ _leadin_linear = function(x,L)
    : let(scale = lerp(minscale,1,x))
      [lerp(scale,1,.25),scale];
 
+_leadin_scaling = function(back,tip,center,limit)
+    let(s=max(0,min(1,(limit-back)/(tip-back))),w=.25+.75*sqrt(s))
+    [s,w,(1-s)*back,(1-w)*center];
+_leadin_recession = function(back,tip,center,limit) [1,1,limit-tip,0];
+
 _lead_in_table = [
      ["default", _leadin_sqrt],
      ["sqrt", _leadin_sqrt],
      ["cut", _leadin_cut],
      ["smooth", _leadin_ogive],
-     ["linear", _leadin_linear]
+     ["linear", _leadin_linear],
+     ["scaling", _leadin_scaling, "extended"],
+     ["recession", _leadin_recession, "extended"]
 ];
 
       
+
+// Extended entries are prepared once per end. Existing callbacks keep f(u,L).
+function _ss_leadin_entry(shape) =
+    is_func(shape) ? ["custom",shape] :
+    assert(is_string(shape), "\nlead_in_shape must be a function or string.")
+    let(i=search([shape],_lead_in_table,0)[0])
+    assert(i!=[],str("\nUnknown lead_in_shape, \"",shape,"\"."))
+    _lead_in_table[i[0]];
+function _ss_extended(entry) = len(entry)>2 && entry[2]=="extended";
+
+// A specific end replaces the common dimension even when its dimension type differs.
+function _ss_end_dimension(L,A,R,Lend,Aend,Rend) =
+    assert(num_defined([L,A,R])<=1, "\nGive only one common lead-in length, angle, or radius.")
+    assert(num_defined([Lend,Aend,Rend])<=1, "\nGive only one lead-in length, angle, or radius for each end.")
+    let(v=any_defined([Lend,Aend,Rend])?[Lend,Aend,Rend]:[L,A,R])
+    assert(all([for(x=v) is_undef(x) || is_finite(x)]), "\nLead-in dimensions must be finite scalars.")
+    assert(is_undef(v[2]) || v[2]>0, "\nlead_in_radius must be positive.") v;
+
+// Circle tangent to a cylindrical crest, evaluated on the branch adjacent to the crest.
+function _ss_circle_limit(tip,R,angle,internal=false) =
+    let(c=internal?tip+R:tip-R,disc=R*R-c*c*sin(angle)*sin(angle))
+    c*cos(angle)+(internal?-1:1)*sqrt(max(0,disc));
+function _ss_circle_angle(tip,target,R,internal=false) =
+    assert(is_finite(R) && R>0 && tip>0 && target>0,
+           "\nCircular lead-ins require positive finite radii.")
+    let(c=internal?tip+R:tip-R,co=(target*target+c*c-R*R)/(2*target*c))
+    assert(c>0 && (internal?target>tip:target<tip) && co>=-1-1e-9 && co<=1+1e-9,
+           "\nThe lead-in circle cannot connect the crest to the terminal radius.")
+    let(a=acos(min(1,max(-1,co))))
+    assert(abs(_ss_circle_limit(tip,R,a,internal)-target)<1e-7*max(1,tip,target),
+           "\nThe lead-in circle reaches the terminal radius on the wrong branch.") a;
+function _ss_circle_radius(tip,target,angle,internal=false) =
+    assert(is_finite(angle) && angle>0 && angle<180,
+           "\nA circular lead-in must span more than zero and less than 180 degrees.")
+    let(d=2*(internal?-1:1)*(tip-target*cos(angle)))
+    assert(d>0, "\nThis lead-in extent cannot define a tangent circle for the radial geometry.")
+    let(R=((tip-target)*(tip-target)+2*tip*target*(1-cos(angle)))/d,
+        actual=_ss_circle_angle(tip,target,R,internal))
+    assert(abs(actual-angle)<1e-6,
+           "\nThis lead-in is too short to reach the terminal radius on the tangent branch.") R;
+
+// [signed angular extent, radius]. Zero extent has no circle or taper.
+function _ss_circle_end(dim,reference,tip,target,internal=false) =
+    let(a=is_def(dim[2])?undef:is_def(dim[1])?dim[1]:default(dim[0],0)*180/(PI*reference))
+    is_def(a) && a==0 ? [0,undef] :
+    let(R=is_def(dim[2])?dim[2]:_ss_circle_radius(tip,target,abs(a),internal),
+        angle=_ss_circle_angle(tip,target,R,internal))
+    [is_def(a)?sign(a)*angle:angle,R];
+
+// Midpoint of the crest extent, independent of the density of its vertices.
+function _ss_crest_center(poly,internal=false) =
+    let(tip=internal?min([for(p=poly)p.x]):max([for(p=poly)p.x]),
+        ys=[for(p=poly) if(abs(p.x-tip)<1e-9*max(1,abs(tip))) p.y])
+    (min(ys)+max(ys))/2;
+
+// Compact affine coefficients: radial scale, axial scale, radial/axial offsets.
+function _ss_taper_coeff(shape,back,tip,center,limit) =
+    shape=="scaling"?_leadin_scaling(back,tip,center,limit):
+    assert(shape=="recession", "\nUnknown extended taper shape.")
+    _leadin_recession(back,tip,center,limit);
+function _ss_taper_matrix(coeff) =
+    [[coeff[0],0,0,coeff[2]],[0,coeff[1],0,coeff[3]],[0,0,1,0],[0,0,0,1]];
+function _ss_leadin_plan(entry,dim,reference,back,tip,internal=false) =
+    !_ss_extended(entry) ?
+        assert(is_undef(dim[2]),"\nlead_in_radius requires scaling or recession.")
+        [is_def(dim[1])?dim[1]:default(dim[0],0)*180/(PI*reference),undef] :
+    // A general sweep does not know its supporting wall. Keep a 5% terminal section.
+    _ss_circle_end(dim,reference,reference+tip,reference+back+.05*(tip-back),internal);
+function _ss_extended_matrix(entry,plan,angle,reference,back,tip,center,internal) =
+    let(limit=_ss_circle_limit(reference+tip,plan[1],angle,internal)-reference,
+        coeff=entry[1](back,tip,center,limit)) _ss_taper_matrix(coeff);
+
 function _ss_polygon_r(N,theta) =
         let( alpha = 360/N )
         cos(alpha/2)/(cos(posmod(theta,alpha)-alpha/2));
@@ -1622,6 +1717,7 @@ function spiral_sweep(poly, h, r, turns=1, _named, taper, r1, r2, d, d1, d2, int
                       lead_in_shape,lead_in_shape1, lead_in_shape2,
                       lead_in, lead_in1, lead_in2,
                       lead_in_ang, lead_in_ang1, lead_in_ang2,
+                      lead_in_radius, lead_in_radius1, lead_in_radius2,
                       height,l,length,
                       lead_in_sample = 10,
                       anchor=CENTER, spin=0, orient=UP, profile_map, phase) =
@@ -1631,6 +1727,8 @@ function spiral_sweep(poly, h, r, turns=1, _named, taper, r1, r2, d, d1, d2, int
     assert(is_undef(profile_map) || is_func(profile_map), "\nprofile_map must be a function.")
     assert(is_undef(profile_map) || num_defined([lead_in_shape,lead_in_shape1,lead_in_shape2])==0,
            "\nCannot combine profile_map with lead_in_shape, lead_in_shape1 or lead_in_shape2.")
+    assert(is_undef(profile_map) || !any_defined([lead_in_radius,lead_in_radius1,lead_in_radius2]),
+           "\nCannot combine profile_map with lead_in_radius controls.")
     assert(is_num(turns) && turns != 0, "\nturns must be a nonzero number.")
     assert(all_positive([h]), "\nSpiral height must be a positive number.")
     let(
@@ -1646,36 +1744,26 @@ function spiral_sweep(poly, h, r, turns=1, _named, taper, r1, r2, d, d1, d2, int
         sides = segs(max(r1,r2)),
         ang_step = 360/sides,
         turns = abs(turns),
-        lead_in1 = first_defined([lead_in1, lead_in]),
-        lead_in2 = first_defined([lead_in2, lead_in]),
-        lead_in_ang1 =
-                      let(
-                           user_ang = first_defined([lead_in_ang1,lead_in_ang])
-                      )
-                      assert(is_undef(user_ang) || is_undef(lead_in1), "\nCannot define lead_in/lead_in1 by both length and angle.")
-                      is_def(user_ang) ? user_ang : default(lead_in1,0)*360/(2*PI*r1),
-        lead_in_ang2 =
-                      let(
-                           user_ang = first_defined([lead_in_ang2,lead_in_ang])
-                      )
-                      assert(is_undef(user_ang) || is_undef(lead_in2), "\nCannot define lead_in/lead_in2 by both length and angle.")
-                      is_def(user_ang) ? user_ang : default(lead_in2,0)*360/(2*PI*r2),
+        lead_in_shape1 = first_defined([lead_in_shape1,lead_in_shape,"default"]),
+        lead_in_shape2 = first_defined([lead_in_shape2,lead_in_shape,"default"]),
+        entry1 = _ss_leadin_entry(lead_in_shape1),
+        entry2 = _ss_leadin_entry(lead_in_shape2),
+        extended1 = _ss_extended(entry1), extended2 = _ss_extended(entry2),
+        cylindrical = assert(!(extended1 || extended2) || r1==r2,
+            "\nExtended lead-in shapes currently require a cylindrical sweep.") true,
+        back = internal?xmax:xmin, tip=internal?xmin:xmax,
+        crown = extended1 || extended2 ? _ss_crest_center(profile,internal) : yctr,
+        dim1 = _ss_end_dimension(lead_in,lead_in_ang,lead_in_radius,lead_in1,lead_in_ang1,lead_in_radius1),
+        dim2 = _ss_end_dimension(lead_in,lead_in_ang,lead_in_radius,lead_in2,lead_in_ang2,lead_in_radius2),
+        plan1 = _ss_leadin_plan(entry1,dim1,r1,back,tip,internal),
+        plan2 = _ss_leadin_plan(entry2,dim2,r2,back,tip,internal),
+        lead_in_ang1 = cylindrical ? plan1[0] : 0,
+        lead_in_ang2 = plan2[0],
         minang = -max(0,lead_in_ang1),
-        maxang = 360*turns + max(0,lead_in_ang2),
+        maxang = 360*turns+max(0,lead_in_ang2),
         cut_ang1 = minang+abs(lead_in_ang1),
-        cut_ang2 = maxang-abs(lead_in_ang2),        
-        lead_in_shape1 = first_defined([lead_in_shape1, lead_in_shape, "default"]),
-        lead_in_shape2 = first_defined([lead_in_shape2, lead_in_shape, "default"]),             
-        lead_in_func1 = is_func(lead_in_shape1) ? lead_in_shape1
-                      : assert(is_string(lead_in_shape1),"\nlead_in_shape/lead_in_shape1 must be a function or string.")
-                        let(ind = search([lead_in_shape1], _lead_in_table,0)[0])
-                        assert(ind!=[],str("\nUnknown lead_in_shape, \"",lead_in_shape1,"\"."))
-                        _lead_in_table[ind[0]][1],
-        lead_in_func2 = is_func(lead_in_shape2) ? lead_in_shape2
-                      : assert(is_string(lead_in_shape2),"\nlead_in_shape/lead_in_shape2 must be a function or string.")
-                        let(ind = search([lead_in_shape2], _lead_in_table,0)[0])
-                        assert(ind!=[],str("\nUnknown lead_in_shape, \"",lead_in_shape2,"\"."))
-                        _lead_in_table[ind[0]][1]
+        cut_ang2 = maxang-abs(lead_in_ang2),
+        lead_in_func1 = entry1[1], lead_in_func2=entry2[1]
     )
     assert( cut_ang1<cut_ang2, "\nTapers are too long to fit.")
     assert( all_positive([r1,r2]), "\nDiameter/radius must be positive.")
@@ -1716,7 +1804,8 @@ function spiral_sweep(poly, h, r, turns=1, _named, taper, r1, r2, d, d1, d2, int
         skewmat = affine3d_skew_xz(xa=atan2(r2-r1,h)),
         points = [
             for (a = interp_ang) let (
-                hsc = is_def(profile_map) ? [1,1]
+                extended = a<cut_ang1 ? extended1 : a>cut_ang2 ? extended2 : false,
+                hsc = is_def(profile_map) || extended ? [1,1]
                     : a<cut_ang1 ? lead_in_func1((a-minang)/abs(lead_in_ang1),abs(lead_in_ang1)*2*PI*r1/360)
                     : a>cut_ang2 ? lead_in_func2((maxang-a)/abs(lead_in_ang2),abs(lead_in_ang2)*2*PI*r2/360)
                     : [1,1],
@@ -1733,7 +1822,10 @@ function spiral_sweep(poly, h, r, turns=1, _named, taper, r1, r2, d, d1, d2, int
                     * affine3d_translate([ref_r, 0, h * (u-0.5)])
                     * affine3d_xrot(90)
                     * skewmat,
-                mat = is_def(profile_map) ? placement :
+                mat = is_def(profile_map) ? placement : extended ?
+                    placement * (a<cut_ang1 ?
+                        _ss_extended_matrix(entry1,plan1,cut_ang1-a,r1,back,tip,crown,internal) :
+                        _ss_extended_matrix(entry2,plan2,a-cut_ang2,r2,back,tip,crown,internal)) :
                     placement * scale([hsc.y,hsc.x,1], cp=[internal ? xmax : xmin, yctr, 0]),
                 pts = apply(mat, mapped)
             ) pts
@@ -1753,6 +1845,7 @@ module spiral_sweep(poly, h, r, turns=1, _named, taper, r1, r2, d, d1, d2, inter
                     lead_in_shape,lead_in_shape1, lead_in_shape2,
                     lead_in, lead_in1, lead_in2,
                     lead_in_ang, lead_in_ang1, lead_in_ang2,
+                      lead_in_radius, lead_in_radius1, lead_in_radius2,
                     height,l,length,
                     lead_in_sample=10,
                     anchor=CENTER, spin=0, orient=UP, profile_map, phase)
@@ -1762,6 +1855,7 @@ module spiral_sweep(poly, h, r, turns=1, _named, taper, r1, r2, d, d1, d2, inter
                        lead_in_shape=lead_in_shape,lead_in_shape1=lead_in_shape1, lead_in_shape2=lead_in_shape2,
                        lead_in=lead_in, lead_in1=lead_in1, lead_in2=lead_in2,
                        lead_in_ang=lead_in_ang, lead_in_ang1=lead_in_ang1, lead_in_ang2=lead_in_ang2,
+                       lead_in_radius=lead_in_radius,lead_in_radius1=lead_in_radius1,lead_in_radius2=lead_in_radius2,
                        height=height,l=l,length=length,
                        lead_in_sample=lead_in_sample, profile_map=profile_map, phase=phase);
     h = one_defined([h,height,length,l],"h,height,length,l");

@@ -2070,6 +2070,7 @@ function _thread_bevel_size(bevel, blunt, internal, depth, length, core_r) =
 // Usage:
 //   generic_threaded_rod(d, l|length, pitch, profile, [internal=], ...) [ATTACHMENTS];
 // Description:
+//   Extended lead-in methods "scaling" and "recession" are not supported here; use {{thread_helix()}} or {{spiral_sweep()}} for them.
 //   Constructs a generic threaded rod using an arbitrary thread profile that you supply.  The rod can be tapered
 //   (e.g. for pipe threads).  For specific thread types use other modules that supply the appropriate profile.
 //   .
@@ -2207,11 +2208,10 @@ module generic_threaded_rod(
     r2 = get_radius(d1=d2, d=d);
     lead_in1 = first_defined([lead_in1, lead_in]);
     lead_in2 = first_defined([lead_in2, lead_in]);
-    lead_in_func = is_func(lead_in_shape) ? lead_in_shape
-                 : assert(is_string(lead_in_shape),"\nlead_in_shape must be a function or string.")
-                   let(ind = search([lead_in_shape], _lead_in_table,0)[0])
-                   assert(ind!=[],str("\nUnknown lead_in_shape, \"",lead_in_shape,"\"."))
-                   _lead_in_table[ind[0]][1];
+    lead_entry = _ss_leadin_entry(lead_in_shape);
+    lead_in_func = assert(!_ss_extended(lead_entry),
+        str("\nExtended lead-in shape \"",lead_in_shape,"\" is not supported by generic_threaded_rod()."))
+        lead_entry[1];
     dummy0 = 
       assert(all_positive([pitch]),"\nThread pitch must be a positive value.")
       assert(all_positive([len]),"\nLength must be a postive value.")
@@ -2714,7 +2714,8 @@ module _nutshape(nutwidth, h, shape, bevel1, bevel2, bevang)
 //   If you give a positive value, the extrusion is lengthened by the specified distance or angle; if you give a negative
 //   value then the scaled end is included in the extrusion length specified by `turns`.  If the value is zero then no scaled ends
 //   are produced.  The shape of the scaled ends can be controlled with the lead_in_shape parameter.  Supported options are "sqrt", "linear"
-//   "smooth" and "cut".  Lead-in works on both internal and external threads.
+//   "smooth" and "cut", plus cylindrical "scaling" and "recession" as described in {{spiral_sweep()}}.
+//   Lead-in works on both internal and external threads. Recession may move the root into the supporting solid.
 // Figure(2D,Med,NoAxes):
 //   pa_delta = tan(15)/4;
 //      rr1 = -1/2;
@@ -2783,6 +2784,11 @@ module _nutshape(nutwidth, h, shape, bevel1, bevel2, bevang)
 //   lead_in_ang = Specify angular length in degrees of the lead in section of the threading with blunt start threads
 //   lead_in_ang1 = Specify angular length in degrees of the lead in section of the threading at the bottom with blunt start threads
 //   lead_in_ang2 = Specify angular length in degrees of the lead in section of the threading at the top with blunt start threads
+//   lead_in_radius = Circular radius for scaling/recession, alternative to length or angle. These methods require a cylindrical helix.
+//   lead_in_radius1 = Lower-end circular radius override.
+//   lead_in_radius2 = Upper-end circular radius override.
+//   lead_in_shape1 = Lower-end shape override.
+//   lead_in_shape2 = Upper-end shape override.
 //   lead_in_shape = Specify the shape of the thread lead in by giving a text string or function.  Default: "sqrt"
 //   lead_in_sample = Factor to increase sample rate in the lead-in section.  Default: 10
 //   anchor = Translate so anchor point is at origin (0,0,0).  See [anchor](attachments.scad#subsection-anchor).  Default: `CENTER`
@@ -2807,7 +2813,8 @@ function thread_helix(
     d, pitch, thread_depth, flank_angle, turns,
     profile, starts=1, left_handed=false, internal=false,
     d1, d2, thread_angle, 
-    lead_in_shape,
+    lead_in_shape,lead_in_shape1,lead_in_shape2,
+    lead_in_radius,lead_in_radius1,lead_in_radius2,
     lead_in, lead_in1, lead_in2,
     lead_in_ang, lead_in_ang1, lead_in_ang2,
     lead_in_sample=10,
@@ -2817,7 +2824,8 @@ module thread_helix(
     d, pitch, _named, thread_depth, flank_angle, turns,
     profile, starts=1, left_handed=false, internal=false,
     d1, d2, thread_angle, 
-    lead_in_shape,
+    lead_in_shape,lead_in_shape1,lead_in_shape2,
+    lead_in_radius,lead_in_radius1,lead_in_radius2,
     lead_in, lead_in1, lead_in2,
     lead_in_ang, lead_in_ang1, lead_in_ang2,
     lead_in_sample=10,
@@ -2865,7 +2873,8 @@ module thread_helix(
         union(){
         zrot_copies(n=starts)
             spiral_sweep(pline, h=h, r1=r1, r2=r2, turns=turns*dir, internal=internal,
-                         lead_in_shape=lead_in_shape,
+                         lead_in_shape=lead_in_shape,lead_in_shape1=lead_in_shape1,lead_in_shape2=lead_in_shape2,
+                         lead_in_radius=lead_in_radius,lead_in_radius1=lead_in_radius1,lead_in_radius2=lead_in_radius2,
                          lead_in=lead_in, lead_in1=lead_in1, lead_in2=lead_in2,
                          lead_in_ang=lead_in_ang, lead_in_ang1=lead_in_ang1, lead_in_ang2=lead_in_ang2,
                          lead_in_sample=lead_in_sample,anchor=CENTER);
