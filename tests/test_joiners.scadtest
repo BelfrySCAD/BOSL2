@@ -117,3 +117,15 @@ module test_rabbit_clip() {
 }
 test_rabbit_clip();
 '''
+
+[[test]]
+name = "test_dist2inner"
+script = '''
+include <../std.scad>
+include <../joiners.scad>
+
+module test_dist2inner_for_cylindrical_clamp() {
+    assert(_dist2inner_for_cylindrical_clamp(0,8,5)==3);
+}
+test_dist2inner_for_cylindrical_clamp();
+'''
