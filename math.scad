@@ -720,7 +720,7 @@ function constrain(v, minval, maxval) =
 //   x = The value to constrain.
 //   m = Modulo value.
 // Example:
-//   a = posmod(-700,360);  // Returns: 340
+//   a = posmod(-700,360);  // Returns: 20
 //   b = posmod(-270,360);  // Returns: 90
 //   c = posmod(-120,360);  // Returns: 240
 //   d = posmod(120,360);   // Returns: 120
