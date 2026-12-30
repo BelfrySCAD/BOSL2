@@ -2420,6 +2420,8 @@ module path_sweep(shape, path, method="incremental", _named, normal, closed, twi
                             symmetry=symmetry, last_normal=last_normal, tangent=tangent, uniform=uniform, relaxed=relaxed, caps=caps, style=style, transforms=true,_return_scales=true);
     transforms = trans_scale[0];
     scales = trans_scale[1];
+    bad_scales = [for(i=idx(scales)) if (!all_nonzero(scales[i])) i];
+    _scalecheck = assert(bad_scales==[], str("\nscale is zero or nearly zero at path index/indices ", bad_scales, ". path_sweep() cannot compute anchors for a collapsed shape. Use a small nonzero scale, such as 0.01, or use the function form of path_sweep()."));
     firstscale = is_num(scales[0]) ? 1/scales[0] : [1/scales[0].x, 1/scales[0].y];
     lastscale = is_num(last(scales)) ? 1/last(scales) : [1/last(scales).x, 1/last(scales).y];
     tex_normals = is_undef(texture) || relaxed ? undef
@@ -2566,6 +2568,7 @@ function path_sweep(shape, path, method="incremental", _named, normal, closed, t
                        tL = tangents[i%L] - 2*(v1*tangents[i%L])/c1 * v1,
                        v2 = tangents[(i+1)%L]-tL,
                        c2 = v2*v2,
+                       framecheck = assert(c2 >= EPSILON^2, str("\npath_sweep(): rotation minimizing frame is undefined between path points ", i%L+1, " and ", (i+1)%L+1, " because the tangent reverses direction. Check the path and tangents, or try uniform=false.")),
                        r = rL - (2/c2)*(v2*rL)*v2,
                        rotation = i<len(tangents)-1+(closed?1:0)? frame_map(y=r,z=tangents[(i+1)%L]) : undef,
                        i=i+1
