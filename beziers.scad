@@ -897,22 +897,55 @@ function bezpath_offset(offset, bezier, N=3) =
 
 
 // Section: Cubic Bezier Path Construction
+//   These functions build a cubic bezier path piece by piece.
+//   You specify a sequence of fixed points (the endpoints of each bezier curve) and
+//   provide parameters that describe the "handles" which define the control points,
+//   and you combine their results with `flatten()` to produce the final bezier path.
+//   Start the path with {{bez_begin()}}, end it with {{bez_end()}},
+//   and in between use {{bez_tang()}} for a smooth point, {{bez_joint()}} for a point
+//   that may be a corner, or {{bez_line()}} for straight segments.  A `bez_line()`
+//   at the start or end of a path replaces `bez_begin()` or `bez_end()`.
+//   .
+//   Each control point is located relative to its point on the path, using a
+//   direction `a` and a distance `r`:
+//   .
+//   You give              | Direction   | Distance
+//   --------------------- | ----------- | ----------------
+//   Angle `a` and `r`     | angle `a`   | `r`
+//   Vector `a` and `r`    | along `a`   | `r` (length of `a` is ignored)
+//   Vector `a`            | along `a`   | length of `a`
+//   `r` alone ({{bez_line()}} only)  | along the line | `r`
+//   Angle `a` alone       | error       | error
+//   .
+//   Directions point outward from the path point to the control point.  So for the
+//   control point arriving at a point, `a` points back toward where the path came from.
+//   Angles are measured in degrees in the XY plane from X+.  In 3D you can give
+//   `p`, the angle down from Z+, which defaults to 90.  It applies only
+//   when `a` is an angle, is ignored if `a` is a vector, and is not allowed in 2D.
+//   .
+//   For {{bez_joint()}} and {{bez_line()}}, the suffixes 1 and 2 on `a`, `r` and `p`
+//   refer to the arriving and departing control points respectively.  The exception
+//   is {{bez_tang()}}, which takes one `a` and `p`, giving the direction of travel,
+//   for both control points.  See its entry for how its `r1` and `r2` work.
+
 
 // Function: bez_begin()
-// Synopsis: Calculates starting bezier path control points.
+// Synopsis: Returns starting bezier path control points.
 // Topics: Bezier Paths
-// See Also: bez_tang(), bez_joint(), bez_end()
+// See Also: bez_tang(), bez_joint(), bez_line(), bez_end()
 // Usage:
 //   pts = bez_begin(pt, a, r, [p=]);
 //   pts = bez_begin(pt, VECTOR, [r], [p=]);
 // Description:
-//   This is used to create the first endpoint and control point of a cubic bezier path.
+//   Returns two points: the first point of a cubic bezier path and the control point leaving it.
+//   See [Cubic Bezier Path Construction](#section-cubic-bezier-path-construction)
+//   for details on the specification of control points. 
 // Arguments:
-//   pt = The starting endpoint for the bezier path.
-//   a = If given a scalar, specifies the theta (XY plane) angle in degrees from X+.  If given a vector, specifies the direction and possibly distance of the first control point.
-//   r = Specifies the distance of the control point from the endpoint `pt`.
+//   pt = The starting point of the path.
+//   a = Direction of the departing control point, as a vector or an angle.
+//   r = Distance of the control point from `pt`.
 //   ---
-//   p = If given, specifies the number of degrees away from the Z+ axis.
+//   p = Angle from Z+, when `a` is an angle.  Default: 90
 // Example(2D): 2D Bezier Path by Angle
 //   bezpath = flatten([
 //       bez_begin([-50,  0],  45,20),
@@ -971,24 +1004,27 @@ function bez_begin(pt,a,r,_named, p) =
 
 
 // Function: bez_tang()
-// Synopsis: Calculates control points for a smooth bezier path joint.
+// Synopsis: Returns control points for a smooth bezier path point.
 // Topics: Bezier Paths
-// See Also: bez_begin(), bez_joint(), bez_end()
+// See Also: bez_begin(), bez_joint(), bez_line(), bez_end()
 // Usage:
-//   pts = bez_tang(pt, a, r1, r2, [p=]);
+//   pts = bez_tang(pt, a, r1, [r2], [p=]);
 //   pts = bez_tang(pt, VECTOR, [r1], [r2], [p=]);
 // Description:
-//   This creates a smooth joint in a cubic bezier path.  It creates three points, being the
-//   approaching control point, the fixed bezier control point, and the departing control
-//   point.  The two control points are collinear with the fixed point, making for a
-//   smooth bezier curve at the fixed point. See {{bez_begin()}} for examples.
+//   Returns three points giving a smooth point in a cubic bezier path: the approaching control point,
+//   the path point, and the departing control point, all in a straight line.
+//   The single direction `a` is the direction of travel.  The departing control
+//   point lies along `a` and the approaching one lies opposite it.  The two can
+//   be at different distances.  See {{bez_begin()}} for examples.
+//   See [Cubic Bezier Path Construction](#section-cubic-bezier-path-construction)
+//   for details on the specification of control points. 
 // Arguments:
-//   pt = The fixed point for the bezier path.
-//   a = If given a scalar, specifies the theta (XY plane) angle in degrees from X+.  If given a vector, specifies the direction and possibly distance of the departing control point.
-//   r1 = Specifies the distance of the approching control point from the fixed point.  Overrides the distance component of the vector if `a` contains a vector.
-//   r2 = Specifies the distance of the departing control point from the fixed point.  Overrides the distance component of the vector if `a` contains a vector.  If `r1` is given and `r2` is not, uses the value of `r1` for `r2`.
+//   pt = The path point.
+//   a = Direction of travel, as a vector or an angle.
+//   r1 = Distance of the approaching control point from `pt`.  Default: the length of `a` if `a` is a vector.  Required if `a` is an angle.
+//   r2 = Distance of the departing control point from `pt`.  Default: `r1`
 //   ---
-//   p = If given, specifies the number of degrees away from the Z+ axis.
+//   p = Angle from Z+ of the direction of travel, when `a` is an angle.  Default: 90
 function bez_tang(pt,a,r1,r2,_named, p) =
     _named!=undef ? assert(false,"\nToo many positional arguments (only 4 are accepted)") :
     assert(is_finite(r1) || is_vector(a))
@@ -1008,26 +1044,27 @@ function bez_tang(pt,a,r1,r2,_named, p) =
 
 
 // Function: bez_joint()
-// Synopsis: Calculates control points for a disjointed corner bezier path joint.
+// Synopsis: Returns control points for a bezier path point that may be a corner.
 // Topics: Bezier Paths
-// See Also: bez_begin(), bez_tang(), bez_end()
+// See Also: bez_begin(), bez_tang(), bez_line(), bez_end()
 // Usage:
 //   pts = bez_joint(pt, a1, a2, r1, r2, [p1=], [p2=]);
 //   pts = bez_joint(pt, VEC1, VEC2, [r1=], [r2=], [p1=], [p2=]);
 // Description:
-//   This creates a disjoint corner joint in a cubic bezier path.  It creates three points, being
-//   the aproaching control point, the fixed bezier control point, and the departing control point.
-//   The two control points can be directed in different arbitrary directions from the fixed bezier
-//   point. See {{bez_begin()}} for examples.
+//   Returns three control points for a bezier path that may have a corner: the approaching
+//   control point, the path point, and the departing control point.  The two control
+//   points are aimed independently.  See {{bez_begin()}} for examples.
+//   See [Cubic Bezier Path Construction](#section-cubic-bezier-path-construction)
+//   for details on the specification of control points. 
 // Arguments:
-//   pt = The fixed point for the bezier path.
-//   a1 = If given a scalar, specifies the theta (XY plane) angle in degrees from X+.  If given a vector, specifies the direction and possibly distance of the approaching control point.
-//   a2 = If given a scalar, specifies the theta (XY plane) angle in degrees from X+.  If given a vector, specifies the direction and possibly distance of the departing control point.
-//   r1 = Specifies the distance of the approching control point from the fixed point.  Overrides the distance component of the vector if `a1` contains a vector.
-//   r2 = Specifies the distance of the departing control point from the fixed point.  Overrides the distance component of the vector if `a2` contains a vector.
+//   pt = The path point.
+//   a1 = Direction of the approaching control point, as a vector or an angle.
+//   a2 = Direction of the departing control point, as a vector or an angle.
+//   r1 = Distance of the approaching control point from `pt`.
+//   r2 = Distance of the departing control point from `pt`.
 //   ---
-//   p1 = If given, specifies the number of degrees away from the Z+ axis of the approaching control point.
-//   p2 = If given, specifies the number of degrees away from the Z+ axis of the departing control point.
+//   p1 = Angle from Z+, when `a1` is an angle.  Default: 90
+//   p2 = Angle from Z+, when `a2` is an angle.  Default: 90
 function bez_joint(pt,a1,a2,r1,r2,_named, p1,p2) =
     _named!=undef ? assert(false,"\nToo many positional arguments (only 5 are accepted)") :
     assert(is_finite(r1) || is_vector(a1))
@@ -1049,22 +1086,96 @@ function bez_joint(pt,a1,a2,r1,r2,_named, p1,p2) =
     ];
 
 
-// Function: bez_end()
-// Synopsis: Calculates ending bezier path control points.
+// Function: bez_line()
+// Synopsis: Returns bezier path control points for a sequence of straight segments.
 // Topics: Bezier Paths
-// See Also: bez_tang(), bez_joint(), bez_end()
+// See Also: bez_begin(), bez_tang(), bez_joint(), bez_end()
+// Usage:
+//   pts = bez_line(pts, [a1], [a2], [r1], [r2], [p1=], [p2=]);
+// Description:
+//   Returns bezier control points for straight segments through a list of points
+//   with sharp corners at the interior points.  The `a1`/`r1` parameters define the
+//   control point arriving at the first point in the list, and `a2`/`r2` define
+//   the control point leaving the last point.  Give `r1` or `r2` alone to make a
+//   smooth connection along the adjacent line segment.
+//   See [Cubic Bezier Path Construction](#section-cubic-bezier-path-construction)
+//   for details on the specification of control points. 
+//   .
+//   If your path begins or ends with `bez_line()` then the `bez_line()` call
+//   replaces {{bez_begin()}} or {{bez_end()}}, and you must omit the control points
+//   parameters for that end.  Do not put two
+//   `bez_line()` calls next to each other: list all the points in one call.
+//   If you provide $N$ points and you give control points for both ends then the returned
+//   list contains $3N$ control points.
+//   .
+//   Straight segments of a bezier path will be sampled in the same manner as curved beziers,
+//   creating a sequence of collinear points in the result.  This may sometimes be useful but is more likely
+//   to cause problems with further processing.  In the latter case, use {{path_merge_collinear()}}. 
+// Arguments:
+//   pts = List of two or more 2D or 3D points.
+//   a1 = Direction of the control point arriving at the first point, as a vector or an angle.
+//   a2 = Direction of the control point leaving the last point, as a vector or an angle.
+//   r1 = Distance of the arriving control point from the first point.
+//   r2 = Distance of the departing control point from the last point.
+//   ---
+//   p1 = Angle from Z+, when `a1` is an angle.  Default: 90
+//   p2 = Angle from Z+, when `a2` is an angle.  Default: 90
+// Example(2D): Lines with a Sharp Corner, then a Smooth Transition to a Curve
+//   bezpath = flatten([
+//       bez_line([[0,0], [30,0], [30,20]], r2=15),
+//       bez_end ([60,40], [-15,0]),
+//   ]);
+//   debug_bezier(bezpath);
+// Example(2D): A Line in the Middle of a Path, Smooth at Both Ends
+//   bezpath = flatten([
+//       bez_begin([-20,-10], [0,10]),
+//       bez_line([[0,0], [30,0]], r1=8, r2=8),
+//       bez_end([50,15], [0,-10]),
+//   ]);
+//   debug_bezier(bezpath);
+function bez_line(pts,a1,a2,r1,r2,_named, p1,p2) =
+    _named!=undef ? assert(false,"\nToo many positional arguments (only 5 are accepted)") :
+    assert(is_path(pts,[2,3]) && len(pts)>=2, "\npts must be a list of two or more 2D or 3D points.")
+    assert(min([for(d=deltas(pts)) norm(d)])>_EPSILON, "\nConsecutive points must be distinct.")
+    assert(len(pts[0])==3 || (is_undef(p1) && is_undef(p2)))
+    let(
+        n = len(pts)-1,
+        before = !is_undef(a1)? bez_end(pts[0],a1,r1,p=p1)
+               : !is_undef(r1)? [pts[0]-r1*unit(pts[1]-pts[0]), pts[0]]
+               : [pts[0]],
+        middle = [
+            for (i=[0:1:n-1]) let(third = (pts[i+1]-pts[i])/3)
+            each [
+                if (i>0) pts[i],
+                pts[i]+third,
+                pts[i+1]-third
+            ]
+        ],
+        after  = !is_undef(a2)? bez_begin(pts[n],a2,r2,p=p2)
+               : !is_undef(r2)? [pts[n], pts[n]+r2*unit(pts[n]-pts[n-1])]
+               : [pts[n]]
+    )
+    concat(before, middle, after);
+
+
+// Function: bez_end()
+// Synopsis: Returns ending bezier path control points.
+// Topics: Bezier Paths
+// See Also: bez_begin(), bez_tang(), bez_joint(), bez_line()
 // Usage:
 //   pts = bez_end(pt, a, r, [p=]);
 //   pts = bez_end(pt, VECTOR, [r], [p=]);
 // Description:
-//   This is used to create the approaching control point, and the endpoint of a cubic bezier path.
-//   See {{bez_begin()}} for examples.
+//   Returns two points: the control point approaching the last point of a cubic bezier path,
+//   and that final point.  See {{bez_begin()}} for examples.
+//   See [Cubic Bezier Path Construction](#section-cubic-bezier-path-construction)
+//   for details on the specification of control points. 
 // Arguments:
-//   pt = The starting endpoint for the bezier path.
-//   a = If given a scalar, specifies the theta (XY plane) angle in degrees from X+.  If given a vector, specifies the direction and possibly distance of the first control point.
-//   r = Specifies the distance of the control point from the endpoint `pt`.
+//   pt = The ending point of the path.
+//   a = Direction of the approaching control point, as a vector or an angle.
+//   r = Distance of the control point from `pt`.
 //   ---
-//   p = If given, specifies the number of degrees away from the Z+ axis.
+//   p = Angle from Z+, when `a` is an angle.  Default: 90
 function bez_end(pt,a,r,_named, p) =
     _named!=undef ? assert(false,"\nToo many positional arguments (only 3 are accepted)") :
     assert(is_finite(r) || is_vector(a))
@@ -2011,16 +2122,12 @@ module debug_bezier(bezpath, width=1, _named, N=3) {
       assert(is_int(N) && N>0, "N must be a positive integer")
       assert(len(bezpath)>N && (len(bezpath)-1)%N == 0, str("A degree ",N," bezier path should have a multiple of ",N," points in it, plus 1."));
     $fn=8;
-    echo("A");
     stroke(bezpath_curve(bezpath, N=N), width=width, color="cyan");
-    echo("B");
     color("green")
-      if (N!=3) {echo("C");
-           stroke(bezpath, width=width);}
-      else {echo("D");
-   for(i=[1:3:len(bezpath)])     echo(path=select(bezpath,max(0,i-2), min(len(bezpath)-1,i)));
-           for(i=[1:3:len(bezpath)]) echo(i)stroke(select(bezpath,max(0,i-2), min(len(bezpath)-1,i)), width=width);}
-    echo("E");
+      if (N!=3)
+           stroke(bezpath, width=width);
+    for(i=[1:3:len(bezpath)])  
+           for(i=[1:3:len(bezpath)]) stroke(select(bezpath,max(0,i-2), min(len(bezpath)-1,i)), width=width);
     twodim = len(bezpath[0])==2;
     color("red") move_copies(bezpath)
       if ($idx % N !=0)
@@ -2038,6 +2145,7 @@ module debug_bezier(bezpath, width=1, _named, N=3) {
     if (twodim) color("red") move_copies(bezpath)
       if ($idx % N !=0) circle(d=width/2);
 }
+
 
 
 // Module: debug_bezier_patches()
