@@ -111,8 +111,10 @@ include <structs.scad>
 //   The 425 series is a compact threading for the 13 mm and 15 mm necks and the 444 series is a taller threading compared
 //   to the 400 series, with 1.125 turns.  The SP-444A series, which has a pouring lip, is not supported.
 //   .
-//   The standard specifies two thread forms, L and M.  The L thread form is symmetric with 30° flanks.
-//   The M form is a modified buttress form, with a 45° trailing flank and a 10° locking flank. It may be possible 
+//   The standard specifies two thread forms, L and M.  The L thread form is symmetric with 30° flanks, which is listed
+//   as a "general purpose" thread for plastic or metal closures.  
+//   The M form is a modified buttress form, with a 45° trailing flank and a 10° locking flank, which is
+//   listed for plastic closures. It may be possible 
 //   for caps and necks with mismatched forms to mate, but ideally the cap and neck should have the same thread form.
 // Subsection: Mason Jars and GPI Glass Threading
 //   The Glass Packaging Institute (GPI) specifies thread forms for glass bottles, including

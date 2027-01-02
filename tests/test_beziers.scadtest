@@ -402,6 +402,65 @@ test_bez_joint();
 '''
 
 [[test]]
+name = "test_bez_line"
+script = '''
+include <../std.scad>
+
+module test_bez_line() {
+    // two points, no connections
+    assert_approx(bez_line([[0,0],[30,0]]), [[0,0],[10,0],[20,0],[30,0]]);
+    // three points make two segments with a sharp corner
+    assert_approx(bez_line([[0,0],[30,0],[30,30]]),
+        [[0,0],[10,0],[20,0],[30,0],[30,10],[30,20],[30,30]]);
+    // 3D
+    assert_approx(bez_line([[0,0,0],[3,6,9]]), [[0,0,0],[1,2,3],[2,4,6],[3,6,9]]);
+}
+test_bez_line();
+'''
+
+[[test]]
+name = "test_bez_line_connections"
+script = '''
+include <../std.scad>
+
+module test_bez_line_connections() {
+    pts = [[0,0],[30,0]];
+    // smooth at both ends
+    assert_approx(bez_line(pts, r1=5, r2=6),
+        [[-5,0],[0,0],[10,0],[20,0],[30,0],[36,0]]);
+    // one end only
+    assert_approx(bez_line(pts, r1=5), [[-5,0],[0,0],[10,0],[20,0],[30,0]]);
+    assert_approx(bez_line(pts, r2=6), [[0,0],[10,0],[20,0],[30,0],[36,0]]);
+    // vectors
+    assert_approx(bez_line(pts, a1=[0,4], a2=[0,-7]),
+        [[0,4],[0,0],[10,0],[20,0],[30,0],[30,-7]]);
+    // vector with distance, and angle with distance
+    assert_approx(bez_line(pts, a1=[0,4], r1=2, a2=90, r2=3),
+        [[0,2],[0,0],[10,0],[20,0],[30,0],[30,3]]);
+}
+test_bez_line_connections();
+'''
+
+[[test]]
+name = "test_bez_line_in_path"
+script = '''
+include <../std.scad>
+
+module test_bez_line_in_path() {
+    path = flatten([
+        bez_begin([-20,-10], [0,10]),
+        bez_line([[0,0],[30,0],[30,30]], r1=8, r2=8),
+        bez_end([50,40], [0,-10]),
+    ]);
+    assert_equal(len(path) % 3, 1);
+    assert_approx(bezpath_points(path, 1, 0.5), [15,0]);
+    assert_approx(bezpath_points(path, 2, 0.5), [30,15]);
+}
+test_bez_line_in_path();
+'''
+
+
+[[test]]
 name = "test_bezier_sweep"
 script = '''
 include <../std.scad>
